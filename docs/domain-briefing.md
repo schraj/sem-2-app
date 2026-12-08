@@ -135,12 +135,14 @@ was written (dates move with the day you run it: the walkthrough seminars are al
 
 2. **Click "Sign up" in the row of "sem-2-walk Minute Taking".** You are not signed in, so you get the sign-in page:
    "Sign in", fields "Email address" and "Password", and "Forgotten your password? Please email staffdev@example.org."
-   The address bar keeps where you were going (`next=…signup.php?id=…`). — S-02.02.01, S-01.01.06, S-01.03.04
+   The address bar keeps where you were going, encoded (`login.php?next=%2Fsignup.php%3Fid%3D…`). — S-02.02.01,
+   S-01.01.06, S-01.03.04
 
    ![Sign in](briefing/legacy/m02-sign-in.png)
 
 3. **Type `sem-2-walk-robin@example.org` and a wrong password; click "Sign in".** You see "Sorry, that email address and
-   password do not match our records." The address stays filled in; the password does not. — S-01.01.03
+   password do not match our records." The address stays filled in; the password does not. The address bar now shows
+   only `login.php`, but the page still carries where you were going (a hidden field), as step 4 shows. — S-01.01.03
 
    ![Refused](briefing/legacy/m03-refused.png)
 
@@ -177,13 +179,14 @@ was written (dates move with the day you run it: the walkthrough seminars are al
    ![Full seminar accepted](briefing/legacy/m09-full-accepted.png)
 
 10. **Go back to the list and click "Sign up" for today's "Introduction to Research Data Management".** You see
-    "Sign-up for this seminar has closed." and no form: booking closes at 17:00 the day before. — S-02.02.03
+    "Sign-up for this seminar has closed.", a "Back to the list" link, and no form: booking closes at 17:00 the day
+    before. — S-02.02.03
 
     ![Closed](briefing/legacy/m10-closed.png)
 
 11. **Open the mail catcher, `http://localhost:8481/`.** It stands in for Robin's mailbox. You see the mails "Your place
     at: sem-2-walk Minute Taking" and "Your place at: sem-2-walk One-to-One Coaching", from "Staff Development". —
-    S-02.03.01
+    S-02.03.01. (The mail catcher shows times in your browser's local time; the database queries in 2.3 show UTC.)
 
     ![Mailbox](briefing/legacy/m11-mailbox.png)
 
@@ -217,8 +220,10 @@ was written (dates move with the day you run it: the walkthrough seminars are al
 Continue from 2.1 (signed out). This is the visitor's part in what a member of staff submits: a booking can be cancelled
 by whoever holds its link, without signing in.
 
-1. **Go back in the mail catcher to Robin's mail and look at the cancel link.** Note its number, say `14`. — S-02.03.03
-2. **Type the same address with the number one lower (`…cancel.php?id=13`) in the address bar.** You see "Cancel the
+1. **Stay signed out, in the same browser. In the mail catcher, open Robin's mail "Your place at: sem-2-walk Minute
+   Taking" (not the coaching one) and look at its cancel link.** Note the number after `id=`; it was `14` when this was
+   written and is whatever your copy gave. — S-02.03.03
+2. **Type the same address with that number minus one (e.g. `…cancel.php?id=13`) in the address bar.** You see "Cancel the
    place for **Alex Walker** at **sem-2-walk One-to-One Coaching**…?" — someone else's booking, open to you without
    signing in. You could cancel it with one click (don't, or the next walkthrough loses its full seminar). This is the
    defect B-10; the new application keeps "whoever holds the link may cancel" but makes the link impossible to guess
@@ -226,7 +231,7 @@ by whoever holds its link, without signing in.
 
    ![Someone else's booking](briefing/legacy/v01-other-booking.png)
 
-3. **Open Robin's own link again (`…cancel.php?id=14`).** "This booking could not be found, or it has already been
+3. **Open Robin's own link again (the number from step 1).** "This booking could not be found, or it has already been
    cancelled." The same words would appear for a number that does not exist. — S-03.01.04
 
    ![Already cancelled](briefing/legacy/v02-already-cancelled.png)
@@ -255,10 +260,16 @@ exact command lines are in section 7.
    ![Locked out](briefing/legacy/t01-locked-right-password.png)
 
 3. **Look at the account, then unlock it** (queries 2 and 3 in section 7). The account shows `failed_logins` 5; setting
-   it to 0 unlocks it at once ("1 rows changed"). — S-04.01.04, S-04.01.02
+   it to 0 unlocks it at once (query 3 prints `(1 rows changed)`). — S-04.01.04, S-04.01.02
 4. **Sign in as Alex with `<your password>`.** You are signed in ("Signed in as Alex Walker"). — S-01.01.01
 
    ![Unlocked](briefing/legacy/t02-unlocked-signed-in.png)
+
+**How these walkthroughs were checked.** A subagent that had seen neither legacy nor its code followed sections 2 and
+7 from this text alone, in a fresh clone (2026-12-08, 17:57–18:03 UTC). It got stuck at no step and saw nothing
+different from the text; it reported six places where the wording could mislead a newcomer (which mail to use in 2.2,
+the encoded return address, the return address disappearing from the address bar, the "Back to the list" link on a
+closed seminar, the exact output of query 3, and local against UTC times). All six were corrected.
 
 ## 3. Glossary
 
@@ -420,6 +431,11 @@ there is a production server with real data (the brief says data is not migrated
 - `docs/quality-requirements.md`: what legacy guarantees that is not a user action, plus the floor (`QR-01`…`QR-27`).
 - The issues of `schraj/sem-2-app` labelled `req:*`: the same items, one issue each; stories are sub-issues of features,
   features of epics.
+
+How they were made: two subagents wrote the stories in parallel from the code and the knowledge base; after merging,
+a third that wrote none of them reviewed all 52 against the code and the running legacy application: 36 unchanged,
+15 changed, 1 split, 1 added (54 stories now), and 4 found wrong (a criterion the code or the running application
+contradicted: S-02.01.01, S-02.01.03, S-03.01.03, S-03.01.04). The counts are kept in the knowledge base.
 
 ## 7. Preparation
 
