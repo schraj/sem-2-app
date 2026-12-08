@@ -12,7 +12,8 @@ what a statement needs; legacy's look and images are not reused.
 
 - **Chosen:** the "component library's default theme" form the constraints allow: semantic HTML gets a clean, accessible
   look (its default contrast passes WCAG AA, checked by the attack) with no design work.
-- **Served as a file** from the application's own address (no other host), so the content security policy stays strict.
+- **Served as a file** (Pico's classless build, light scheme forced) from the application's own address; its icons are
+  `data:` images, which the content security policy allows for images only.
 - **Condition:** pages keep the structure Pico expects (`header`, `main`, `footer` directly in `body`).
 - **Meaning is said in text**, never by colour alone (QR-25): messages carry words and a role.
 - **Cost:** little control over the look; Pico's last release was March 2025 (it is stable, not abandoned).
@@ -220,3 +221,4 @@ no blocked style attributes on the build scope's pages, plus a replacement for t
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F17).

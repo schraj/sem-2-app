@@ -15,8 +15,9 @@ on and which the server refuses to switch on in production.
   new application gets the same seed (people, seminars relative to today, bookings), in test copies only (QR-17).
 - **Test-only routes** create what a spec needs on the new side (an account, a seminar, a booking with its confirmation
   mail), each carrying the spec's own name prefix. They read nothing a user would read: results come from pages and mails.
-- **Guard:** the routes answer 404 unless `TEST_ROUTES=on`, and the server refuses to start with that switch in
-  production mode. Switched on by mistake, they would let anyone create an account, so this guard is a commitment.
+- **Guard:** test routes and the test seed need an explicit opt-in (`APP_ENV=test`) and a loopback site address;
+  otherwise they are absent or refuse. Tests run the production build. A mistake here would let anyone create an
+  account, so this guard is a commitment.
 - **Cost:** two seeds to keep alike (legacy's and ours); a check compares them.
 - **Rejected:** writing to the database from the test runner (tests would need database credentials and could create
   states the application never reaches).
@@ -243,3 +244,4 @@ only together with A's seed, with the stage-7 wording addressed in the decision 
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F5).

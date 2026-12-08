@@ -13,11 +13,12 @@ has passed.
 
 - **Chosen:** the floor (QR-14b) limits repeated attempts from one client. The count is kept in the database, so it
   survives a restart; only failed attempts count, so a busy office signing in correctly is never held up.
-- **Applied inside the sign-in action**, so no route around it exists.
+- **A point is taken before the password is checked** and given back on success, so simultaneous attempts cannot pass
+  together; IPv6 addresses are counted by /64.
 - **Figure:** 20 failures per address per 15 minutes; not based on legacy (which has no such limit); set in configuration.
 - **Visible change:** a client over the limit is told "Too many sign-in attempts from this connection. Please try again
   later." instead of legacy's refusal: an `approved-change` (floor) in `docs/differences.md`.
-- **Behind a proxy** the address is taken from the proxy's header only when the server is told to trust that proxy.
+- **Behind a proxy** the address comes from its header only for the number of proxy hops configured (never "trust all").
 - **Cost:** staff behind one shared address share the count of failures; old rows are cleared on a timer.
 - **Rejected:** no limit, as legacy (fails the floor); a limit kept in memory (lost on restart).
 
@@ -221,3 +222,4 @@ page, and is listed likewise. A does not survive.
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F1, F10).

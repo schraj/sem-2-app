@@ -6,19 +6,19 @@
 ## Decision
 
 Accounts are created and passwords reset by the team in the database, as in legacy; the password is hashed there by
-PostgreSQL's pgcrypto (bcrypt, cost 12 or more, which the database enforces, over the password's SHA-256 so that every
-character counts), and the application checks a typed password the same way. No page or command is built for the team (#119).
+PostgreSQL's pgcrypto (bcrypt `$2a$`, cost 12 or more, which the database enforces, over the password's SHA-256 so that
+every character counts). The application checks a typed password itself, with a bcrypt library, never sending it to
+the database, and limits how many checks run at once. No page or command is built for the team (#119).
 
 ## Summary
 
 - **Chosen:** the owner classed a page or command for the team as `gap` (#119): leave it as legacy has it. The team
   keeps writing SQL; the password goes through `crypt(encode(digest(…, 'sha256'), 'hex'), gen_salt('bf', 12))`, so it
   is stored hashed (QR-19, B-03) and every character counts (bcrypt alone reads 72 bytes; S-01.01.01 #3).
-- **Sign-in** checks the typed password inside PostgreSQL (`crypt(typed, stored) = stored`); for an unknown address it
-  still does one hash, so the answer takes as long either way.
-- **Cost:** the team types the password into its SQL session (`psql`'s `\prompt` keeps it out of the shell history).
-  This departs from the briefing's assumption on Q-04 and owner's-table row 2 ("a command on the server"), made before
-  the owner classed any page or command for the team as `gap`.
+- **Sign-in** checks the password in the application (`bcryptjs`, a few at a time), never in the database; an unknown
+  address still costs one check, so the answer takes as long either way.
+- **Cost:** the team types passwords into SQL (`\prompt` keeps them from the shell history; `docs/team-guide.md` keeps
+  them from the database log). Departs from the briefing's Q-04 assumption ("a command"), made before the `gap` call.
 - **Rejected:** a command-line tool hashing with argon2id or scrypt (the fix of #119, unasked). #121 asks the operator to
   confirm; under the other answer a new record replaces this one. **Revisit if** #119 is approved.
 
@@ -237,3 +237,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F2, F6, F7).

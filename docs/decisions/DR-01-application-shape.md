@@ -16,11 +16,11 @@ client-side script in the build scope: every link and form is an ordinary browse
 - **No client script:** the root layout leaves out React Router's script tags, so nothing hydrates. Each click loads a
   whole page, as in legacy. This keeps the content security policy simple (no script may run), needs no focus handling
   between pages, and makes the comparison tests see the same kind of page legacy serves.
-- **Cost:** no instant page changes; a later wish for them is one change in the root layout plus a nonce (the spike
-  `spike/rr8-framework-csp` showed that path works).
-- **Rejected:** a JSON API with a single-page application (standard 1 says that shape is for more than one client, and
-  there is one); hand-written Express routes rendering React (neither shape the standard allows).
-- **Revisit if** a second client (a mobile app, another system) needs the same data: then the standard asks for an API.
+- **Cost:** no instant page changes. Adding client script later is a new decision record (the spike showed the path:
+  a nonce, `fetch` posts tested with and without script). React Router's data addresses (`.data`, the manifest) are
+  closed while no page uses them.
+- **Rejected:** an API with a single-page application (standard 1 keeps it for more than one client; there is one);
+  hand-written Express routes rendering React (neither shape). **Revisit if** a second client needs the data.
 
 ## Read first in the briefing
 
@@ -254,3 +254,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F4, F11).

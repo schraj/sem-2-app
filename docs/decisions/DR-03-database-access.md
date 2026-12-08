@@ -15,8 +15,8 @@ only through numbered Kysely migrations, run once by a command before the server
 - **Conditions from the attack:** PostgreSQL returns counts and big integers as text, so one place parses them into
   numbers; `date` columns are read as text (the spike showed `pg` shifts them by the server's zone). Both are set where
   the connection is made.
-- **Cost:** the table types are written by hand beside the migrations; a test compares them with the migrated schema.
-  Kysely is before version 1.
+- **Cost:** the table types are generated from the migrated schema (`kysely-codegen`), so they cannot drift; Kysely is
+  before version 1.
 - **Rejected:** hand-written SQL with our own migration runner (economy: a maintained runner exists); Drizzle (its
   migrator applies out-of-order migrations silently, a real risk with parallel work items).
 - **Revisit if** Kysely stops being maintained.
@@ -229,3 +229,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F22).

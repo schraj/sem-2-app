@@ -6,8 +6,8 @@
 ## Decision
 
 Every response carries a content security policy, a framing ban and a no-sniffing header set explicitly with helmet; every
-form carries a token kept in the session and checked by its action, besides React Router's own check of the request's
-origin.
+form carries a token that must match a signed token cookie, checked in one place for every post, besides React Router's
+own check of the request's origin (set to the configured site address).
 
 ## Summary
 
@@ -15,11 +15,10 @@ origin.
   script runs, DR-01), `style-src 'self'`, `frame-ancestors 'none'`, `form-action 'self'`, `X-Content-Type-Options:
   nosniff`, `Referrer-Policy: same-origin` (helmet's default `no-referrer` makes browsers send `Origin: null` on form
   posts, which React Router refuses, as the spike found). HTTPS upgrade and HSTS only when the site address is HTTPS.
-- **Forms:** a token in the session, in a hidden field, compared in constant time; a post without it is refused with
-  403 (QR-20, defect B-07). React Router 8 also refuses a post whose `Origin` names another site.
+- **Forms:** a token in a hidden field and the same token in a signed cookie, compared in constant time for every post
+  (QR-20, B-07); a mismatch shows the page again, changing nothing. React Router also refuses a foreign `Origin`.
 - **Sign-out** is a form, not a link.
-- **Cost:** pages with a form create a session for visitors (DR-06); a development server has no policy, so tests run
-  against the built server.
+- **Cost:** a development server has no policy, so tests run against the built server; images may be `data:` (DR-14).
 - **Rejected:** nothing, as legacy (fails QR-18 and QR-20); the origin check alone (browsers that send no origin pass).
 
 ## Read first in the briefing
@@ -230,3 +229,4 @@ before the gate. A does not survive.
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F8, F10, F13, F17, F21).

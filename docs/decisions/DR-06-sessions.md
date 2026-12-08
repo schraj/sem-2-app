@@ -15,9 +15,9 @@ signing out deletes the row.
   lines, shown in the spike). Sign-out really ends the session (S-01.02.01 #1): a copied cookie stops working.
 - **Each request** reads the account behind the session, so an account removed by the team is signed out (B-19) and the
   name shown is the current one.
-- **Sessions last** 8 hours from the last request (not based on legacy; `docs/not-carried-over.md`); visitors get a row
-  only on the two pages whose form needs a token (sign-in, cancel), kept 2 hours. Expired rows are deleted regularly.
-- **Behind a proxy** the server must be told to trust it, or the Secure cookie is never sent back (a setting).
+- **Sessions last** 8 hours from the last request (not based on legacy; `docs/not-carried-over.md`); only signing in
+  creates a row (form tokens do not need one, DR-16). Expired rows are deleted regularly.
+- **Secure** is set from the configured site address's scheme, so no proxy setting decides it.
 - **Rejected:** sessions in process memory (its own documentation says not for production; a restart signs everyone out);
   a signed cookie holding the session (a leaked secret forges any account; sign-out cannot end a copied cookie).
 
@@ -230,3 +230,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 ## Change log
 
 - Created with the design pull request.
+- Revised after the reviewer's attack (docs/design-attack.md, F8, F10, F21).
