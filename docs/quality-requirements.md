@@ -79,9 +79,11 @@ published requirements.
 
 - **QR-10 A failed confirmation mail does not undo the booking.** When the mail cannot be sent, the booking stands and
   the person is told it is booked.
-  - Class: `required`.
+  - Class: `gap` — the owner's decision at the briefing gate on S-02.03.04 (PR #117, review 6248155436): left as legacy
+    has it, with the backlog item #118 (an outbox that retries and tells someone).
   - Observed: `signup.php:61-63` (result of `mail()` ignored); S-02.03.04; Q-14.
-  - Test: integration test with a mail relay that refuses.
+  - Test: none may pin it, because the fix is expected (#118). What does hold here is QR-09 (the failure is logged) and
+    the truthful message of B-13, both tested.
 - **QR-11 Database not available.** When the database cannot be reached, a page answers with the message "Database not
   available. Please try again later." and changes nothing.
   - Class: `required`.
