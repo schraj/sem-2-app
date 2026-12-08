@@ -305,24 +305,26 @@ it; kept exactly and compared with legacy), **`convention`** (the new stack deci
 defect is this class), **`gap`** (legacy is wrong or incomplete and fixing it needs new functionality; left as legacy has
 it, with a backlog item), **`leave`** (nothing wrong, the stack is indifferent; legacy's way kept, not compared).
 `docs/criteria-classes.tsv` has every row with its reason, the second classifier's class and the third classifier's class
-(below). It shows every class, so leave it, and `docs/requirements.html`, closed until you have marked the second sample.
+(below).
 
 ### Counts
 
 | | `required` | `convention` | `gap` | `leave` | Rows |
 |---|---|---|---|---|---|
-| Acceptance criteria (227 criteria, 248 rows after splitting two-part criteria) | 105 | 116 | 15 | 12 | 248 |
+| Acceptance criteria (227 criteria, 254 rows after splitting two-part criteria) | 105 | 116 | 22 | 11 | 254 |
 | Quality requirements (27, 36 rows after splitting) | 13 | 21 | 1 | 1 | 36 |
 
-These counts include your decisions on rows 9 and 10 of the owner's table and the three changes made after the third
-classification (below).
+These counts include your decisions on the owner's table (rows 2, 3, 4, 6, 9 and 10) and the three changes made after the
+third classification (below).
 
 Two classifiers worked separately: I, and a subagent that wrote none of the requirements. They agreed on 257 of 284 rows
-as finally split; 56 rows differed before the doubt rule settled them (data, permissions, what is stored or sent, and
+as split then; 56 rows differed before the doubt rule settled them (data, permissions, what is stored or sent, and
 structure → `required`; how a page looks or behaves → `convention` or `gap`). Two classifiers agreeing is weak evidence:
-your marks on the samples below are the check. The 16 `gap` rows are six backlog items: #112 (password reset), #113 (no
+your marks on the samples below are the check. The 23 `gap` rows are eight backlog items: #112 (password reset), #113 (no
 view of locked accounts), #114 (nobody can see bookings or dietary needs), #115 (waiting list), #116 (no "my bookings"),
-#118 (a confirmation mail that cannot be sent is lost; your decision on row 9).
+#118 (a confirmation mail that cannot be sent is lost; your decision on row 9), #119 (no page for the team to create
+accounts or reset passwords) and #120 (no page for the team to manage seminars), the last two by your decision on
+rows 2 to 4 of the owner's table.
 
 ### The owner's table
 
@@ -333,11 +335,11 @@ Doubts about how a page looks or behaves are not here; they go to the polishing 
 | # | Criterion | What legacy does (kept) | The other class would mean |
 |---|---|---|---|
 | 1 | S-01.01.07 #2, #3; S-04.01.03 #2 (Q-01) | An account marked inactive signs in and books like any other; the mark has no effect | `convention` fix: inactive accounts are refused at sign-in (one line of code; changes who may sign in) |
-| 2 | S-01.03.04 #3; S-04.01.01 #1 (Q-04) | Only the staff development team creates accounts, outside the pages; no self-registration. In the new application passwords are stored hashed, so the team uses a command on the server instead of an SQL `INSERT` (the means is `convention`) | `gap`: a self-registration or account-management page |
-| 3 | S-04.01.05 #1 (Q-04) | Only the team resets a password, by hand, after an email to the contact address | `gap` #112: a self-service reset with a mail link |
-| 4 | S-04.02.01 #1; S-04.02.02 #1 (Q-15) | Only the team adds, changes or removes seminars, by SQL; no page | `gap`: pages to manage seminars, and a role allowed to use them |
+| 2 | S-01.03.04 #3; S-04.01.01 #1 (Q-04) | Only the staff development team creates accounts, outside the pages; no self-registration. In the new application passwords are stored hashed, so the team uses a command on the server instead of an SQL `INSERT` (the means is `convention`) | **Your decision (review 6248896321): split.** `required` that nobody outside the team can create an account (#3a, #1a); `gap` that the team has no page for it (#3b, #1b; backlog #119). |
+| 3 | S-04.01.05 #1 (Q-04); S-01.03.04 #4 | Only the team resets a password, by hand, after an email to the contact address | **Your decision (review 6248896321): split.** `required` that nobody outside the team can reset a password (#1a); `gap` that the team has no step for it (#1b, and S-01.03.04 #4; backlog #119; self-service reset #112). |
+| 4 | S-04.02.01 #1; S-04.02.02 #1 (Q-15) | Only the team adds, changes or removes seminars, by SQL; no page | **Your decision (review 6248896321): split.** `required` that nobody outside the team can (#1a of each); `gap` that the team has no page (#1b of each; backlog #120). |
 | 5 | S-04.02.02 #3a | Removing a seminar leaves its bookings in the database: bookings are never lost | `convention`: the database could also delete a seminar's bookings with it, or refuse to remove a seminar that has bookings |
-| 6 | S-04.02.03 #1 (Q-10) | Who booked, and their dietary needs, can be read only in the database: no page exposes them | `gap` #114: a page that shows them to some role |
+| 6 | S-04.02.03 #1 (Q-10) | Who booked, and their dietary needs, can be read only in the database: no page exposes them | **Your decision (review 6248896321): split.** `required` that nobody outside the team can see them (#1a); `gap` that the team has no page (#1b; backlog #114). |
 | 7 | S-03.01.01 #1, #2 (Q-08) | Whoever holds a booking's cancel link may cancel it without signing in, also someone other than the booker (the new application makes the link unguessable: defect B-10, below) | `convention`: cancelling only when signed in as the booker |
 | 8 | S-03.01.03 #3 (Q-13); S-04.01.04 #4; S-04.02.02 #2 | No mail on cancelling, on a lockout, or when a seminar changes | `gap`: new mails |
 | 9 | S-02.03.04 #1 (Q-14); S-02.03.04 #3b | When the confirmation mail fails the booking stands; the mail is not retried | **Your decision (review on this PR): `gap`.** Left as legacy has it, with backlog item #118 (an outbox that retries and tells someone); no test pins it. QR-10 follows. |
@@ -410,11 +412,12 @@ transcript records that model). It got the same inputs as the first classifier: 
 legacy code, and the criteria and quality requirements without any class; not my classes, the first classifier's, or
 your marks. Its class is the column `fable_class` of `docs/criteria-classes.tsv`; the column `classifier_class` is kept.
 Where it split a criterion this file does not split, or the other way round, each of its parts is compared. It differed
-from the class given on 55 of 284 rows. The doubt rule settled each as before; three classes changed: S-01.01.02 #1 and
-#2 to `required`, now row 14 of the owner's table, and one row of the second sample, shown after you mark it. Its main pattern: it classed the
-team's database-only work (creating accounts, resetting passwords, managing seminars, reading bookings) as `gap`, where
-this file keeps `required` because the absence of a page is the protection and a wrong call there is a permissions call.
-Three of these rows are in the second sample below; their classes stay hidden until you have marked it.
+from the class given on 55 of 284 rows (as they were split then). The doubt rule settled each as before, and three
+classes changed: S-01.01.02 #1 and #2 to `required` (row 14 of the owner's table) and S-04.01.02 #4b to `gap` (#113).
+Its main pattern: it classed the team's database-only work (creating accounts, resetting passwords, managing seminars,
+reading bookings) as `gap`, where this file had kept `required`. You agreed with it (review 6248896321): those criteria are now split
+into `required` that nobody outside the team can do these things and `gap` for the missing page (owner's table rows 2,
+3, 4 and 6; backlog #119, #120, #114). The column "Changed" says so on each of those rows.
 
 | # | Criterion | Class given (before) | Fable | Changed | Why |
 |---|---|---|---|---|---|
@@ -430,24 +433,24 @@ Three of these rows are in the second sample below; their classes stay hidden un
 | 10 | S-01.03.02 #1b | `convention` | `required` | no | kept `convention`: this part is where sign-out is offered; who is signed in (the name shown) is part a, `required` in both |
 | 11 | S-01.03.02 #2 | `convention` | `leave` | no | kept `convention`: where a page leads is navigation, which the new stack's router decides (React Router); the two classes differ only in whether legacy's page is copied, and no comparison follows from either |
 | 12 | S-01.03.02 #3 | `convention` | `leave` | no | kept `convention`: page frame (doubt rule: page look) |
-| 13 | S-01.03.04 #3 | `required` | `gap` | no | kept `required`: under the doubt rule a wrong call on who may do this is a permissions call; the absence is itself the protection (only the team, outside the pages), so rule 4 makes it `required`, not `gap`; owner's table |
-| 14 | S-01.03.04 #4 | `leave` | `gap` | no | kept `leave`: the team's by-hand handling is kept; nothing is wrong with it given row 2 of the owner's table |
+| 13 | S-01.03.04 #3 | `required` | `gap` | yes | **split by your decision (review 6248896321)**: part a `required` (nobody outside the team can do it), part b `gap` (the team has no page; backlog #119) |
+| 14 | S-01.03.04 #4 | `leave` | `gap` | yes | **changed to `gap` by your decision (review 6248896321)**: the team resetting by hand is the missing step of #119 |
 | 15 | S-01.03.06 #5 | `convention` | `leave` | no | kept `convention`: where a page leads is navigation, which the new stack's router decides (React Router); the two classes differ only in whether legacy's page is copied, and no comparison follows from either |
-| 16 | S-04.01.01 #1 | `required` | `gap` | no | kept `required`: under the doubt rule a wrong call on who may do this is a permissions call; the absence is itself the protection (only the team, outside the pages), so rule 4 makes it `required`, not `gap`; owner's table |
+| 16 | S-04.01.01 #1 | `required` | `gap` | yes | **split by your decision (review 6248896321)**: part a `required` (nobody outside the team can do it), part b `gap` (the team has no page; backlog #119) |
 | 17 | S-04.01.02 #1b | `convention` | `gap` | no | kept `convention`: nothing is wrong in leaving it unshown, so it is not a shortcoming (rule 4) and not `gap`; nothing to build or compare |
 | 18 | S-04.01.02 #2 | `convention` | `convention` (2a) / `gap` (2b) | no | kept `convention`: the new application fills the creation time (a column default); that nothing shows it is not a shortcoming (rule 4) |
 | 19 | S-04.01.02 #3b | `convention` | `gap` | no | kept `convention`: nothing is wrong in leaving it unshown, so it is not a shortcoming (rule 4) and not `gap`; nothing to build or compare |
-| 20 | S-04.01.02 #4b | in the second sample: shown after you mark it | | | |
+| 20 | S-04.01.02 #4b | `convention` | `gap` | yes | **changed to `gap`**: the team not seeing which accounts are locked is the shortcoming already open as #113; rule 5 (it needs a new page). Your mark on the second sample agrees |
 | 21 | S-04.01.03 #3 | `required` | `required` (3a) / `gap` (3b) | no | kept `required`, unsplit: never deleting and no way to disable are one protection the team relies on (owner's table row 13); a disable page would be `gap` if you want one |
 | 22 | S-04.01.04 #2 | `required` | `convention` | no | kept `required`: who may unlock, and that it takes effect at once, is a permissions call (doubt rule); how the count is kept is mechanism, classed under S-04.01.02 #4a; owner's table row 11 |
 | 23 | S-04.01.04 #4 | `required` | `required` (4a) / `gap` (4b) | no | kept `required`, unsplit: what is sent (no mail) is in the owner's table (row 8); a mail to the team would be `gap` |
-| 24 | S-04.01.05 #1 | `required` | `gap` | no | kept `required`: under the doubt rule a wrong call on who may do this is a permissions call; the absence is itself the protection (only the team, outside the pages), so rule 4 makes it `required`, not `gap`; owner's table |
-| 25 | S-04.02.01 #1 | `required` | `gap` | no | kept `required`: under the doubt rule a wrong call on who may do this is a permissions call; the absence is itself the protection (only the team, outside the pages), so rule 4 makes it `required`, not `gap`; owner's table |
+| 24 | S-04.01.05 #1 | `required` | `gap` | yes | **split by your decision (review 6248896321)**: part a `required` (nobody outside the team can do it), part b `gap` (the team has no page; backlog #119) |
+| 25 | S-04.02.01 #1 | `required` | `gap` | yes | **split by your decision (review 6248896321)**: part a `required` (nobody outside the team can do it), part b `gap` (the team has no page; backlog #120) |
 | 26 | S-04.02.01 #4 | `convention` | `leave` | no | kept `convention`: when the list shows a new seminar is page behaviour; the new application reads the database on every request, so the result is the same |
-| 27 | S-04.02.02 #1 | `required` | `gap` | no | kept `required`: under the doubt rule a wrong call on who may do this is a permissions call; the absence is itself the protection (only the team, outside the pages), so rule 4 makes it `required`, not `gap`; owner's table |
+| 27 | S-04.02.02 #1 | `required` | `gap` | yes | **split by your decision (review 6248896321)**: part a `required` (nobody outside the team can do it), part b `gap` (the team has no page; backlog #120) |
 | 28 | S-04.02.02 #2 | `required` | `gap` | no | kept `required`: what is sent (doubt rule); owner's table row 8 |
 | 29 | S-04.02.02 #3a | `required` | `convention` | no | kept `required`: whether bookings survive is data (doubt rule); owner's table row 5. The classifier called legacy's missing foreign key a defect; the design must keep bookings while still using the database's integrity |
-| 30 | S-04.02.03 #1 | `required` | `gap` | no | kept `required`: under the doubt rule a wrong call on who may do this is a permissions call; the absence is itself the protection (only the team, outside the pages), so rule 4 makes it `required`, not `gap`; owner's table |
+| 30 | S-04.02.03 #1 | `required` | `gap` | yes | **split by your decision (review 6248896321)**: part a `required` (nobody outside the team can do it), part b `gap` (the team has no page; backlog #114) |
 | 31 | S-04.03.01 #2 | `convention` | `leave` | no | kept `convention`: when a changed setting takes effect is mechanism (rule 2) |
 | 32 | S-04.03.01 #3 | `convention` | `required` | no | kept `convention`: where each value is shown is page look; the values are `required` under #1 |
 | 33 | S-04.03.04 #1 | `gap` | `leave` | no | kept `gap` (#115, D-01): the switch exists but the waiting list behind it is incomplete; keeping it 'off' is what `gap` does anyway |
@@ -457,7 +460,7 @@ Three of these rows are in the second sample below; their classes stay hidden un
 | 37 | S-04.04.02 #2 | `convention` | `leave` | no | kept `convention`: the sample data is test tooling the new application writes for itself; legacy's seed is not production data |
 | 38 | S-04.04.02 #3 | `convention` | `leave` | no | kept `convention`: the sample data is test tooling the new application writes for itself; legacy's seed is not production data |
 | 39 | S-04.04.02 #4 | `convention` | `leave` | no | kept `convention`: the sample data is test tooling the new application writes for itself; legacy's seed is not production data |
-| 40 | S-04.05.01 #1a | in the second sample: shown after you mark it | | | |
+| 40 | S-04.05.01 #1a | `required` | `convention` | no | kept `required`: the text tells the user something (rule 1). Your mark on the second sample is `convention` too: see "Where your marks differ" below |
 | 41 | S-02.01.01 #3b | `leave` | `required` | no | kept `leave`: the order within a day is page behaviour, so not for the owner's table (doubt rule); legacy's order is kept, not compared |
 | 42 | S-02.01.02 #4 | `convention` | `leave` | no | kept `convention`: whether full or closed seminars offer the link is page behaviour (B-18) |
 | 43 | S-02.02.04 #1b | `convention` | `required` | no | kept `convention`: this part is what the form does after the refusal; the refusal and its wording are part a, `required` in both |
@@ -465,7 +468,7 @@ Three of these rows are in the second sample below; their classes stay hidden un
 | 45 | S-02.03.01 #4 | `leave` | `required` | no | owner's decision at the briefing gate (PR #117, review 6248155436) stands |
 | 46 | S-02.03.02 #4 | `required` | `leave` | no | kept `required`: the closing line is wording that is sent (doubt rule: what is sent) |
 | 47 | S-02.03.04 #1 | `gap` | `required` | no | owner's decision at the briefing gate (PR #117, review 6248155436) stands |
-| 48 | S-03.01.03 #4b | in the second sample: shown after you mark it | | | |
+| 48 | S-03.01.03 #4b | `convention` | `required` (unsplit #4) | no | kept `convention`: this part is the consequence of the overbooking defect B-09, which is fixed; the place being freed at once is part a, `required` in both. Your corrected mark agrees |
 | 49 | S-03.01.04 #3 | `required` | `leave` | no | kept `required`: wording that tells the user something |
 | 50 | QR-08b | `leave` | `convention` | no | kept `leave`, as S-01.01.05 #3b |
 | 51 | QR-10 | `gap` | `required` | no | owner's decision at the briefing gate (PR #117, review 6248155436) stands |
@@ -474,37 +477,46 @@ Three of these rows are in the second sample below; their classes stay hidden un
 | 54 | QR-16a | `required` | `convention` | no | agree in substance: the classifier labelled the two parts the other way round (its 16a is test-only routes, its 16b links from the configured address), and gave each part the class given here |
 | 55 | QR-16b | `convention` | `required` | no | agree in substance (see QR-16a) |
 
-### A second sample for you to mark
+### The second sample, marked
 
-Twenty criteria drawn at random (seed 20261209) from the criterion rows that are not in the first sample. Rows already
-in the owner's table were left out of the draw, because that table shows their class. Only the criterion and what it
-says are shown; their classes, reasons and the classifiers' classes appear nowhere in this briefing. Mark each with the
-class you would give it (`required`, `convention`, `gap` or `leave`). I will then report only the rows where your mark
-differs from the class given, with my reason. Some criteria describe a defect named in the table of defects above; that
-table says what the new application does about the defect, not the criterion's class.
+Twenty criteria drawn at random (seed 20261209) from the criterion rows that are not in the first sample, leaving out
+the rows of the owner's table. You marked them blind (review 6248896321) and corrected six marks
+([comment](https://github.com/schraj/sem-2-app/pull/117#issuecomment-7530331752)); the class given is now shown beside
+your mark. You agree on eighteen of the twenty.
 
-| # | Criterion | What it says | Your mark |
-|---|---|---|---|
-| 1 | S-01.01.02 #3 | The lower-cased address must equal the stored address exactly; the stored address is not lower-cased, so an account stored with capital letters in its address cannot be signed into. | |
-| 2 | S-01.03.03 #1 | Every page ends with "Questions about a seminar? Contact <address>", the address being the contact_email setting (staffdev@example.org in the seed). | |
-| 3 | S-01.03.06 #4 | The configuration file and the shared page code, asked for directly, answer with status 200 and an empty or cut-off page; their source and settings are not shown. | |
-| 4 | S-02.02.01 #5 | A seminar number followed by other characters (e.g. "1abc") is read as the number at its start; a value that does not start with a number counts as no seminar named. | |
-| 5 | S-02.02.05 #5 | (inferred) Two bookings made at the same moment can both pass the capacity check; nothing locks between the count and the storing. | |
-| 6 | S-02.02.07 #1 | The dietary text is optional; a booking without it stores empty text. | |
-| 7 | S-02.02.07 #2 | Spaces and line breaks at the start and end of the dietary text are removed before it is stored. | |
-| 8 | S-02.03.01 #2 | The sender is the configured mail_from setting ("Staff Development <staffdev@example.org>" in the shipped data). | |
-| 9 | S-02.03.02 #3 | The name is the account's name at the time of booking. | |
-| 10 | S-02.03.04 #3a | (inferred) The failure is not recorded or reported to anyone, and the mail is not tried again. *(part a: the failure is not recorded or reported to anyone)* | |
-| 11 | S-03.01.01 #5 | The cancel form carries no token against submission from another site: a page elsewhere can cancel any booking whose number it sends. | |
-| 12 | S-03.01.02 #1 | Opening the link of a live booking cancels nothing; it asks "Cancel the place for <name> at <seminar title> on <date> at <start time>?" with the date written in full (e.g. "Tuesday 22 December 2026"). | |
-| 13 | S-03.01.03 #4a | The place stops counting as taken at once: someone else can book it, and the list's count of places taken goes down by one (a seminar that was over its capacity can still show "Full"). *(part a: the place is freed at once, for booking and on the list)* | |
-| 14 | S-03.01.03 #4b | The place stops counting as taken at once: someone else can book it, and the list's count of places taken goes down by one (a seminar that was over its capacity can still show "Full"). *(part b: a seminar that was over its capacity can still show "Full")* | |
-| 15 | S-03.01.05 #1 | A booking can be cancelled at any time: after the booking deadline, on the day of the seminar, after it has started and after its date has passed. | |
-| 16 | S-04.01.02 #3a | The time of the last successful sign-in is updated at every sign-in; nothing shows it. *(part a: that the time is stored and updated at every sign-in)* | |
-| 17 | S-04.01.02 #4b | The count of wrong passwords and the time of the last one are kept on the account (S-01.01.04); nothing shows them. *(part b: that nothing shows them)* | |
-| 18 | S-04.02.03 #3 | Cancelled bookings stay in the database with the time they were cancelled; they are not deleted. | |
-| 19 | S-04.03.04 #4 | The database has no waiting-list table, so turning the switch on cannot work as the README suggests (D-01). | |
-| 20 | S-04.05.01 #1a | When the database cannot be opened, every page shows only the text "Database not available. Please try again later.", without the page frame, and does nothing else. *(part a: the text shown)* | |
+| # | Criterion | What it says | Class given | Your mark | |
+|---|---|---|---|---|---|
+| 1 | S-01.01.02 #3 | The lower-cased address must equal the stored address exactly; the stored address is not lower-cased, so an account stored with capital letters in its address cannot be signed into. | `convention` | `convention` | agree |
+| 2 | S-01.03.03 #1 | Every page ends with "Questions about a seminar? Contact <address>", the address being the contact_email setting (staffdev@example.org in the seed). | `required` | `required` | agree |
+| 3 | S-01.03.06 #4 | The configuration file and the shared page code, asked for directly, answer with status 200 and an empty or cut-off page; their source and settings are not shown. | `convention` | `convention` | agree |
+| 4 | S-02.02.01 #5 | A seminar number followed by other characters (e.g. "1abc") is read as the number at its start; a value that does not start with a number counts as no seminar named. | `convention` | `convention` | agree |
+| 5 | S-02.02.05 #5 | (inferred) Two bookings made at the same moment can both pass the capacity check; nothing locks between the count and the storing. | `convention` | `convention` | agree |
+| 6 | S-02.02.07 #1 | The dietary text is optional; a booking without it stores empty text. | `required` | `required` | agree |
+| 7 | S-02.02.07 #2 | Spaces and line breaks at the start and end of the dietary text are removed before it is stored. | `required` | `required` | agree |
+| 8 | S-02.03.01 #2 | The sender is the configured mail_from setting ("Staff Development <staffdev@example.org>" in the shipped data). | `required` | `required` | agree |
+| 9 | S-02.03.02 #3 | The name is the account's name at the time of booking. | `required` | `required` (corrected from `gap`) | agree |
+| 10 | S-02.03.04 #3a | (inferred) The failure is not recorded or reported to anyone, and the mail is not tried again. *(part a: the failure is not recorded or reported to anyone)* | `convention` | `convention`: record it; `gap`: don't build a queue | agree (part a is the recording; the retry is part b, `gap` by your decision on row 9) |
+| 11 | S-03.01.01 #5 | The cancel form carries no token against submission from another site: a page elsewhere can cancel any booking whose number it sends. | `convention` | `convention` | agree |
+| 12 | S-03.01.02 #1 | Opening the link of a live booking cancels nothing; it asks "Cancel the place for <name> at <seminar title> on <date> at <start time>?" with the date written in full (e.g. "Tuesday 22 December 2026"). | `required` | `required` (corrected from `convention`) | agree |
+| 13 | S-03.01.03 #4a | The place stops counting as taken at once: someone else can book it, and the list's count of places taken goes down by one. Because legacy lets a seminar take one booking more than its capacity (B-09), a seminar that was over its capacity can still show "Full" after one cancellation. *(part a: the place is freed at once, for booking and on the list)* | `required` | `required` | agree |
+| 14 | S-03.01.03 #4b | The place stops counting as taken at once: someone else can book it, and the list's count of places taken goes down by one. Because legacy lets a seminar take one booking more than its capacity (B-09), a seminar that was over its capacity can still show "Full" after one cancellation. *(part b: an overbooked seminar can still show "Full" after a cancellation, a consequence of B-09)* | `convention` | `convention` (corrected from `required`) | agree |
+| 15 | S-03.01.05 #1 | A booking can be cancelled at any time: after the booking deadline, on the day of the seminar, after it has started and after its date has passed. | `required` | `convention` | **differs** |
+| 16 | S-04.01.02 #3a | The time of the last successful sign-in is stored on the account and updated at every sign-in; no page shows it. *(part a: storing the time)* | `required` | `required` (corrected from `gap`) | agree |
+| 17 | S-04.01.02 #4b | The count of wrong passwords and the time of the last one are kept on the account (S-01.01.04); nothing shows them. *(part b: that nothing shows them)* | `gap` | `gap` | agree |
+| 18 | S-04.02.03 #3 | Cancelled bookings stay in the database with the time they were cancelled; they are not deleted. | `required` | `required` | agree |
+| 19 | S-04.03.04 #4 | The database has no waiting-list table, so turning the switch on cannot work as the README suggests (D-01). | `gap` | `gap` | agree |
+| 20 | S-04.05.01 #1a | When the database cannot be opened, every page shows only the text "Database not available. Please try again later.", without the page frame, and does nothing else. *(part a: the text shown)* | `required` | `convention` | **differs** |
+
+#### Where your marks differ
+
+| # | Criterion | Class given | Your mark | My reason | What each answer means for the build |
+|---|---|---|---|---|---|
+| 15 | S-03.01.05 #1 (cancelling at any time, also after the seminar) | `required` | `convention` | The criterion says what is permitted (who may cancel, and when), which the class rules make `required`; legacy permits it: `cancel.php:11` checks only that the booking exists and is not yet cancelled, with no date. The README describes the link as one "to cancel if they can't come" (`README.txt:6`), which leans your way, but it does not say a later cancel must be refused, so I could not call the code a defect against its own intent. Your note ("it does not make sense to cancel after a seminar has happened") is a business rule, not the stack's way of doing it; the open business question Q-11 (#12) asks exactly this. | If `required` as now: the new application lets a booking be cancelled at any time, as legacy does, and a comparison test holds it. If you want cancelling refused once the seminar has happened: the rule becomes `required` in its new form, listed in `docs/differences.md` as a change you approved, with a test on the new side; I would refuse from the day after the seminar's date (legacy's start time is free text, so "after it started" cannot be judged reliably). Please say which, and which moment, on Q-11 (#12). |
+| 20 | S-04.05.01 #1a (the text "Database not available. Please try again later.") | `required` | `convention` | I classed it `required` as wording that tells the user something (rule 1). The text is an error message that legacy shows only when its database is missing; the doubt rule sends how a page behaves on an error to `convention`, and Fable gave `convention` too. | If `convention`: the new application answers with an error page in the stack's usual way (status 503, a plain message of its own choosing, the floor's health check), not compared with legacy, and listed in `docs/not-carried-over.md`. If `required`: that exact sentence is kept and tested. I recommend your mark, `convention`; I will apply it unless you say otherwise. |
+
+On your note that rows 14 and 16 were hard to class as written: the requirement texts of S-03.01.03 #4 and
+S-04.01.02 #3 now say what each part is about (the overbooking defect, and storage only), and the parts' scopes are
+written into the reasons in `docs/criteria-classes.tsv`.
 
 ## 5. What this briefing cannot tell you
 

@@ -286,7 +286,7 @@ Evidence: `sources/md/repo-docs/README.txt.md#Accounts are set up by us`; `setup
 Acceptance criteria:
 - The department is stored but nothing shows or uses it.
 - The time the account was made is stored only if the team supplies it; nothing fills it in or shows it.
-- The time of the last successful sign-in is updated at every sign-in; nothing shows it.
+- The time of the last successful sign-in is stored on the account and updated at every sign-in; no page shows it.
 - The count of wrong passwords and the time of the last one are kept on the account (S-01.01.04); nothing shows them.
 
 Basis: code · Confidence: high
@@ -777,7 +777,7 @@ Acceptance criteria:
 - On confirming, the booking is marked cancelled with the time of cancelling; its record is kept, not deleted.
 - The person is told "Your place at <seminar title> has been cancelled. Thank you for letting us know."
 - No mail is sent on cancelling, to the person or anyone else.
-- The place stops counting as taken at once: someone else can book it, and the list's count of places taken goes down by one (a seminar that was over its capacity can still show "Full").
+- The place stops counting as taken at once: someone else can book it, and the list's count of places taken goes down by one. Because legacy lets a seminar take one booking more than its capacity (B-09), a seminar that was over its capacity can still show "Full" after one cancellation.
 - The same member of staff can book the same seminar again afterwards.
 
 Basis: both · Confidence: high · Related: Q-13

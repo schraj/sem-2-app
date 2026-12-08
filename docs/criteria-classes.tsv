@@ -60,8 +60,9 @@ S-01.03.03	2	leave	shown as text; keep	leave	leave
 S-01.03.03	3	convention	configuration handling	convention	convention
 S-01.03.04	1	required	wording that tells the user what to do about a forgotten password	required	required
 S-01.03.04	2	gap	rule 4: absence that is a shortcoming; a reset needs a new page and mail	gap	gap
-S-01.03.04	3	required	doubt rule: who may create accounts (permissions): only the team; owner's table	required	gap
-S-01.03.04	4	leave	the team handles it by hand; keep	leave	gap
+S-01.03.04	3a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, nobody can create an account through the site; only the team can (permissions)	required	gap
+S-01.03.04	3b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page or command for the team to create accounts: missing page (#119)	required	gap
+S-01.03.04	4	gap	owner's decision at the briefing gate (PR #117, review 6248896321): the team resetting passwords by hand is the missing page of #119 (and #112)	leave	gap
 S-01.03.05	1	convention	appearance: the new look is an approved change	convention	convention
 S-01.03.05	2	convention	appearance	convention	convention
 S-01.03.05	3	convention	accessibility: meaning said in text (floor, QR-25)	convention	convention
@@ -70,7 +71,8 @@ S-01.03.06	2	convention	server configuration	convention	convention
 S-01.03.06	3	convention	defect: internal files served (B-20)	convention	convention
 S-01.03.06	4	convention	server configuration	convention	convention
 S-01.03.06	5	convention	doubt rule: addresses: the home page is page behaviour	convention	leave
-S-04.01.01	1	required	doubt rule: who may create accounts (permissions, structure); owner's table (Q-04); the means is convention	gap	gap
+S-04.01.01	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team creates accounts; nobody else can (permissions)	gap	gap
+S-04.01.01	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page or command for the team: missing page (#119)	gap	gap
 S-04.01.01	2	required	what is stored for an account	required	required
 S-04.01.01	3	convention	password storage is internal (exact not expected); hashing	convention	convention
 S-04.01.01	4	required	the name shown and copied onto bookings	required	required
@@ -90,19 +92,23 @@ S-04.01.04	1	required	the lockout duration is a value chosen	required	required
 S-04.01.04	2	required	doubt rule: who may do what: the team unlocks at once; owner's table	convention	convention
 S-04.01.04	3	gap	doubt rule: a page of locked accounts would be new functionality	gap	gap
 S-04.01.04	4	required	doubt rule: what is sent: no mail on lockout	gap	4a required; 4b gap
-S-04.01.05	1	required	doubt rule: who may reset passwords (permissions): only the team; owner's table (Q-04)	gap	gap
+S-04.01.05	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team resets a password; nobody else can (permissions)	gap	gap
+S-04.01.05	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no step for the team; done in the database: missing page (#119)	gap	gap
 S-04.01.05	2	convention	session handling	convention	convention
-S-04.02.01	1	required	doubt rule: who may add seminars (permissions, structure): only the team; owner's table (Q-15)	gap	gap
+S-04.02.01	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team adds seminars; nobody else can (permissions)	gap	gap
+S-04.02.01	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page for the team to add seminars: missing page (#120)	gap	gap
 S-04.02.01	2	required	what is stored for a seminar; capacity default 20 is a value chosen	required	required
 S-04.02.01	3	convention	typed columns are the stack's way of storing dates, times and numbers	convention	convention
 S-04.02.01	4	convention	doubt rule: page behaviour: when the list shows a new seminar	required	leave
 S-04.02.01	5	convention	storage mechanism of the date	convention	convention
-S-04.02.02	1	required	doubt rule: who may change or remove seminars (permissions, structure); owner's table	gap	gap
+S-04.02.02	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team changes or removes seminars; nobody else can (permissions)	gap	gap
+S-04.02.02	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page for the team: missing page (#120)	gap	gap
 S-04.02.02	2	required	doubt rule: what is sent: no mail on a change	gap	gap
 S-04.02.02	3a	required	doubt rule: data: bookings are kept when a seminar is removed; owner's table	required	convention
 S-04.02.02	3b	convention	referential integrity is the database's way	convention	convention
 S-04.02.02	4	convention	doubt rule: page behaviour of an orphan booking	leave	convention
-S-04.02.03	1	required	doubt rule: who may see bookings and dietary needs (data exposure); owner's table	gap	gap
+S-04.02.03	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team can see who booked and their dietary needs; nobody else can (data exposure)	gap	gap
+S-04.02.03	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page for the team; read in the database: missing page (#114)	gap	gap
 S-04.02.03	2	gap	rule 4: absence that is a shortcoming; a booking list needs a new page (Q-10)	gap	gap
 S-04.02.03	3	required	what is stored: cancelled bookings kept	required	required
 S-04.03.01	1	required	the team changes site name and contact without a release; doubt rule (structure): owner's table	required	required
