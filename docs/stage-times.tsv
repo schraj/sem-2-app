@@ -3,3 +3,4 @@ S1 workspace	4	0	0	0	0
 S2 doc-ingest, kb-bootstrap	4	0	0	0	0
 S3 requirements	~22	0	0	0	0
 S4 domain briefing	~12	0	63	0	0 (gate rounds 19:42-19:58, 20:26-21:11, 21:22-21:24 counted as review; the S3/S4 split of 17:47-17:59 is estimated; times from runlog.tsv and PR #117)
+S5 system design (to the gate)	27	0	~20	0	0 (alternatives, attacks and spike by subagents in parallel, 21:25-21:52; consistency review, reviewer attack and fixes 21:52-22:12; from commit times and runlog.tsv)
