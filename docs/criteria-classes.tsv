@@ -1,0 +1,291 @@
+story	criterion	class	reason	classifier_class	fable_class
+S-01.01.01	1a	required	who may sign in and where they land by default: the work itself	required	required
+S-01.01.01	1b	convention	doubt rule: where a person lands is page behaviour	convention	required
+S-01.01.01	2	required	what is stored: last sign-in time and the reset of the wrong-password count	required	required
+S-01.01.01	3	required	the password must match exactly: a rule the business states	required	required
+S-01.01.01	4	convention	legacy defect (loose ==, B-03); compare as text	convention	convention
+S-01.01.01	5	convention	session handling	convention	convention
+S-01.01.02	1	required	permitted: which typed address reaches an account (spaces ignored); doubt rule (Fable reclassification at the briefing gate); owner's table	leave	required
+S-01.01.02	2	required	permitted: an address typed with capitals reaches the account; doubt rule (Fable reclassification at the briefing gate); owner's table	leave	required
+S-01.01.02	3	convention	defect: capitals in a stored address lock the account out (B-04); store and compare addresses case-insensitively	convention	convention
+S-01.01.02	4	convention	doubt rule: input validation is page behaviour	leave	convention
+S-01.01.02	5	convention	defect: duplicate addresses (B-04/Q-05); addresses unique	convention	convention
+S-01.01.03	1	required	wording that tells the user something; who is refused	required	required
+S-01.01.03	2	required	rule 4: absence that is a protection (lockout not revealed)	required	required
+S-01.01.03	3	convention	form behaviour after an error	convention	convention
+S-01.01.03	4	convention	form validation	convention	convention
+S-01.01.03	5	convention	session handling	convention	convention
+S-01.01.04	1	convention	rule 2: how the count is kept	convention	convention
+S-01.01.04	2	required	rule 1-2: the values the organisation chose (5 wrong passwords, 15 minutes, right password refused)	required	required
+S-01.01.04	3	convention	rule 2: how the lockout mechanism counts	convention	convention
+S-01.01.04	4	convention	rule 2: when the count expires	convention	convention
+S-01.01.04	5	convention	rule 2 and defect B-02/D-02: re-lock after expiry is mechanism; README says it clears by itself	convention	convention
+S-01.01.05	1	convention	mechanism of counting	convention	convention
+S-01.01.05	2	convention	rule 5: a rate limiter is a maintained component; floor item QR-14	convention	convention
+S-01.01.05	3a	required	doubt rule: what is stored: last sign-in, wrong-password count and time	required	gap
+S-01.01.05	3b	leave	doubt rule: no attempt log: neither a protection nor plainly wrong; kept as is (nothing to build)	gap	gap
+S-01.01.06	1	convention	navigation: return to the page that needed sign-in	convention	convention
+S-01.01.06	2	convention	navigation	convention	convention
+S-01.01.06	3	convention	navigation	convention	convention
+S-01.01.06	4	convention	defect: open redirect (B-01); return only within the site	convention	convention
+S-01.01.06	5	convention	defect: submitted booking lost after sign-in (B-05); navigation	convention	convention
+S-01.01.06	6	convention	defect: empty return address; navigation	convention	convention
+S-01.01.07	1	required	what is stored: the active mark	required	required
+S-01.01.07	2	required	who may sign in; doubt rule (permissions): keep, owner's table, Q-01	required	required
+S-01.01.07	3	required	who may do what; doubt rule: keep, owner's table, Q-01	required	required
+S-01.01.08	1	convention	sessions and cookies	convention	convention
+S-01.01.08	2	convention	session lifetime mechanism; Q-06	convention	convention
+S-01.01.08	3	convention	how a protection works	convention	convention
+S-01.01.08	4	convention	session holds a copy of the name; new app reads the account	convention	convention
+S-01.01.09	1	convention	how a protection works; floor	convention	convention
+S-01.01.09	2	convention	floor item: security headers	convention	convention
+S-01.01.09	3	convention	server configuration	convention	convention
+S-01.01.09	4	convention	how a protection works (B-07)	convention	convention
+S-01.02.01	1	required	signing out ends the session: the work itself	required	required
+S-01.02.01	2	convention	doubt rule: where sign-out lands is page behaviour	convention	leave
+S-01.02.01	3	leave	no confirmation message; keep	leave	leave
+S-01.02.01	4	convention	how a protection works: sign-out by a protected form, not a link (B-07)	convention	convention
+S-01.02.01	5	convention	doubt rule: page behaviour	convention	leave
+S-01.03.01	1a	convention	doubt rule: page frame look; the site name's value is required in S-01.03.01 3	required	required
+S-01.03.01	1b	convention	doubt rule: navigation	convention	leave
+S-01.03.01	2	leave	page titles; keep	leave	leave
+S-01.03.01	3	required	the site's name is a value the organisation chose	required	required
+S-01.03.01	4	convention	configuration handling	convention	convention
+S-01.03.02	1a	required	wording that tells the user who is signed in	required	required
+S-01.03.02	1b	convention	doubt rule: where sign-out is offered is page behaviour; signing out itself is required (S-01.02.01 1)	required	required
+S-01.03.02	2	convention	doubt rule: navigation	convention	leave
+S-01.03.02	3	convention	doubt rule: page frame	convention	leave
+S-01.03.03	1	required	wording that tells the user where to ask; value chosen	required	required
+S-01.03.03	2	leave	shown as text; keep	leave	leave
+S-01.03.03	3	convention	configuration handling	convention	convention
+S-01.03.04	1	required	wording that tells the user what to do about a forgotten password	required	required
+S-01.03.04	2	gap	rule 4: absence that is a shortcoming; a reset needs a new page and mail	gap	gap
+S-01.03.04	3a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, nobody can create an account through the site; only the team can (permissions)	required	gap
+S-01.03.04	3b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page or command for the team to create accounts: missing page (#119)	required	gap
+S-01.03.04	4	gap	owner's decision at the briefing gate (PR #117, review 6248896321): the team resetting passwords by hand is the missing page of #119 (and #112)	leave	gap
+S-01.03.05	1	convention	appearance: the new look is an approved change	convention	convention
+S-01.03.05	2	convention	appearance	convention	convention
+S-01.03.05	3	convention	accessibility: meaning said in text (floor, QR-25)	convention	convention
+S-01.03.06	1	convention	error handling	convention	convention
+S-01.03.06	2	convention	server configuration	convention	convention
+S-01.03.06	3	convention	defect: internal files served (B-20)	convention	convention
+S-01.03.06	4	convention	server configuration	convention	convention
+S-01.03.06	5	convention	doubt rule: addresses: the home page is page behaviour	convention	leave
+S-04.01.01	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team creates accounts; nobody else can (permissions)	gap	gap
+S-04.01.01	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page or command for the team: missing page (#119)	gap	gap
+S-04.01.01	2	required	what is stored for an account	required	required
+S-04.01.01	3	convention	password storage is internal (exact not expected); hashing	convention	convention
+S-04.01.01	4	required	the name shown and copied onto bookings	required	required
+S-04.01.01	5	convention	defect: addresses not unique, capitals break sign-in (B-04, Q-05)	convention	convention
+S-04.01.02	1a	required	what is stored: department	required	required
+S-04.01.02	1b	convention	doubt rule: page behaviour: nothing shows it	leave	gap
+S-04.01.02	2	convention	storage detail; the new app fills it	convention	2a convention; 2b gap
+S-04.01.02	3a	required	what is stored: last sign-in	required	required
+S-04.01.02	3b	convention	doubt rule: page behaviour: nothing shows it	leave	gap
+S-04.01.02	4a	convention	rule 2: how the lockout count is kept	convention	convention
+S-04.01.02	4b	gap	rule 5: the team cannot see which accounts are locked (#113) (Fable reclassification at the briefing gate)	leave	gap
+S-04.01.03	1	required	what is stored: the active mark	required	required
+S-04.01.03	2	required	who may sign in and book; doubt rule: keep, owner's table, Q-01	required	required
+S-04.01.03	3	required	doubt rule: data: nothing deletes or disables an account	gap	3a required; 3b gap
+S-04.01.03	4	convention	defect: session of a removed account (B-19)	convention	convention
+S-04.01.04	1	required	the lockout duration is a value chosen	required	required
+S-04.01.04	2	required	doubt rule: who may do what: the team unlocks at once; owner's table	convention	convention
+S-04.01.04	3	gap	doubt rule: a page of locked accounts would be new functionality	gap	gap
+S-04.01.04	4	required	doubt rule: what is sent: no mail on lockout	gap	4a required; 4b gap
+S-04.01.05	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team resets a password; nobody else can (permissions)	gap	gap
+S-04.01.05	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no step for the team; done in the database: missing page (#119)	gap	gap
+S-04.01.05	2	convention	session handling	convention	convention
+S-04.02.01	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team adds seminars; nobody else can (permissions)	gap	gap
+S-04.02.01	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page for the team to add seminars: missing page (#120)	gap	gap
+S-04.02.01	2	required	what is stored for a seminar; capacity default 20 is a value chosen	required	required
+S-04.02.01	3	convention	typed columns are the stack's way of storing dates, times and numbers	convention	convention
+S-04.02.01	4	convention	doubt rule: page behaviour: when the list shows a new seminar	required	leave
+S-04.02.01	5	convention	storage mechanism of the date	convention	convention
+S-04.02.02	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team changes or removes seminars; nobody else can (permissions)	gap	gap
+S-04.02.02	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page for the team: missing page (#120)	gap	gap
+S-04.02.02	2	required	doubt rule: what is sent: no mail on a change	gap	gap
+S-04.02.02	3a	required	doubt rule: data: bookings are kept when a seminar is removed; owner's table	required	convention
+S-04.02.02	3b	convention	referential integrity is the database's way	convention	convention
+S-04.02.02	4	convention	doubt rule: page behaviour of an orphan booking	leave	convention
+S-04.02.03	1a	required	owner's decision at the briefing gate (PR #117, review 6248896321): part a, only the team can see who booked and their dietary needs; nobody else can (data exposure)	gap	gap
+S-04.02.03	1b	gap	owner's decision at the briefing gate (PR #117, review 6248896321): part b, no page for the team; read in the database: missing page (#114)	gap	gap
+S-04.02.03	2	gap	rule 4: absence that is a shortcoming; a booking list needs a new page (Q-10)	gap	gap
+S-04.02.03	3	required	what is stored: cancelled bookings kept	required	required
+S-04.03.01	1	required	the team changes site name and contact without a release; doubt rule (structure): owner's table	required	required
+S-04.03.01	2	convention	doubt rule: mechanism: when a changed setting shows	convention	leave
+S-04.03.01	3	convention	doubt rule: page look: where each value is shown	required	required
+S-04.03.01	4	convention	configuration handling	convention	convention
+S-04.03.02	1	required	what is sent: the sender	required	required
+S-04.03.02	2	required	value chosen	required	required
+S-04.03.02	3	convention	configuration handling	convention	convention
+S-04.03.03	1	required	values chosen: the zone of every date and deadline	required	required
+S-04.03.03	2	required	value chosen: Europe/London	required	required
+S-04.03.03	3	convention	configuration handling	convention	convention
+S-04.03.03	4	convention	storage of instants	convention	convention
+S-04.03.04	1	gap	doubt rule: the waiting list is incomplete; finishing it needs a new record and mail	gap	leave
+S-04.03.04	2	convention	configuration handling	convention	convention
+S-04.03.04	3	gap	doubt rule: the waiting list needs a new record and mail	gap	convention
+S-04.03.04	4	gap	the waiting list needs a new record and a new mail (Q-09, B-11, D-01)	gap	gap
+S-04.03.05	1a	required	values chosen: 5 wrong passwords, 15 minutes, closing hour 17	required	convention
+S-04.03.05	1b	convention	where configuration is kept	convention	convention
+S-04.03.05	2	convention	configuration	convention	convention
+S-04.03.05	3	required	doubt rule: what is sent: links from the configured address	convention	convention
+S-04.03.05	4	convention	configuration	convention	convention
+S-04.03.05	5	convention	server configuration	convention	convention
+S-04.04.01	1	convention	test tooling	convention	convention
+S-04.04.01	2	convention	test tooling	convention	convention
+S-04.04.01	3	convention	test tooling	convention	convention
+S-04.04.01	4	convention	floor: reference data without test accounts (Q-03)	convention	convention
+S-04.04.02	1	required	the settings' values are values the organisation chose; the reference data carries them	required	required
+S-04.04.02	2	convention	doubt rule: test data is tooling, not production data	leave	leave
+S-04.04.02	3	convention	doubt rule: test data is tooling	leave	leave
+S-04.04.02	4	convention	doubt rule: test data is tooling	leave	leave
+S-04.05.01	1a	convention	owner's mark at the briefing gate (PR #117 review 6249765033): the error page follows the stack's practice	required	convention
+S-04.05.01	1b	convention	doubt rule: page look of the error	convention	convention
+S-04.05.01	2	convention	configuration	convention	convention
+S-04.05.01	3	convention	error handling: status code	convention	convention
+S-04.05.01	4	convention	error handling	convention	convention
+S-04.05.02	1	convention	error handling	convention	convention
+S-04.05.02	2	convention	error handling	convention	convention
+S-04.05.02	3	convention	error handling	convention	convention
+S-04.05.03	1	convention	logging (QR-09)	convention	convention
+S-04.05.03	2	convention	floor: health check (QR-12)	convention	convention
+S-02.01.01	1	required	which seminars are offered: from today on, site time zone	required	required
+S-02.01.01	2	required	today's seminars stay listed	required	required
+S-02.01.01	3a	required	seminars are listed in date order	required	required
+S-02.01.01	3b	leave	same-day order by title; keep (Q-12)	leave	required
+S-02.01.01	4	required	who may see the list: everyone, without sign-in	required	required
+S-02.01.01	5	required	wording that tells the user there is nothing	required	required
+S-02.01.01	6	convention	collation is the database's default, an accident	convention	convention
+S-02.01.02	1a	required	doubt rule: data shown: each seminar's date	required	required
+S-02.01.02	1b	leave	date format on the list; keep	leave	leave
+S-02.01.02	2	required	data shown: start time, title, room	required	required
+S-02.01.02	3	leave	description not on the list; keep	leave	leave
+S-02.01.02	4	convention	doubt rule: page behaviour (B-18)	convention	leave
+S-02.01.02	5	leave	column headings; keep	leave	leave
+S-02.01.02	6	convention	output escaping is the framework's	convention	convention
+S-02.01.03	1	required	what counts as a place taken	required	required
+S-02.01.03	2	required	places left shown as '<n> left'	required	required
+S-02.01.03	3	required	'Full' at taken >= capacity	required	required
+S-02.01.03	4a	required	a cancellation frees the place at once	required	required
+S-02.01.03	4b	convention	doubt rule: consequence of the overbooking defect (B-09), fixed	convention	convention
+S-02.02.01	1a	required	who may book: only signed-in members of staff	required	required
+S-02.02.01	1b	convention	navigation back to the booking after sign-in	convention	convention
+S-02.02.01	2	convention	error handling for an unknown seminar	convention	convention
+S-02.02.01	3	convention	navigation order	convention	convention
+S-02.02.01	4	convention	defect B-05; session handling	convention	convention
+S-02.02.01	5	convention	address parsing	convention	convention
+S-02.02.02	1a	required	data shown before booking: title, date, start time, room	required	required
+S-02.02.02	1b	leave	the line's format and the full date; keep	leave	leave
+S-02.02.02	2	required	data shown: description with its line breaks	required	required
+S-02.02.02	3	required	who may be booked: only oneself	required	required
+S-02.02.02	4	required	what is stored: optional dietary needs; its label tells the user	required	required
+S-02.02.02	5	required	wording that states the deadline	required	required
+S-02.02.03	1	required	value chosen: 17:00 the day before, site time zone	required	required
+S-02.02.03	2	required	refused: seminars today or earlier	required	required
+S-02.02.03	3	required	wording that tells the user booking has closed	required	required
+S-02.02.03	4	required	what is refused: late submissions	required	required
+S-02.02.03	5	convention	defect: deadline shifts on clock-change days (B-16, D-03); 17:00 local always	convention	convention
+S-02.02.04	1a	required	refused: a second live booking; its wording	required	required
+S-02.02.04	1b	convention	doubt rule: form behaviour after a refusal	convention	required
+S-02.02.04	2	required	permitted: booking again after cancelling	required	required
+S-02.02.04	3	required	the rule is per account	required	required
+S-02.02.04	4	convention	defect: race (B-12); concurrency is the database's way	convention	convention
+S-02.02.05	1a	required	refused when full, with the wording 'Sorry, this seminar is full.' (rule 3 split)	required	required
+S-02.02.05	1b	convention	legacy's threshold 'more than its capacity' is the defect B-09 (stored/permitted exception); fixed and listed (rule 3 split)	convention	required
+S-02.02.05	2	convention	defect (legacy against its own intent: the list says Full at taken = capacity, the booking page accepts one more; B-09); fix and list as a difference	convention	convention
+S-02.02.05	3	required	which refusal wins: wording the user sees	required	required
+S-02.02.05	4	convention	doubt rule: page behaviour	convention	convention
+S-02.02.05	5	convention	defect: race (B-12)	convention	convention
+S-02.02.06	1	gap	waiting list needs a new record (Q-09, B-11)	gap	gap
+S-02.02.06	2	gap	waiting list needs a new record	gap	gap
+S-02.02.06	3	gap	waiting list needs a new record and mail	gap	gap
+S-02.02.06	4	gap	waiting list needs a new mail	gap	gap
+S-02.02.06	5	required	refused when full with the shipped setting	required	required
+S-02.02.07	1	required	what is stored: empty when not given	required	required
+S-02.02.07	2	required	what is stored: trimmed	required	required
+S-02.02.07	3a	required	limit chosen: 200, cut without telling	required	required
+S-02.02.07	3b	convention	defect: counted in bytes, may split a character (B-14)	convention	convention
+S-02.02.07	4	required	what is stored: dietary text with the booking	required	required
+S-02.02.07	5	gap	rule 3 and 4: shown nowhere is a shortcoming; showing it needs a new page (Q-10)	gap	gap
+S-02.02.07	6	convention	form behaviour after a refusal	convention	convention
+S-02.02.08	1	required	what is stored for a booking	required	required
+S-02.02.08	2	required	a booking counts at once	required	required
+S-02.02.08	3	convention	defect: sequential number in the cancel link lets anyone cancel any booking (B-10)	convention	convention
+S-02.02.08	4	required	wording that confirms the booking and names the address	required	required
+S-02.02.08	5	convention	how a protection works (B-07)	convention	convention
+S-02.03.01	1	required	what is sent and to whom	required	required
+S-02.03.01	2	required	what is sent: sender	required	required
+S-02.03.01	3	required	what is sent: subject	required	required
+S-02.03.01	4	leave	owner's decision at the briefing gate (PR #117, review 6248155436): plain-text mail kept, not compared	required	required
+S-02.03.01	5	required	what is not sent	required	required
+S-02.03.02	1	required	what is sent: the body	required	required
+S-02.03.02	2	required	what is sent: date and time in the body	required	required
+S-02.03.02	3	required	what is sent: the name	required	required
+S-02.03.02	4	required	what is sent: fixed closing line	required	leave
+S-02.03.03	1a	required	doubt rule: what is sent: links from the configured address	convention	required
+S-02.03.03	1b	convention	the address form: no file extension (approved change) and a key, not a number (B-10)	convention	convention
+S-02.03.03	2	convention	defect: double slash (B-15)	convention	convention
+S-02.03.03	3	convention	defect: guessable link (B-10)	convention	convention
+S-02.03.03	4	required	who may cancel: the link holder, without sign-in	required	required
+S-02.03.04	1	gap	owner's decision at the briefing gate (PR #117, review 6248155436): the booking stands when the mail fails is left as legacy has it, with a backlog item	required	required
+S-02.03.04	2	convention	defect: legacy says the mail was sent when it was not (B-13); say it truthfully	convention	convention
+S-02.03.04	3a	convention	logging and error handling (QR-09)	convention	convention
+S-02.03.04	3b	gap	owner's decision at the briefing gate (PR #117, review 6248155436): no retry is left as legacy has it, with a backlog item	gap	gap
+S-03.01.01	1	required	who may cancel: whoever holds the link, without sign-in (Q-08)	required	required
+S-03.01.01	2	required	who may cancel: the link holder, not only the booker; doubt rule: owner's table (Q-08)	required	required
+S-03.01.01	3	convention	defect: guessable sequential number (B-10)	convention	convention
+S-03.01.01	4	gap	rule 4: no page lists one's own bookings; needs a new page	gap	gap
+S-03.01.01	5	convention	how a protection works (B-07)	convention	convention
+S-03.01.02	1	required	opening the link cancels nothing; wording of the question	required	required
+S-03.01.02	2	required	data shown: the name copied onto the booking	required	required
+S-03.01.02	3	required	cancelled only on confirming	required	required
+S-03.01.02	4	leave	heading and the way back; keep	leave	leave
+S-03.01.03	1	required	what is stored: cancelled with the time, kept	required	required
+S-03.01.03	2	required	wording that confirms the cancellation	required	required
+S-03.01.03	3	required	what is sent: nothing; doubt rule, Q-13	required	required
+S-03.01.03	4a	required	the place is freed at once	required	required
+S-03.01.03	4b	convention	doubt rule: consequence of the overbooking defect (B-09), fixed	convention	required
+S-03.01.03	5	required	permitted: booking again	required	required
+S-03.01.04	1	required	wording for an unknown booking; nothing changes	required	required
+S-03.01.04	2	required	refused: cancelling twice; same wording	required	required
+S-03.01.04	3	required	doubt rule: wording that tells the user something	required	leave
+S-03.01.04	4	convention	address parsing	convention	convention
+S-03.01.05	1	required	permitted: when a booking may be cancelled; the owner's answer on Q-11 (#12, PR #117 review 6249765033): refused from the day after the seminar's date (approved change, docs/differences.md)	required	required
+S-03.01.05	2	required	permitted: the date condition on cancelling; new form decided by the owner (#12): from the day after the seminar's date (approved change)	required	required
+QR	QR-01	required	values chosen: 5 wrong passwords, 15 minutes	required	required
+QR	QR-02	required	value chosen: 17:00 the day before, local time	required	required
+QR	QR-03a	required	capacity is the organisation's limit; legacy's +1 is a defect (B-09)	required	required
+QR	QR-03b	convention	doubt rule: mechanism of concurrency (B-12) and the fixed +1 defect (B-09)	convention	convention
+QR	QR-04a	required	one live booking per person per seminar	required	required
+QR	QR-04b	convention	doubt rule: mechanism of concurrency (B-12)	convention	convention
+QR	QR-05a	required	limit chosen: 200 (counted in characters: defect fix B-14)	required	required
+QR	QR-05b	convention	doubt rule: counting in characters fixes B-14: mechanism	convention	convention
+QR	QR-06a	required	value chosen: Europe/London for all dates	required	required
+QR	QR-06b	convention	doubt rule: storage of instants	convention	convention
+QR	QR-07	required	what is stored: nothing deleted	required	required
+QR	QR-08a	required	what is stored: last sign-in time	required	required
+QR	QR-08b	leave	doubt rule: no attempt log; kept as is	gap	convention
+QR	QR-09	convention	logging	convention	convention
+QR	QR-10	gap	follows the owner's decision on S-02.03.04 #1 (PR #117, review 6248155436): same behaviour	required	required
+QR	QR-11	convention	same message as S-04.05.01 #1a, classed convention by the owner (PR #117 review 6249765033)	required	convention
+QR	QR-12	convention	floor: health	convention	convention
+QR	QR-13a	required	a booking is cancelled once	required	required
+QR	QR-13b	convention	doubt rule: mechanism of concurrency	convention	convention
+QR	QR-14a	required	doubt rule: the per-account limit is the organisation's value (QR-01)	required	convention
+QR	QR-14b	convention	floor: rate limiting	convention	convention
+QR	QR-15	convention	floor: encrypted mail transport	convention	convention
+QR	QR-16a	required	doubt rule: what is sent: links from the configured address	convention	convention
+QR	QR-16b	convention	floor: test-only routes off by default	convention	required
+QR	QR-17	convention	floor: reference data without test accounts	convention	convention
+QR	QR-18	convention	floor: security headers	convention	convention
+QR	QR-19	convention	password storage is internal	convention	convention
+QR	QR-20	convention	how a protection works	convention	convention
+QR	QR-21	convention	sessions and cookies	convention	convention
+QR	QR-22	convention	navigation; defect B-01	convention	convention
+QR	QR-23a	required	who may cancel: the link holder	required	required
+QR	QR-23b	convention	how a protection works: an unguessable key (B-10)	convention	convention
+QR	QR-24	convention	floor: accessibility	convention	convention
+QR	QR-25	convention	appearance rule: meaning in text	convention	convention
+QR	QR-26	convention	appearance rule: no failed stylesheet or image	convention	convention
+QR	QR-27	convention	approved change: addresses without file extensions	convention	convention
