@@ -142,7 +142,8 @@ QR-03 and QR-04 cover the two rules a race can break. Cancelling twice at once c
   link from another site.
   - Class: `convention`.
   - Legacy: no token on any form; sign-out by GET (B-07).
-  - Test: integration test that each form refuses a submission without the session's token.
+  - Test: integration test, over every route that accepts a form, that a submission without its form token changes
+    nothing (wording changed at the design: the token is matched with a signed cookie, DR-16).
 - **QR-21 The session cookie is HttpOnly, SameSite=Lax, and Secure when the site is served over HTTPS;** a new session
   identifier is issued at sign-in.
   - Class: `convention`.
