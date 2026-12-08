@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+out/
+.env
+.env.*
+!.env.example
+coverage/
+reports/
+test-results/
+playwright-report/
+.react-router/
+*.log
+.DS_Store
