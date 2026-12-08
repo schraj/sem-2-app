@@ -140,7 +140,7 @@ S-04.04.02	1	required	the settings' values are values the organisation chose; th
 S-04.04.02	2	convention	doubt rule: test data is tooling, not production data	leave	leave
 S-04.04.02	3	convention	doubt rule: test data is tooling	leave	leave
 S-04.04.02	4	convention	doubt rule: test data is tooling	leave	leave
-S-04.05.01	1a	required	wording that tells the user something; nothing is changed	required	convention
+S-04.05.01	1a	convention	owner's mark at the briefing gate (PR #117 review 6249765033): the error page follows the stack's practice	required	convention
 S-04.05.01	1b	convention	doubt rule: page look of the error	convention	convention
 S-04.05.01	2	convention	configuration	convention	convention
 S-04.05.01	3	convention	error handling: status code	convention	convention
@@ -251,8 +251,8 @@ S-03.01.04	1	required	wording for an unknown booking; nothing changes	required	r
 S-03.01.04	2	required	refused: cancelling twice; same wording	required	required
 S-03.01.04	3	required	doubt rule: wording that tells the user something	required	leave
 S-03.01.04	4	convention	address parsing	convention	convention
-S-03.01.05	1	required	permitted: cancelling at any time (Q-11)	required	required
-S-03.01.05	2	required	permitted: no date condition	required	required
+S-03.01.05	1	required	permitted: when a booking may be cancelled; the owner's answer on Q-11 (#12, PR #117 review 6249765033): refused from the day after the seminar's date (approved change, docs/differences.md)	required	required
+S-03.01.05	2	required	permitted: the date condition on cancelling; new form decided by the owner (#12): from the day after the seminar's date (approved change)	required	required
 QR	QR-01	required	values chosen: 5 wrong passwords, 15 minutes	required	required
 QR	QR-02	required	value chosen: 17:00 the day before, local time	required	required
 QR	QR-03a	required	capacity is the organisation's limit; legacy's +1 is a defect (B-09)	required	required
@@ -268,7 +268,7 @@ QR	QR-08a	required	what is stored: last sign-in time	required	required
 QR	QR-08b	leave	doubt rule: no attempt log; kept as is	gap	convention
 QR	QR-09	convention	logging	convention	convention
 QR	QR-10	gap	follows the owner's decision on S-02.03.04 #1 (PR #117, review 6248155436): same behaviour	required	required
-QR	QR-11	required	wording that tells the user the database is unavailable	required	convention
+QR	QR-11	convention	same message as S-04.05.01 #1a, classed convention by the owner (PR #117 review 6249765033)	required	convention
 QR	QR-12	convention	floor: health	convention	convention
 QR	QR-13a	required	a booking is cancelled once	required	required
 QR	QR-13b	convention	doubt rule: mechanism of concurrency	convention	convention

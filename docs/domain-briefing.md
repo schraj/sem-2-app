@@ -80,7 +80,8 @@ stateDiagram-v2
 
 - *Live*: counts as a place taken (`index.php:6`); blocks the same person booking the seminar again (S-02.02.04).
 - *Cancelled*: `cancelled_at` set; no longer counts; nothing else changes and no mail is sent (S-03.01.03). There is no
-  deadline for cancelling (S-03.01.05).
+  deadline for cancelling in legacy (S-03.01.05); the new application refuses it from the day after the seminar's date
+  (your answer on Q-11, #12: an approved change).
 
 **Seminar** (no state column; its state follows from the date, the clock and its bookings)
 
@@ -99,7 +100,8 @@ stateDiagram-v2
 - *Full*: listed as "Full", but legacy still accepts one more booking (B-09).
 - *Closed*: listed until the end of its day, still with a "Sign up" link, but the page says "Sign-up for this seminar has
   closed." (S-02.02.03).
-- *Past*: not listed (S-02.01.01); its bookings can still be cancelled (S-03.01.05).
+- *Past*: not listed (S-02.01.01); in legacy its bookings can still be cancelled (S-03.01.05); in the new application
+  not from the day after its date (Q-11, #12).
 
 **Account**
 
@@ -311,10 +313,10 @@ it, with a backlog item), **`leave`** (nothing wrong, the stack is indifferent; 
 
 | | `required` | `convention` | `gap` | `leave` | Rows |
 |---|---|---|---|---|---|
-| Acceptance criteria (227 criteria, 254 rows after splitting two-part criteria) | 105 | 116 | 22 | 11 | 254 |
-| Quality requirements (27, 36 rows after splitting) | 13 | 21 | 1 | 1 | 36 |
+| Acceptance criteria (227 criteria, 254 rows after splitting two-part criteria) | 104 | 117 | 22 | 11 | 254 |
+| Quality requirements (27, 36 rows after splitting) | 12 | 22 | 1 | 1 | 36 |
 
-These counts include your decisions on the owner's table (rows 2, 3, 4, 6, 9 and 10) and the three changes made after the
+These counts include your decisions on the owner's table (rows 2, 3, 4, 6, 9 and 10), your marks on the second sample (row 20, and QR-11 with it) and the three changes made after the
 third classification (below).
 
 Two classifiers worked separately: I, and a subagent that wrote none of the requirements. They agreed on 257 of 284 rows
@@ -370,7 +372,7 @@ Each is established from the legacy code (file and line on its issue) and listed
 | B-01 | Sign-in follows any return address, also on another site | Only addresses of this application |
 | B-05 | A booking submitted after the session ended is lost | After signing in, the person is back on that seminar's booking page |
 | B-06, B-07 | No cookie protections, no security headers, no protection against forms sent from another site; sign-out by a link | Protected cookie, the floor's headers, protected forms; sign-out is a button |
-| B-08, B-19 | A missing database or a removed account gives an empty error page | "Database not available. Please try again later." with an error status; a removed account is signed out |
+| B-08, B-19 | A missing database or a removed account gives an empty error page | An error page with an error status, in the stack's usual way (your mark on the second sample, row 20); a removed account is signed out |
 | B-20 | The README and the table definitions are served to anyone | Not served |
 
 Not fixed, because fixing needs new functionality (`gap`): B-11 (the waiting list, #115). Kept, because it is page
@@ -507,7 +509,12 @@ your mark. You agree on eighteen of the twenty.
 | 19 | S-04.03.04 #4 | The database has no waiting-list table, so turning the switch on cannot work as the README suggests (D-01). | `gap` | `gap` | agree |
 | 20 | S-04.05.01 #1a | When the database cannot be opened, every page shows only the text "Database not available. Please try again later.", without the page frame, and does nothing else. *(part a: the text shown)* | `required` | `convention` | **differs** |
 
-#### Where your marks differ
+#### Where your marks differed
+
+Both settled by you (review 6249765033): row 15 as you answered on Q-11 (#12): cancelling is refused from the day after the
+seminar's date; S-03.01.05 #1 and #2 stay `required` in that new form, an approved change listed in
+`docs/differences.md`. Row 20 is now `convention`, as is QR-11, which states the same message.
+
 
 | # | Criterion | Class given | Your mark | My reason | What each answer means for the build |
 |---|---|---|---|---|---|
@@ -532,7 +539,7 @@ each is a `req:question` item with the assumption the build proceeds on (all lis
 | Who should be able to cancel a booking, and how hard must the link be to guess? | Whoever holds the link, without signing in; the link cannot be guessed | Q-08 |
 | Does the organisation want a waiting list for full seminars? | No; the broken switch is not carried over | Q-09 |
 | Who needs to read dietary needs, and how? | Stored and shown nowhere, as today; the team reads them in the database | Q-10 |
-| May a booking be cancelled after the seminar? | Yes, no deadline, as today | Q-11 |
+| May a booking be cancelled after the seminar? | **Answered at this gate:** no; cancelling is refused from the day after the seminar's date, an approved change from legacy (#12) | Q-11 |
 | Should anyone be told when a booking is cancelled? | No mail, as today | Q-13 |
 | When the confirmation mail cannot be sent, should the booking stand? | **Answered at this gate: `gap`** — it stands, as in legacy, with backlog item #118; the page says the mail could not be sent (B-13) | Q-14 |
 | How is a new live installation set up without sample people? | Reference data (settings) only; sample data is test-only | Q-03 |

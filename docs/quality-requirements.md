@@ -86,7 +86,8 @@ published requirements.
     the truthful message of B-13, both tested.
 - **QR-11 Database not available.** When the database cannot be reached, a page answers with the message "Database not
   available. Please try again later." and changes nothing.
-  - Class: `required`.
+  - Class: `convention` (the owner's mark on S-04.05.01 #1a at the briefing gate, PR #117): the new application answers
+    with an error page in the stack's usual way, changes nothing, and is not compared with legacy.
   - Observed: `includes/common.php:10-13`; S-04.05.01.
   - Test: new side only (a test cannot stop legacy's database through its pages): integration test with the database
     stopped.
