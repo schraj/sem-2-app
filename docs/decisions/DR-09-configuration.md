@@ -17,8 +17,8 @@ environment variable can override; the five legacy settings stay in the database
   legacy (`config.php`); the briefing's assumption on Q-07.
 - **The team's settings** (site name, contact address, sender, time zone, waiting list) stay in the database and take
   effect on the next page (S-04.03.01 #1).
-- **A safe example** (`.env.example`) holds no working secret. **An unknown time-zone name** in the settings falls back to Europe/London with a logged warning (legacy would fail on
-  each page); listed in `docs/not-carried-over.md`.
+- **A safe example** (`.env.example`) holds no working secret.
+- **An unknown time-zone name** falls back to Europe/London with a warning (legacy: the server's zone, UTC in tests).
 - **Rejected:** a configuration file edited per installation (secrets in a public repository); everything in the database
   (anyone with write access could change the lockout values, against Q-07's assumption).
 

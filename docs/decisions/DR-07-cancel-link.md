@@ -14,7 +14,7 @@ Each booking gets a random key of 256 bits from a cryptographic source when it i
   (S-03.01.01 #1, owner's table row 7); nobody can reach another person's booking by changing a number (B-10).
 - **Stored as a hash** (SHA-256), so someone who reads the database cannot cancel; the key itself appears only in the
   mail. Keys are never written to the log.
-- **The link** is built from the configured site address (never from the request), keeping any path the address has.
+- **The link** is built from the configured site address (never from the request), which has no path (DR-09).
 - **Cost:** a lost mail cannot be re-sent with the same link (nothing in the build scope re-sends mails).
 - **Rejected:** the booking number, as legacy (B-10: anyone can cancel anyone's booking and see who booked); a link signed
   with a server secret (one secret guards every booking; reused booking numbers after a restore would revive old links).
@@ -226,6 +226,13 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 
 **Survives the attack:** **B**, provided the link is resolved without dropping a path in the site address (or the address is validated to have none) and the redaction of keys from logs is tested. **C** survives only if QR-23b is formally reworded and the design states that booking ids are never reused, including across test resets (for example never `RESTART IDENTITY`, and walkthrough and spec mail read only by their own prefix). A weaker position than B for no gain a requirement asks for. **A** does not survive (QR-23b; S-04.02.03 #1a in practice).
 
+## Note on the appendix
+
+Alternative B's text relies on `Referrer-Policy: no-referrer` to keep the key out of `Referer` headers. DR-16 sets
+`same-origin` instead (the spike showed `no-referrer` makes form posts fail), so the cancel page's own form post and
+stylesheet request send a `Referer` holding the key to this server only; statement A15 keeps it out of the log.
+
 ## Change log
 
 - Created with the design pull request.
+- Note on the appendix added after the consistency review (the referrer policy chosen in DR-16).

@@ -6,8 +6,9 @@
 ## Decision
 
 The rules of the business live in `app/domain/`, as plain functions over plain values, with no database, mail, framework
-or clock; the database and mail work lives in `app/services/`; route modules only call services. A lint rule fails the
-build when domain code imports anything else or reads the clock.
+or clock; the database and mail work lives in `app/services/`; route modules call services for data and the domain for
+rules and wording, and never reach the database or the mail relay themselves. A lint rule fails the build when domain
+code imports anything else or reads the clock.
 
 ## Summary
 

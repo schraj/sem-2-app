@@ -6,7 +6,8 @@
 ## Decision
 
 A signed-in session is a row in a `sessions` table, found by a long random identifier in an HttpOnly, SameSite=Lax cookie
-(Secure on HTTPS). Signing in issues a new identifier and deletes the old row; signing out deletes the row.
+(Secure on HTTPS). The identifier is 256 random bits. Signing in issues a new identifier and deletes the old row;
+signing out deletes the row.
 
 ## Summary
 

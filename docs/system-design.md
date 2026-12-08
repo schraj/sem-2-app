@@ -12,7 +12,7 @@
 The staff development team runs a small booking site for its seminar programme. Members of staff sign in, see the coming
 seminars, book a place (and get a confirmation mail with a cancel link), and cancel by that link. The team works on the
 data directly: it creates accounts, resets passwords, adds and changes seminars and reads bookings in the database
-(briefing §1, §2.3). The legacy application is 571 lines of PHP 7.4 on Apache with SQLite (`schraj/seminars-legacy` at
+(briefing §1, §2.3). The legacy application is 437 lines of PHP 7.4 (571 with its schema, stylesheet and README) on Apache with SQLite (`schraj/seminars-legacy` at
 `cd6344d`).
 
 Fixed by the operator (run brief, "The operator's constraints and priorities"); not decisions:
@@ -73,7 +73,7 @@ the pages (`gap` for the pages, `required` that nobody else can do it); a failed
 Every decision that would be costly to reverse, ranked first by the cost of reversing it and then by how unsure it is.
 Each record (`docs/decisions/`) holds the decision, a summary a non-specialist can judge, the briefing sections to read,
 and as appendices the three alternatives (written separately, one of them always "as legacy does") and the attack on
-them. **Commitment** marks the decisions the operator approves (§17); the rest are the builder's choices.
+them. **Commitment** marks the decisions the operator approves (§18); the rest are the builder's choices.
 
 | Rank | Record | Decision | Cost of reversal | How unsure | Commitment |
 |---|---|---|---|---|---|
@@ -124,7 +124,7 @@ flowchart LR
 | `app/config.ts` | Reads and checks environment variables once at start | `zod` | be read by `app/domain` (values are passed in) |
 | `db/migrations/` | The schema, in numbered Kysely migrations | Kysely | be edited once merged |
 | `db/reference-data.ts` | Creates the five settings (and nothing else) | `app/db` | create accounts (QR-17) |
-| `db/test-seed.ts` | The legacy-equivalent seed, for test copies only | `app/db` | run in production mode (A16) |
+| `db/test-seed.ts` | The legacy-equivalent seed, for test copies only | `app/db` | run in production mode (A14) |
 | `e2e/` | The comparison suite and the checks of the new application | Playwright | read the database |
 | `test/` | Unit and integration tests (Vitest) | everything | — |
 
@@ -142,11 +142,11 @@ erDiagram
   accounts {
     int id PK
     text email UK
-    text password_hash "bcrypt, cost >= 12 (CHECK)"
+    text password_hash "bcrypt of the SHA-256 of the password, cost >= 12 (CHECK)"
     text name
     text department
-    boolean active "stored, never read (S-01.01.07)"
-    int failed_logins
+    boolean active "default true; stored, never read (S-01.01.07)"
+    int failed_logins "default 0"
     timestamptz last_failed_at
     timestamptz last_login_at
     timestamptz created_at "default now()"
@@ -185,20 +185,25 @@ Constraints and why:
 | Constraint | Holds |
 |---|---|
 | `accounts.email` unique, with `CHECK (email = lower(btrim(email)))` | one account per address without regard to capitals (B-04, Q-05); the team's typed address is stored as sign-in compares it |
-| `accounts.password_hash` `CHECK` matches `^\$2[aby]\$(1[2-9]|[2-3][0-9])\$` | only bcrypt hashes of cost 12 or more are stored (DR-08, QR-19) |
+| `accounts.password_hash` `CHECK` matches `^\$2[aby]\$(1[2-9]|[2-3][0-9])\$` | only bcrypt hashes of cost 12 or more are stored (DR-08, QR-19); the password is first reduced to its SHA-256 in hexadecimal, so every character of it counts (bcrypt alone reads 72 bytes; S-01.01.01 #3) |
 | `seminars.title`, `seminar_date`, `capacity` not null; `capacity >= 0`; default 20 | S-04.02.01 #2, #3 |
 | unique index on `bookings (seminar_id, account_id) WHERE cancelled_at IS NULL`, named `bookings_one_live_per_account` | one live booking per person and seminar (QR-04, A4) |
 | foreign keys `ON DELETE RESTRICT` | a seminar or account with bookings cannot be deleted; bookings are never orphaned (S-04.02.02 #3a, QR-07) |
-| `bookings.dietary` `CHECK (char_length(dietary) <= 200)` | QR-05 |
+| `bookings.dietary` `CHECK (char_length(dietary) <= 200)` | QR-05; a guard only: the service trims and cuts the text before storing it, so a person is never refused for it (S-02.02.07 #3a) |
 | extension `pgcrypto` (migration 1) | bcrypt in SQL (DR-08), `digest()` not used: the key hash is computed in the application |
 
 The life of a booking: made (live, counts as a place) → cancelled (`cancelled_at` set once, still kept). A seminar:
 offered → removed (`removed_at` set by the team). An account: created by the team → locked while the count is 5 or more
 and the last wrong password is less than 15 minutes old → unlocked by time or by the team setting the count to 0
-(S-04.01.04 #2) — the same columns as legacy, so the team's unlocking statement keeps working.
+(S-04.01.04 #2). The table and column names follow PostgreSQL usage (`bookings` for legacy's `signups`, `last_failed_at`
+for `last_failed`, `last_login_at` for `last_login`); `failed_logins` keeps its name, so the README's unlocking
+statement still reads the same. The team's statements are in `docs/team-guide.md` (§6.4).
 
-The settings rows: `site_name`, `contact_email`, `mail_from`, `timezone`, `waitlist_enabled` (kept, read by nothing:
-the waiting list is `gap`, #115).
+The settings rows, created by the reference-data script with legacy's values (S-04.04.02 #1): `site_name` "Staff
+Development Seminars", `contact_email` "staffdev@example.org", `mail_from` "Staff Development <staffdev@example.org>",
+`timezone` "Europe/London", `waitlist_enabled` "0" (kept, read by nothing: the waiting list is `gap`, #115; legacy with
+the switch on fails with an error, `signup.php:35-38`; the new application refuses as full whatever the switch says,
+`docs/not-carried-over.md`).
 
 ## 6. Interfaces
 
@@ -240,6 +245,12 @@ approved changes add:
 | unknown, cancelled or removed booking | "This booking could not be found, or it has already been cancelled." |
 | seminar date passed (approved change, #12) | "This seminar has already taken place, so the place can no longer be cancelled." |
 | no seminars | "There are no seminars planned at the moment." |
+| places on the list | "<n> left", or "Full" when the places taken are equal to or more than the capacity |
+| booking page, who books | "Name: <name>" |
+| booking page, dietary field label | "Dietary needs (optional)" |
+| booking page, while open | "Sign-up closes at <hour>:00 the day before." (the configured hour, written without a leading zero as legacy writes it, `signup.php:88`) |
+| sign-in page | "Forgotten your password? Please email <contact address>." |
+| every page's footer | "Questions about a seminar? Contact <contact address>" |
 
 ### 6.2 The confirmation mail
 
@@ -252,7 +263,7 @@ line is `<SITE_URL>/bookings/<key>/cancel` (B-10, B-15). Sent by nodemailer over
 | Variable | Meaning | Default |
 |---|---|---|
 | `DATABASE_URL` | PostgreSQL connection | required |
-| `SITE_URL` | the site's address, scheme and host, no path; links in mail and the Secure cookie follow it | required |
+| `SITE_URL` | the site's address: scheme, host and port, no path (the server refuses one with a path); links in mail and the Secure cookie follow it | required |
 | `SESSION_SECRET` | signs the session cookie; at least 32 characters | required |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | the mail relay | host required |
 | `SMTP_REQUIRE_TLS`, `SMTP_REQUIRE_AUTH` | refuse a relay without STARTTLS / without credentials | `on`, `on` |
@@ -322,7 +333,7 @@ it in words with a role (A17, QR-25). A check fails when any stylesheet or image
 |---|---|---|
 | Unit | Vitest | the domain: every rule at its edges (deadline at 16:59:59 and 17:00:00 on clock-change days, lockout at the window's edge, capacity, cancel window), wording, date forms, normalising, the return-address rule, the configuration checker |
 | Integration | Vitest, real PostgreSQL and Mailpit | services and route actions through the request handler: transactions and simultaneous requests, what is stored, headers, tokens, sessions, failure (database down, relay down), health, test-route guard, logs |
-| Lint | ESLint; the e2e lint of `parity-e2e` | the domain's boundary and purity (A1); no delete statement (A7); spec and driver rules |
+| Lint | ESLint; the e2e lint of `parity-e2e` | the domain's boundary and purity (A1); no delete of accounts, seminars or bookings (A7); spec and driver rules |
 | Comparison (parity) | Playwright, `parity-e2e` | every `required` criterion a page or mail can show, run on legacy and on the new application |
 | Checks of the new application | Playwright | accessibility scan (WCAG 2.1 AA) and keyboard use, no failed stylesheet or image request, headers on every page |
 
@@ -362,7 +373,7 @@ What parity cannot cover, and what holds it instead:
 
 | Spike | Question | Limit | Result |
 |---|---|---|---|
-| `spike/rr8-framework-csp` (built, never merged) | Can React Router 8 framework mode on Express meet a strict CSP with a nonce, PostgreSQL sessions, form tokens, forms with and without script, and Temporal dates? | 2 hours | Yes on all six (about 6 minutes); found the referrer-policy trap, the `pg` date trap, and the anonymous-session cost; it changed DR-06, DR-11 and DR-16. Its result is `spike/RESULT.md` on that branch. |
+| `spike/rr8-framework-csp` (built, never merged) | Can React Router 8 framework mode on Express meet a strict CSP with a nonce, PostgreSQL sessions, form tokens, forms with and without script, and Temporal dates? | 2 hours | Yes on all six (about 6 minutes); found the referrer-policy trap, the `pg` date trap, and the anonymous-session cost; it changed DR-03, DR-06, DR-11 and DR-16. Its result is `spike/RESULT.md` on that branch. |
 
 No other decision needs one: the rest were settled on paper and by the attack.
 
@@ -387,7 +398,7 @@ changed page changes the driver, not the specs. Not cheap: the cancel link's for
 
 | Assumption | Question |
 |---|---|
-| The team keeps managing accounts and passwords in the database; PostgreSQL hashes passwords | #121 (and Q-04, #5) |
+| The team keeps managing accounts and passwords in the database; PostgreSQL hashes passwords. This departs from the assumption the briefing stated on Q-04 and from the wording of owner's-table row 2 ("a command on the server"), because the owner then classed any page or command for the team as `gap` (#119) | #121 (and Q-04, #5) |
 | The lockout values and closing hour stay server configuration | Q-07, #8 |
 | A session lasts 8 hours from the last request | Q-06, #7 |
 | Each account has its own address, compared without capitals; the team's existing data complies | Q-05, #6 |
@@ -425,7 +436,7 @@ integration.
 **A3. Signing in** (commitment). An attempt is judged in this order, on the account whose stored address equals the
 typed address with surrounding spaces removed and letters lower-cased: (1) the per-client limit (A12); (2) no such
 account: refused; (3) the account's count of wrong passwords is at the configured limit or more and its last wrong
-password was less than the configured window ago: refused, nothing counted; (4) the password, compared exactly against
+password was less than the configured window ago: refused, nothing counted; (4) the password, every character of it, compared against
 the stored hash: if wrong, the count is raised by one (restarting from one when the last wrong password is older than
 the window) and its time recorded, and refused; if right, the count is set to 0, the sign-in time recorded, and the
 person signed in. Every refusal in (2)–(4) shows the same one message and costs one password hash, so neither the words
@@ -436,48 +447,53 @@ QR-01, QR-08, QR-19; B-02, B-03, B-04 fixed. — Check: unit (the rule at the wi
 then finds, in this order: the seminar is offered (not removed) — else the person is sent to the list; booking is open
 at that moment (before the configured hour on the day before the seminar's date, A2) — else "closed" and nothing else
 is said; the account has no live booking on it — else "already booked"; the live bookings are fewer than the capacity —
-else "full". Only then is the booking inserted, with a copy of the account's name, the normalised dietary text and the
-moment. These hold for any number of simultaneous requests: a seminar never holds more live bookings than its capacity
+else "full". Only then is the booking inserted, for the account of the session (never one named by the form), with a copy of
+its name, the dietary text trimmed and then cut to the limit without telling the person, and the moment. These hold for any number of simultaneous requests: a seminar never holds more live bookings than its capacity
 and an account never holds two live bookings on one seminar (the database backs the second). — Protects: S-02.02.03,
 S-02.02.04, S-02.02.05, S-02.02.07, S-02.02.08, QR-02–QR-05; B-09, B-12 fixed. — Check: unit (rules), integration
 (simultaneous requests), parity.
 
 **A5. Cancelling** (commitment). Whoever holds a booking's link may cancel it without signing in. Opening the link
-changes nothing. The booking is cancelled only by the confirming form, and only when the key names a live booking of a
+changes no booking. The booking is cancelled only by the confirming form, and only when the key names a live booking of a
 seminar that is not removed and the site's date (A2) is not later than the seminar's date; then its cancellation moment
-is set, once, and nothing else changes and no mail is sent. Every other case changes nothing and shows the not-found
-message (unknown key, cancelled booking, removed seminar) or the date-passed message, on opening and on confirming
-alike, and two simultaneous confirmations cancel once. — Protects: S-03.01.01–05, QR-13, QR-23; approved change #12. —
+is set, once, and nothing else changes and no mail is sent. Every other case changes no booking and shows, on opening and on
+confirming alike, the not-found message when the key is unknown, the booking cancelled or the seminar removed, and
+otherwise the date-passed message; two simultaneous confirmations cancel once. — Protects: S-03.01.01–05, QR-13, QR-23; approved change #12. —
 Check: unit (the window), integration, parity.
 
-**A6. The confirmation mail** (commitment). Exactly one mail is sent for each stored booking, to the booking account's
-address, only after the booking's transaction has committed, and none for a refused booking. Its text is produced by
-the domain from the stored booking, seminar and settings. Every absolute link the application writes (in mail or in a
-page) is built from the configured site address, never from anything in the request. If sending fails, the booking
-stands, the failure is logged, and the page says so truthfully. — Protects: S-02.03.01–03, QR-16a; B-13 fixed. —
-Check: unit (text), integration (forged `Host`, failing relay), parity (mail contents).
+**A6. The confirmation mail** (commitment). For each stored booking exactly one attempt is made to send one mail, to the
+booking account's address, only after the booking's transaction has committed; none for a refused booking. It is the
+only mail the application sends: nothing is sent on cancelling, on a lockout or for any change the team makes. Its text
+is produced by the domain from the stored booking, seminar and settings. Every absolute link the application writes is
+built from the configured site address, never from anything in the request. When sending fails, the failure is logged
+and the page does not say that the mail was sent (what becomes of the booking then is `gap`, #118, and no test pins
+it). — Protects: S-02.03.01–03, S-03.01.03 #3, S-04.01.04 #4, S-04.02.02 #2, QR-16a; B-13 fixed. — Check: unit (text),
+integration (forged `Host`; a failing relay, asserting only the log and the page's words), parity (mail contents).
 
 **A7. Records are kept** (commitment). No code path of the application deletes an account, a seminar or a booking, or
 updates a booking other than setting its cancellation moment. A seminar marked removed is treated as absent by every
 page (list, booking, cancel), through one shared definition of "offered". — Protects: QR-07, S-04.02.02 #3a, S-04.02.03
-#3. — Check: lint (no delete statement outside migrations and seeds), integration.
+#3. — Check: lint (no delete of accounts, seminars or bookings outside migrations and seeds; sessions and the limiter's
+rows are not records and may be deleted), integration.
 
-**A8. Sessions** (commitment). The session identifier is random, at least 256 bits, kept server-side, and carried in a
-cookie that scripts cannot read, that is sent on same-site navigation only, and that is Secure when the site address is
-HTTPS. Signing in issues a new identifier and removes the old session; signing out (a form) removes the session; a
+**A8. Sessions** (commitment). The session identifier is random, of the size DR-06 sets, kept server-side, and carried in
+a cookie that scripts cannot read, that the browser does not send with requests or form posts made by another site
+(it does send it when a person follows a link from elsewhere, such as the mail), and that is Secure when the site
+address is HTTPS. Signing in issues a new identifier and removes the old session; signing out (a form) removes the session; a
 session whose account no longer exists is ended. A session expires after its idle time (DR-06). — Protects:
 S-01.01.08, S-01.02.01 #1, QR-21; B-06, B-19 fixed. — Check: integration.
 
-**A9. Pages that need an account.** Every page that needs an account checks the session in its loader and its action
-before any other work; without one, it sends the person to sign in with its own path as the return address, so that
-after signing in the person is back on the same page (the booking of the same seminar). A return address is followed
+**A9. Pages that need an account** (commitment). Every request to a page that needs an account, reading or writing,
+checks for a live session before any other work, the form-token check of A10 included; without one, the person is sent
+to sign in with that page's path as the return address, so that after signing in they are back on the same page (the
+booking of the same seminar; a booking posted after the session ended is not made, and the page is shown again). A return address is followed
 only when it is a path of this application (one leading `/`, not `//`, no scheme); otherwise the list. — Protects:
 S-02.02.01 #1a, S-01.01.06, QR-22; B-01, B-05 fixed. — Check: unit (the address rule), integration, parity.
 
-**A10. Changes only by protected forms** (commitment). No `GET` request changes stored data (other than session
-expiry). Every request that changes data is a form `POST` to a route action that first checks the form's token
-against the session's, in constant time, and refuses a missing or wrong token with 403 before any other work; the
-action also rejects a request whose `Origin` names another site. — Protects: QR-20; B-07 fixed. — Check: integration
+**A10. Changes only by protected forms** (commitment). No `GET` request changes stored records (creating, renewing or
+expiring a session apart). Every request that changes data is a form `POST`, and after the session check of A9 its
+form token is compared with the session's in constant time; a missing or wrong token is refused (DR-16) before any
+other work. A post whose `Origin` names another site is refused too. — Protects: QR-20; B-07 fixed. — Check: integration
 (each action without a token).
 
 **A11. Security headers.** Every response (pages, redirects, errors, static files, the health check) carries the
@@ -489,8 +505,9 @@ is configured as trusted); once the configured number is reached within the wind
 refused with the limit's message before any password is checked, until the window passes. Successful sign-ins are not
 counted. — Protects: QR-14b (floor); approved change (DR-12). — Check: integration.
 
-**A13. Health** (commitment). The health address answers 200 only when the database answers a query and the mail relay
-accepts a connection within a time limit; otherwise 503, naming which failed and nothing more. — Protects: QR-12. —
+**A13. Health** (commitment). The health check makes a real round trip to the database and to the mail relay on every
+call, each within a time limit, and reports healthy only when both succeed; it never reports from a remembered result,
+and it names which dependency failed and nothing more. — Protects: QR-12. —
 Check: integration (each dependency down).
 
 **A14. Test data never reaches production** (commitment). The test-only routes exist only when switched on, and the
@@ -498,25 +515,27 @@ server refuses to start with them switched on in production mode; they create da
 The reference-data script creates the settings and nothing else; the test seed refuses to run in production mode. —
 Protects: QR-16b, QR-17, S-01.03.04 #3a, S-04.01.01 #1a. — Check: integration.
 
-**A15. Failure and the log** (commitment). An unexpected error answers with a generic error page (status 500, or 503
-when the database cannot be reached), commits nothing it had not committed, and is logged with its time and request; no
-log line carries a password, a session identifier, a form token, a cancel key or a full mail body. — Protects: QR-09,
+**A15. Failure and the log** (commitment). An unexpected error answers with the generic error page and an error status
+(the database's absence distinguished, QR-11), commits nothing it had not committed, and is logged with its time and
+request; no log line carries a password, a session identifier, a form token, a cancel key (neither in a logged path nor
+in a logged `Referer`) or a full mail body. — Protects: QR-09,
 QR-11. — Check: integration (captured logger), unit.
 
-**A16. Dates as legacy writes them.** Dates are written from fixed English day and month names in two forms: the list's
-short form (abbreviated weekday, day without leading zero, abbreviated month, year: "Tue 8 Dec 2026", "Sep" not "Sept")
-and the full form ("Tuesday 22 December 2026", no comma). — Protects: S-02.01.02 #1a, S-02.02.02 #1a, S-02.03.02 #2,
+**A16. One date writer.** Every date a page or mail shows is written by one shared writer in the domain, from fixed
+English day and month names, never from the platform's locale data, in the two forms the requirements give (the list's
+short form and the full form). — Protects: S-02.01.02 #1a, S-02.02.02 #1a, S-02.03.02 #2,
 S-03.01.02 #1. — Check: unit, parity.
 
-**A17. Pages for everyone.** Pages send no script. Every control is a link or a form control reachable and usable from
-the keyboard; every field has a label; each page has one main heading; error and success messages say in words what
-happened and carry an alert or status role; nothing is said by colour alone. — Protects: QR-24, QR-25. — Check: the
+**A17. Plain documents.** Pages send no script, so every control is a native link or form control, and messages are
+rendered by one shared component that gives them words and a role; the page frame is one shared layout. — Protects:
+QR-24, QR-25. — Check: the
 accessibility scan, a keyboard E2E check.
 
-**A18. Old addresses** answer as DR-13 says, and no address of the application carries a file extension. — Protects:
+**A18. Old addresses in one place.** The answers to legacy's addresses (DR-13) are given by one handler in front of
+the pages, and no page's address carries a file extension. — Protects:
 QR-27. — Check: integration.
 
-**A19. Configuration is checked, secrets are not stored.** The server starts only when every required setting is
+**A19. Configuration is checked, secrets are not stored** (commitment). The server starts only when every required setting is
 present and well-formed (DR-09); the repository holds no working secret; the organisation's values (DR-09) come from
 configuration only, never from a request or the settings table. — Protects: S-04.03.05 #1a, the floor's "no unsafe
 default". — Check: unit (the checker), a repository scan in CI.
@@ -545,7 +564,13 @@ operator.
 | A6 The confirmation mail | what is sent; links from the configured address |
 | A7 Records are kept | data |
 | A8 Sessions | access |
+| A9 Pages that need an account | access; the return to the booking (B-05) and no open redirect |
 | A10 Changes only by protected forms | access |
 | A13 Health | availability |
 | A14 Test data never reaches production | access |
 | A15 Failure and the log | secrets; behaviour under failure |
+| A19 Configuration checked, no secret stored | secrets; no unsafe default |
+
+Not marked, and why: A2, A16 and A17 serve `required` wording and dates that the comparison tests hold directly, and
+A11, A12 and A20 implement floor items that their quality requirements and checks hold whatever the design says; marking
+them would protect nothing more. A1, A18 are structure, the builder's choice.

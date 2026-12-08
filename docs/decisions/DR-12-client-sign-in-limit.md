@@ -23,7 +23,7 @@ has passed.
 
 ## Read first in the briefing
 
-`docs/domain-briefing.md`: §2.3 the lockout steps; §4 owner's table (lockout values).
+`docs/domain-briefing.md`: §2.3 the lockout steps; §4 the first sample, row 9 (the lockout values are `required`).
 
 ## Appendix 1: the alternatives
 
