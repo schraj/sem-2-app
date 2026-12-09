@@ -8,4 +8,9 @@
 #               exists, is APPROVED, is by a login in REVIEWER_LOGINS, is on a pull request that adds the entry, and
 #               that the reviewed commit carries the entry with the same test, kind, difference and reason
 #               (ci/check-exception-approvals.py).
-exceptions: []
+exceptions:
+  - test: |-
+      specs/booking-capacity.spec.ts :: [S-02.02.05] A seminar's capacity › S-02.02.05 #1b, #2: a seminar the list shows "Full" refuses a booking as full, and nothing is booked
+    kind: legacy-bug
+    difference: B-09
+    reason: "Legacy refuses a booking only when the live bookings are more than the capacity (signup.php:34), while its list shows Full when they are equal (index.php:23), so on a seminar at its capacity it takes one booking more. The new application refuses at the capacity (docs/differences.md row 5)."
