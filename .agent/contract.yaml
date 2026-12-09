@@ -42,7 +42,8 @@ criteria:
     evidence: [test]
   - id: AC4
     text: >-
-      QR-23, DR-07: each booking's cancel key is 256 random bits and no two are alike.
+      QR-23, DR-07: each booking's cancel key is 256 bits taken from the cryptographic random source and nothing else,
+      and no two are alike.
     tests:
       - kind: unit
         plan: test/unit/booking.test.ts; bite shown with a 16-byte key.
@@ -78,7 +79,7 @@ criteria:
       plain words.
     tests:
       - kind: integration
-        plan: test/integration/booking.test.ts, rows named for the values put in the settings table; bite shown by reading one.
+        plan: test/integration/booking.test.ts, rows named for the values put in the settings table and a booking whose outcome they would change; bite shown by reading one where the booking is decided.
       - kind: unit
         plan: test/unit/repository-secrets.test.ts over the tracked files; bite shown by a plain relay password in .env.example.
     evidence: [test]

@@ -15,6 +15,12 @@ const SECRET_SETTING = /^[\s#>*-]*(?:export\s+)?([A-Z][A-Z0-9_]*(?:PASSWORD|PASS
 const ADDRESS_PASSWORD = /[a-z][a-z0-9+.-]*:\/\/[^\s:/@'"]+:([^\s@'"]+)@/gi;
 const SEEDED_SIGN_IN = "bergen22";
 
+/** `${NAME:-default}` or `${NAME-default}`: the default is held to the same rules; any other reference is allowed. */
+function allowedDefault(reference: string): boolean {
+  const withDefault = /^\$\{[A-Za-z_][A-Za-z0-9_]*:?-(.*)\}$/.exec(reference);
+  return withDefault === null || allowed(withDefault[1]!);
+}
+
 function allowed(raw: string): boolean {
   // The value is the first word, or the whole of a quoted text.
   const text = raw.trim();
@@ -23,7 +29,8 @@ function allowed(raw: string): boolean {
   return (
     value === "" ||
     value === "…" ||
-    value.startsWith("$") ||
+    // A reference to a variable or secret, unless it carries a default that is itself not allowed.
+    (value.startsWith("$") && allowedDefault(value)) ||
     value.startsWith("dev-only-") ||
     value === SEEDED_SIGN_IN ||
     /^<[^>]*>$/.test(value)
@@ -58,6 +65,8 @@ describe("A19: no working secret in the repository", () => {
     expect(plainSecrets("compose.yaml", "      POSTGRES_PASSWORD: hunter2")).toEqual(["compose.yaml:1: POSTGRES_PASSWORD"]);
     expect(plainSecrets("README.md", "# SESSION_SECRET=abcdefabcdefabcdefabcdefabcdefabcdef")).toEqual(["README.md:1: SESSION_SECRET"]);
     expect(plainSecrets(".env.example", "DATABASE_URL=postgres://app:s3cret@db:5432/x")).toEqual([".env.example:1: a password in an address"]);
+    expect(plainSecrets(".env.example", "SMTP_PASSWORD=${SMTP_PASSWORD:-plainpassword}")).toEqual([".env.example:1: SMTP_PASSWORD"]);
+    expect(plainSecrets("compose.yaml", "      POSTGRES_PASSWORD: ${PG_PASSWORD-hunter2}")).toEqual(["compose.yaml:1: POSTGRES_PASSWORD"]);
     const fine = [
       "SESSION_SECRET=",
       "OWNER_PASSWORD=dev-only-owner",

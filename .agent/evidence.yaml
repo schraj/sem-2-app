@@ -20,9 +20,10 @@ criteria:
 - id: AC4
   evidence:
   - test: "test/unit/booking.test.ts::QR-23: DR-07: each booking's cancel key is 256 random bits, and no two keys are alike"
+  - test: "test/unit/cancel-key.test.ts::QR-23: DR-07: a cancel key is exactly the 32 bytes the cryptographic random source gave, written in base64url"
   - note: >-
-      Bite shown by making the key 16 bytes, and by making it a 32-byte counter (the reviewer's break, which the first
-      version of this test let through); the test failed both times.
+      Bites: a 16-byte key and a 32-byte counter fail the first test; the SHA-256 of a counter (the reviewer's break on
+      the re-check, review 6254639129) fails the second, which pins the key to the random source.
 - id: AC5
   evidence:
   - test: "e2e/specs/confirmation-mail.spec.ts::S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account's address only, from the configured sender, with the seminar in the subject"
@@ -51,4 +52,7 @@ criteria:
   - test: "test/integration/booking.test.ts::A19: QR-01: QR-02: the organisation's values come from the configuration only: rows in the settings table that name them change nothing"
   - test: "test/unit/repository-secrets.test.ts::A19: no tracked settings file, workflow, script or document writes a password, secret or key in plain words"
   - test: "test/unit/repository-secrets.test.ts::A19: the scan finds a plain-words password, in a setting or in an address, and lets the allowed values pass"
-  - note: Bites shown by reading a closing hour from a settings row, and by a plain relay password added to .env.example.
+  - note: >-
+      Bites: a closing hour read from a settings row where the booking is decided (bookAndConfirm, the reviewer's
+      break) fails the first test at the booking's outcome; a plain relay password in .env.example, written plainly or
+      as the default of a variable reference, fails the second.
