@@ -10,8 +10,10 @@ const cfg = JSON.parse(readFileSync('e2e/targets.json', 'utf8')) as { baseline: 
 const pending = !!process.env.E2E_PENDING;
 
 export default defineConfig({
-  testDir: pending ? 'e2e' : 'e2e/specs',
-  ...(pending ? { testMatch: ['specs/**/*.spec.ts', 'pending/**/*.spec.ts'] } : {}),
+  // One test folder in both modes, so a test has the same full title ("specs/…" or "pending/…") in every run and the
+  // comparison pairs the legacy and new results.
+  testDir: 'e2e',
+  testMatch: pending ? ['specs/**/*.spec.ts', 'pending/**/*.spec.ts'] : ['specs/**/*.spec.ts'],
   workers: 1,      // one worker per job; the suite is split across CI jobs (shards), each with its own app and data
   retries: 0,      // a retry would hide the flakiness that makes parity results meaningless
   timeout: 60_000,
