@@ -20,8 +20,7 @@ refuses that setting in production.
   is the suite's only way to put a seminar over its capacity, which no page does (B-09). It answers with a status and no
   body. Results are read only from pages and mails.
 - **Guard (the commitment, unchanged from DR-15):** the route and the seed need `APP_ENV=test` and a loopback site
-  address; otherwise the route does not exist and the seed refuses (A14).
-- **Cost:** a booking made by the route is not a booking made by a person, so A6 says no mail is sent for it.
+  address; otherwise the route does not exist and the seed refuses (A14). **Cost:** no mail for such a booking (A6).
 - **Rejected:** building DR-15's three routes (an account, a seminar, a booking with its mail). No spec needed them, and
   each would be one more way in to guard.
 - **Revisit** if a spec needs data the seed cannot hold.
@@ -46,3 +45,4 @@ reviewer's class of this change is recorded in `docs/design-changes.md`.
 ## Change log
 
 - Created after the operator's answer on #163 (decision 5), replacing DR-15 (`docs/design-changes.md`, entry 5).
+- Summary shortened to ten lines, as the brief requires, at the reviewer's request on #164 (review 6271217000).
