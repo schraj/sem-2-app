@@ -1,0 +1,14 @@
+contract: sem2-6qh
+criteria:
+- id: AC1
+  evidence:
+  - test: "test/integration/server.test.ts::A15: a port another process holds stops the server with an error, not a clean exit that claims it is listening"
+  - note: The test failed first with exit 0 (Express 5 passes the EADDRINUSE error to the listen callback, node_modules/express/lib/application.js:601-604), before server.ts checked it.
+- id: AC2
+  evidence:
+  - test: "test/integration/server.test.ts::A15: a port another process holds stops the server with an error, not a clean exit that claims it is listening"
+  - artifact: .agent/artifacts/integration-five-runs.txt
+  - note: >-
+      Before: 3 failures in about 20 local runs of the integration suite or the health file (ledger sem2-6qh), each a
+      server that stopped with exit 0 just after logging "listening". After: five whole runs of the integration suite
+      in a row, 237 passed each.

@@ -147,7 +147,14 @@ app.use((err: unknown, req: express.Request, res: express.Response, _next: expre
   res.status(status).type("text/plain").send(status < 500 ? "Bad request" : "Something went wrong. Please try again later.");
 });
 
-const server = app.listen(config.port, () => {
+// Express passes a failure to listen (a port already taken) to this callback instead of throwing: without the check the
+// server would say it is listening and then end with a clean exit.
+const server = app.listen(config.port, (error?: Error) => {
+  if (error) {
+    log.fatal({ port: config.port, error: errorFields(error) }, "cannot listen");
+    void closeServices(services).finally(() => process.exit(1));
+    return;
+  }
   log.info({ port: config.port }, "listening");
 });
 
