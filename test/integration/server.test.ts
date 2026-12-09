@@ -26,23 +26,24 @@ async function stylesheetPath(): Promise<string> {
 const EXPECTED_CSP =
   "default-src 'self';script-src 'none';style-src 'self';img-src 'self' data:;object-src 'none';frame-ancestors 'none';form-action 'self';base-uri 'none'";
 
-describe("A11: every response carries the security headers", () => {
-  it.each([
-    ["a page", "/"],
-    ["an address with no page", "/no-such-page"],
-    ["a framework data address", "/_.data"],
-    ["a static file", "STYLESHEET"],
-  ])("A11: %s", async (_, path) => {
-    const res = await fetch(`${server.url}${path === "STYLESHEET" ? await stylesheetPath() : path}`, { redirect: "manual" });
-    expect(res.headers.get("content-security-policy")).toBe(EXPECTED_CSP);
-    expect(res.headers.get("x-frame-options")).toBe("DENY");
-    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(res.headers.get("referrer-policy")).toBe("same-origin");
-    // The site address is plain HTTP here: no HSTS and no upgrade.
-    expect(res.headers.get("strict-transport-security")).toBeNull();
-    expect(res.headers.get("x-powered-by")).toBeNull();
-  });
+// A11: every response carries the security headers (a top-level test, so its cases are cited by their base name).
+it.each([
+  ["a page", "/"],
+  ["an address with no page", "/no-such-page"],
+  ["a framework data address", "/_.data"],
+  ["a static file", "STYLESHEET"],
+])("A11: the security headers[%s]", async (_, path) => {
+  const res = await fetch(`${server.url}${path === "STYLESHEET" ? await stylesheetPath() : path}`, { redirect: "manual" });
+  expect(res.headers.get("content-security-policy")).toBe(EXPECTED_CSP);
+  expect(res.headers.get("x-frame-options")).toBe("DENY");
+  expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  expect(res.headers.get("referrer-policy")).toBe("same-origin");
+  // The site address is plain HTTP here: no HSTS and no upgrade.
+  expect(res.headers.get("strict-transport-security")).toBeNull();
+  expect(res.headers.get("x-powered-by")).toBeNull();
+});
 
+describe("A11: pages", () => {
   it("A11: a page sends no script", async () => {
     const html = await (await fetch(`${server.url}/`)).text();
     expect(html).not.toMatch(/<script/i);

@@ -54,6 +54,8 @@ jobs:
   # Typecheck, lint, and the unit and integration tests (Vitest, JUnit) against PostgreSQL and the mail catcher; the
   # integration tests start the built server.
   backend:
+    needs: [e2e-plan]
+    if: ${{ needs.e2e-plan.outputs.unchanged != 'true' }}   # a scheduled run with main unchanged starts nothing
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -66,6 +68,12 @@ jobs:
         ports: ["1025:1025", "8025:8025"]
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }      # the secret scan reads every commit
+      # A19: the repository holds no working secret. gitleaks scans the whole history; a finding fails the job.
+      - name: secret scan of the repository
+        run: |
+          docker run --rm -v "$PWD:/repo" --entrypoint sh zricethezav/gitleaks:v8.30.0 -c \
+            'git config --global --add safe.directory /repo && gitleaks git /repo --no-banner --redact'
       - uses: actions/setup-node@v4
         with: { node-version: "26", cache: npm }
       - uses: astral-sh/setup-uv@v6     # ci/legacy-verdict.py's tests
@@ -95,6 +103,8 @@ jobs:
         with: { name: junit-backend, path: reports, if-no-files-found: error }
 
   frontend:
+    needs: [e2e-plan]
+    if: ${{ needs.e2e-plan.outputs.unchanged != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -124,6 +134,7 @@ jobs:
       legacy: ${{ steps.plan.outputs.legacy }}
       legacy-specs: ${{ steps.plan.outputs.legacy-specs }}
       legacy-shards: ${{ steps.plan.outputs.legacy-shards }}
+      unchanged: ${{ steps.plan.outputs.unchanged }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: ci }
@@ -417,6 +428,14 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: legacy verdict (every failure is one an approved exception expects; zero tests fails)
         run: uv run --quiet ci/legacy-verdict.py "reports/parity/legacy-${{ matrix.shard }}.xml" "$E2E_DIR/e2e/parity-exceptions.yaml"
+      # The verdict trusts the exceptions file, so its entries' approvals are checked here too, on every run of the
+      # legacy job, and not only where the comparison runs (ci/check-exception-approvals.py, shipped unchanged).
+      - name: The exceptions and the pending allowances are approved by the reviewer
+        if: ${{ matrix.shard == 1 }}
+        run: uv run --quiet ci/check-exception-approvals.py "$E2E_DIR/e2e/parity-exceptions.yaml" "$E2E_DIR/e2e/pending-allowed.yaml"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWER_LOGINS: ${{ secrets.REVIEWER_LOGINS || vars.REVIEWER_LOGINS }}   # the secret: a variable can be set by more accounts
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with: { name: "parity-legacy-${{ matrix.shard }}", path: reports/parity, if-no-files-found: error }

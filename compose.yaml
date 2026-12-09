@@ -7,11 +7,11 @@ services:
     image: postgres:17
     environment:
       POSTGRES_PASSWORD: ${PG_SUPERUSER_PASSWORD:-dev-only-superuser}
-    ports: ["${PG_PORT:-5432}:5432"]
+    ports: ["127.0.0.1:${PG_PORT:-5432}:5432"]   # this machine only
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 2s
       retries: 30
   mail:
     image: axllent/mailpit:v1.29
-    ports: ["${MAIL_SMTP_PORT:-1025}:1025", "${MAIL_WEB_PORT:-8025}:8025"]
+    ports: ["127.0.0.1:${MAIL_SMTP_PORT:-1025}:1025", "127.0.0.1:${MAIL_WEB_PORT:-8025}:8025"]   # this machine only

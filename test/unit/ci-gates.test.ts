@@ -13,7 +13,7 @@ describe("ci/e2e-plan.mjs: when the legacy suite runs", () => {
   });
   it("a scheduled run when main has not moved since the last passing one starts nothing", () => {
     const p = e2ePlan({ tiers: "on", event: "schedule", ref: "refs/heads/main", mainUnchanged: true, everyPr: true });
-    expect(p).toMatchObject({ full: false, smoke: false, mainRed: false, legacy: "none" });
+    expect(p).toMatchObject({ full: false, smoke: false, mainRed: false, legacy: "none", unchanged: true });
     const moved = e2ePlan({ tiers: "on", event: "schedule", ref: "refs/heads/main", mainUnchanged: false, everyPr: true });
     expect(moved).toMatchObject({ full: true, legacy: "all" });
   });
@@ -43,7 +43,25 @@ describe("ci/legacy-verdict.py: a legacy failure passes only as an approved diff
     expect(r.out).not.toContain("fails as a legacy bug");
     expect(r.out).not.toContain("fails as an approved change");
   });
-  it("fails on a report with no test, and on a missing report", () => {
-    expect(run(["test/fixtures/legacy-verdict/none.xml"]).code).toBe(1);
+  it("passes when every failure is one an approved exception expects", () => {
+    const r = run(["test/fixtures/legacy-verdict/junit-excused.xml", "test/fixtures/legacy-verdict/exceptions.yaml"]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("1 passed, 1 failed as an approved exception expects");
+  });
+  it("fails on a report with no test", () => {
+    const r = run(["test/fixtures/legacy-verdict/junit-empty.xml"]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("the report holds no test");
+  });
+  it("fails on a report whose tests were all skipped", () => {
+    const r = run(["test/fixtures/legacy-verdict/junit-skipped.xml"]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("not excused: skipped: a.spec.ts :: [S-1] Story › skipped one");
+    expect(r.out).toContain("no test ran");
+  });
+  it("fails on a missing report", () => {
+    const r = run(["test/fixtures/legacy-verdict/no-such-report.xml"]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("no report at");
   });
 });

@@ -119,6 +119,7 @@ function main(argv, env) {
     `tiers=${p.tiers ? 'on' : 'off'}`, `smoke=${p.smoke}`, `full=${p.full}`, `main-red=${p.mainRed}`, `check-main=${p.checkMain}`,
     `shards=${JSON.stringify(p.shards)}`, `legacy=${p.legacy}`, `legacy-specs=${p.legacySpecs.join(' ')}`,
     `legacy-shards=${JSON.stringify(p.legacyShards)}`,
+    `unchanged=${!!p.unchanged}`,
   ].join('\n') + '\n';
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, out); else process.stdout.write(out);
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${describe(p)}\n`);

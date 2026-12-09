@@ -5,7 +5,7 @@
 # ///
 """The legacy job's verdict on one shard's report.
 
-On legacy, a test may fail only where an approved exception says legacy behaves otherwise: `legacy-bug` (the spec
+On legacy every test must run (a skipped test fails the shard), and a test may fail only where an approved exception says legacy behaves otherwise: `legacy-bug` (the spec
 asserts the corrected behaviour), `approved-change` (the spec asserts the decided new behaviour) or `new-only` (the
 behaviour exists on the new application alone). Every other failure, and every set-up failure, fails the shard. A report
 with no test fails. The comparison (parity.py compare) still classifies every test; this only decides whether the legacy
@@ -32,13 +32,23 @@ def verdict(results: dict[str, str], exceptions: list[dict], match) -> list[str]
     if not results:
         return ["the report holds no test"]
     why = []
+    ran = 0
     for key, status in sorted(results.items()):
-        if status == "passed" or status == "skipped":
+        if status == "passed":
+            ran += 1
             continue
+        # A skipped test was not run on legacy: it shows nothing, so it is not excused (a skip would otherwise turn a
+        # suite that ran nothing green).
+        if status == "skipped":
+            why.append(f"skipped: {key}")
+            continue
+        ran += 1
         ex = match(exceptions, key)
         if status == "failed" and ex and ex.get("kind") in EXPECTED_ON_LEGACY:
             continue
         why.append(f"{status}: {key}" + (f" (exception kind {ex.get('kind')} does not excuse a legacy failure)" if ex else ""))
+    if ran == 0:
+        why.append("no test ran")
     return why
 
 
@@ -61,8 +71,8 @@ def main(argv: list[str]) -> int:
     results = parity.read_junit(str(report))
     why = verdict(results, exceptions, parity.match_exception)
     passed = sum(1 for s in results.values() if s == "passed")
-    excused = len(results) - passed - len(why) - sum(1 for s in results.values() if s == "skipped")
-    print(f"legacy-verdict: {len(results)} test(s): {passed} passed, {max(excused, 0)} failed as an approved exception expects")
+    excused = sum(1 for k, s in results.items() if s == "failed" and not any(w.endswith(k) or f": {k} (" in w for w in why))
+    print(f"legacy-verdict: {len(results)} test(s): {passed} passed, {excused} failed as an approved exception expects")
     for w in why:
         print(f"  not excused: {w}", file=sys.stderr)
     return 1 if why else 0

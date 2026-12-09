@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="a.spec.ts">
+    <testcase name="[S-1] Story › skipped one" classname="a.spec.ts"><skipped/></testcase>
+    <testcase name="[S-1] Story › skipped two" classname="a.spec.ts"><skipped/></testcase>
+  </testsuite>
+</testsuites>

@@ -16,6 +16,7 @@ criteria:
       - test: "test/integration/server.test.ts::A2: S-01.03.01 #3, S-04.03.01 #1: the site name and contact address are read for each request"
   - id: AC4
     evidence:
+      - test: "test/integration/server.test.ts::A11: the security headers"
       - test: "test/integration/server.test.ts::A11: a page sends no script"
       - test: "e2e/checks/page-requests.spec.ts::stylesheets, images and headers"
   - id: AC5
@@ -47,9 +48,9 @@ criteria:
       - test: "test/integration/records-kept.test.ts::QR-05: the stored dietary text is at most 200 characters"
   - id: AC10
     evidence:
+      - test: "test/unit/lint-rules.test.ts::A1: domain code fails the lint"
+      - test: "test/unit/lint-rules.test.ts::A16: locale date writing fails the lint"
       - test: "test/unit/lint-rules.test.ts::A1: domain code that imports other domain code and takes the moment as a parameter passes"
-      - test: "test/unit/lint-rules.test.ts::A1: the same imports outside the domain are allowed"
-      - note: The parameterised lint tests (each breaking fixture fails the lint) are in the same file; the gate matches tests by name, so the two plain tests are cited and the rest are listed in the run's report.
   - id: AC11
     evidence:
       - test: "test/integration/reference-data.test.ts::DR-15: loads legacy's people, seminars around today and bookings"
@@ -62,4 +63,7 @@ criteria:
       - test: "test/unit/ci-gates.test.ts::runs the whole legacy suite on every pull request and push with LEGACY_EVERY_PR"
       - test: "test/unit/ci-gates.test.ts::a scheduled run when main has not moved since the last passing one starts nothing"
       - test: "test/unit/ci-gates.test.ts::fails on a failure with no exception, and on one excused by a kind that does not expect legacy to fail"
-      - test: "test/unit/ci-gates.test.ts::fails on a report with no test, and on a missing report"
+      - test: "test/unit/ci-gates.test.ts::passes when every failure is one an approved exception expects"
+      - test: "test/unit/ci-gates.test.ts::fails on a report with no test"
+      - test: "test/unit/ci-gates.test.ts::fails on a report whose tests were all skipped"
+      - test: "test/unit/ci-gates.test.ts::fails on a missing report"

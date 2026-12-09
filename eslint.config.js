@@ -21,6 +21,8 @@ export const domainRules = {
     { name: "process", message: "The domain does not read the environment: values are passed in (A1)." },
     { name: "console", message: "The domain does no output; return a value instead (A1)." },
     { name: "require", message: "The domain imports only other domain files (A1)." },
+    { name: "globalThis", message: "The domain reaches nothing through the global object (A1)." },
+    { name: "performance", message: "The domain never reads the clock (A1, A2)." },
   ],
   "no-restricted-syntax": [
     "error",
@@ -30,6 +32,7 @@ export const domainRules = {
     },
     { selector: "NewExpression[callee.name='Date']", message: "The domain never reads the clock or uses Date: use Temporal values passed in (A1, A2)." },
     { selector: "MemberExpression[object.name='Date']", message: "The domain never reads the clock or uses Date (A1, A2)." },
+    { selector: "ImportExpression", message: "The domain imports only other domain files, and never at run time (A1)." },
   ],
 };
 
