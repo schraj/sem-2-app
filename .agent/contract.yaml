@@ -1,25 +1,105 @@
-item: e2e-lint
-title: The suite's lint check (stage 7)
-tier: standard
+item: sem2-bbi.1
+title: "W1 Sign in and sign out: sessions, the sign-in rule with its lockout, pages that need an account, form tokens"
+tier: full
 tier_reason: >-
-  A gate of the end-to-end suite (e2e/lint/): the parity contract's mechanical rules as a lint over specs and drivers,
-  run by npm run lint in the backend job. No application code, data or access is touched.
-design: []
+  Access control and stored data: the sign-in rule over accounts and their counters (A3), server-side sessions and
+  their cookie (A8), the one check that sends a person without a session to sign in and the return-address rule (A9),
+  and the form token checked on every post (A10). Touches app/domain (sign-in judgement, return address, typed-text
+  rule), app/services (accounts, sessions, form tokens), app/routes (sign-in, sign-out), app/ui (frame), the React
+  Router middleware and server.ts, and the new target's driver. No migration (the tables exist since 0001).
+stories: [S-01.01.01, S-01.01.02, S-01.01.03, S-01.01.04, S-01.01.06, S-01.01.07, S-01.01.08, S-01.01.09, S-01.02.01, S-01.03.02, S-01.03.04]
+design: [A1, A2, A3, A8, A9, A10, A15, A17, A21, A22]
+design_approval: "#122"
 criteria:
   - id: AC1
     text: >-
-      Each rule the lint checks (E2E-1 to E2E-9 in e2e/lint/README.md) fails a fixture that breaks it - retries, retried
-      or polled assertions, request interception, test-route reads in drivers, fixed waits, assertions in drivers,
-      naming, the page in specs, branching on the target, skipped or focused tests.
+      A3: the right address and password of an account that is not locked out sign the person in and send them to the
+      list (or the return page); the address is matched after A22's trimming and lower-casing; the password must match
+      every character; a success sets the count of wrong passwords to 0 and records the sign-in moment; the active mark
+      is not read (S-01.01.01 #1a, #2, #3; S-01.01.02 #1, #2; S-01.01.07 #2, #3; QR-08a).
     tests:
       - kind: unit
-        plan: Lint each fixture as the file it stands for and expect the rule's message.
+        plan: The sign-in judgement and the typed-text rule in app/domain over plain values.
+      - kind: integration
+        plan: The sign-in service against PostgreSQL - the fields set, an inactive account, "1e3" against "1000".
+      - kind: e2e
+        plan: pending/sign-in.spec.ts moved into e2e/specs, run on the new target and compared with legacy.
     evidence: [test]
   - id: AC2
-    text: A conforming spec, a setup action using a test-only route, and the shared wait in settle.ts pass the lint; the suite as it is passes.
+    text: >-
+      A3 lockout: an unknown address, a wrong password and a locked account are refused with the one message, each at
+      the cost of one password check; the fifth wrong password within the window locks the account for the configured
+      minutes, during which the right password is refused unchecked; a wrong password older than the window starts the
+      count again at 1 (S-01.01.03 #1, #2; S-01.01.04 #2; QR-01; B-02 fixed).
     tests:
       - kind: unit
-        plan: Lint the conforming fixtures and settle.ts; npm run lint in CI.
+        plan: The judgement at the window's edges (14:59 and 15:00 after the last wrong password), restart after the window.
+      - kind: integration
+        plan: Simultaneous wrong passwords on one account - the count equals the attempts and none past the limit is checked.
+      - kind: e2e
+        plan: The lockout tests of e2e/specs/sign-in.spec.ts on both targets.
     evidence: [test]
+  - id: AC3
+    text: >-
+      A8: the session identifier is 256 random bits kept in the database; its cookie is HttpOnly, SameSite=Lax, Secure
+      when SITE_URL is https; sign-in issues a new identifier and removes the old session; sign-out (a form) removes
+      the session and leads to the list offering "Sign in"; a session whose account no longer exists is ended; a session
+      expires after its idle time (S-01.01.08 #3; S-01.02.01 #1, #2, #5; QR-21; B-06, B-19 fixed).
+    tests:
+      - kind: integration
+        plan: Cookie attributes on http and https site addresses; identifier changes at sign-in; row gone after sign-out; a removed account's session ends; an expired row is not honoured.
+      - kind: e2e
+        plan: e2e/specs/sign-out.spec.ts on both targets.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      A9: a request to a page that needs an account, without a session, is sent to sign-in with its path and query as
+      the return address, before any other work; after sign-in the person lands there; a return address is followed only
+      when it resolves to this site's origin, otherwise the list (S-01.01.06 #1, #2, #3; QR-22; B-01 fixed).
+    tests:
+      - kind: unit
+        plan: The return-address rule over absolute, protocol-relative, backslash and encoded addresses.
+      - kind: integration
+        plan: The declared list of pages that need an account is applied to every request; next=https://example.com/ lands on the list.
+    evidence: [test]
+  - id: AC5
+    text: >-
+      A10: every form post carries a token matched in constant time with a signed token cookie, checked in one place for
+      every post; a missing or wrong token changes nothing and shows the page again with a fresh token; a post from
+      another origin is refused; no GET changes a stored record; sign-out is a form, not a link (QR-20; B-07 fixed).
+    tests:
+      - kind: integration
+        plan: Over every route of the route list that has an action - a post without its token changes nothing; a foreign Origin is refused; GET /sign-out changes nothing.
+    evidence: [test]
+  - id: AC6
+    text: >-
+      The frame and the sign-in page: every page shows "Signed in as <name>" with a Sign out button, or a "Sign in" link
+      to sign-in with no return address; sign-in shows "Forgotten your password? Please email <contact address>.";
+      nothing offers to create an account or reset a password (S-01.03.02 #1a, #2, #3; S-01.03.04 #1, #3a).
+    tests:
+      - kind: e2e
+        plan: e2e/specs/page-frame.spec.ts (S-01.03.02, S-01.03.04 parts) on both targets.
+      - kind: integration
+        plan: The route list holds no account-creation or password route.
+    evidence: [test]
+  - id: AC7
+    text: >-
+      Regression and floor: the sign-in and frame pages pass the accessibility scan and the stylesheet/headers check
+      (added to e2e/checks/pages.ts); every response still carries the headers of A11; the data addresses still answer
+      not found; the existing smoke spec still passes.
+    tests:
+      - kind: e2e
+        plan: e2e/checks over the new pages; the site-name smoke spec.
+      - kind: integration
+        plan: test/integration/server.test.ts headers over the new routes.
+    evidence: [test]
+rollback: >-
+  Revert the pull request. No migration is added and no stored record changes shape; sessions created by this version
+  are rows in the existing sessions table, which the previous version ignores; the counters on accounts are the
+  columns legacy already kept.
+data_checks:
+  - After sign-in, accounts.last_login_at is set and failed_logins is 0 for that account; no other account changes.
+  - A sessions row exists only for signed-in people; sign-out removes it; nothing is deleted from accounts.
 out_of_scope:
-  - The parity rules a lint cannot check; README.md lists them for review in stage 9.3.
+  - The per-client limit (A12, QR-14b, S-01.01.05) - W2.
+  - The seminar list's content and the booking page - W3, W4; the booking spec's return-to-the-same-seminar case moves with W4.
