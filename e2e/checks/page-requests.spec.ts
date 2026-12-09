@@ -3,7 +3,7 @@ import { pages } from './pages';
 
 // QR-26: no stylesheet or image request of a page fails. QR-18 / A11: every page carries the security headers.
 for (const p of pages) {
-  test(`stylesheets, images and headers: ${p.name}`, async ({ page, driver }) => {
+  test(`stylesheets, images and headers[${p.name}]`, async ({ page, driver }) => {
     const failed: string[] = [];
     page.on('requestfailed', (r) => {
       if (['stylesheet', 'image', 'font'].includes(r.resourceType())) failed.push(`${r.url()}: ${r.failure()?.errorText}`);

@@ -296,8 +296,9 @@ jobs:
       # shard; outside the suite, so the comparison with legacy never sees them. Zero tests fails.
       - name: accessibility scan
         if: ${{ matrix.shard == 1 && hashFiles(format('{0}/playwright.checks.config.ts', env.E2E_DIR)) != '' }}
-        run: npx playwright test -c playwright.checks.config.ts --reporter list
+        run: npx playwright test -c playwright.checks.config.ts --reporter list,junit
         working-directory: ${{ env.E2E_DIR }}
+        env: { PLAYWRIGHT_JUNIT_OUTPUT_FILE: "${{ github.workspace }}/reports/checks/new.xml" }   # evidence; not compared
       - if: ${{ !cancelled() }}
         run: node ci/time-budget.mjs reports/e2e-full/new-${{ matrix.shard }}.xml
       - if: ${{ failure() && (steps.browsers.outcome == 'failure' || steps.browser-packages.outcome == 'failure' || steps.db.outcome == 'failure' || steps.app.outcome == 'failure') }}

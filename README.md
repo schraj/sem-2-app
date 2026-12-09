@@ -4,5 +4,81 @@ A rewrite of the legacy staff development seminar booking site in TypeScript: Re
 PostgreSQL for data. Members of staff sign in, see the coming seminars, book a place and get a confirmation
 mail with a link to cancel.
 
-This repository is being built. The requirements, the domain briefing and the design arrive in `docs/` first;
-the application and how to run it follow.
+The application is being built feature by feature; `docs/system-design.md` says what it will be, and
+`docs/requirements.html` what it must do.
+
+## What you need
+
+- Node 26.13 or later (Node runs `server.ts` and the `db/` commands as written, with no compile step).
+- Docker with Compose (`docker compose`, or `docker-compose`), for PostgreSQL 17 and Mailpit, a mail catcher.
+
+## Run it on your machine
+
+```sh
+npm ci
+cp .env.example .env                 # then set SESSION_SECRET (the file says how)
+docker compose up -d --wait          # PostgreSQL on port 5432, Mailpit on 1025 (mail) and 8025 (web)
+npm run db:setup                     # the two database roles and the database
+npm run db:migrate                   # the schema
+npm run db:test-seed                 # sample people, seminars and bookings (test copies only; also adds the settings)
+npm run build
+npm start                            # http://localhost:3000
+```
+
+If a port is taken, move it: `PG_PORT=55432 MAIL_SMTP_PORT=1026 MAIL_WEB_PORT=8026 docker compose up -d --wait`, and change
+the same ports in `.env` (`DATABASE_URL`, `OWNER_DATABASE_URL`, `ADMIN_DATABASE_URL`, `SMTP_PORT`).
+
+Mail the application sends appears in Mailpit at http://localhost:8025.
+
+**Signing in.** The test seed holds legacy's sample people, all test data. A member of staff: `anna.berg@example.org`
+with the password `bergen22`. The others are in `db/test-seed.ts`.
+
+**A copy that is not a test copy** gets the settings with `npm run db:reference-data` instead of the test seed, and
+no accounts: the team creates them in the database (see `docs/system-design.md` §6.4). Leave `APP_ENV` unset there.
+
+### Settings
+
+The server reads environment variables (`.env` locally) and refuses to start when one is missing or malformed;
+`.env.example` lists them, and `docs/system-design.md` §6.3 says what each means. `APP_ENV=test` switches on the
+test-only routes and the test seed, and is refused unless `SITE_URL` is a loopback address.
+
+## Test it
+
+```sh
+npm run typecheck
+npm run lint
+npm run test:unit                    # the domain, the configuration, the lint rules
+npm run build && npm run test:integration   # against the database in .env (it makes its own <name>_test database)
+npm test                             # all of the above sets, including the route-rendering tests
+```
+
+The end-to-end suite runs the built server, as CI does:
+
+```sh
+npx playwright install chromium      # once
+APP_PORT=3001 PG_HOSTPORT=localhost:5432 \
+  ADMIN_DATABASE_URL=postgres://postgres:dev-only-superuser@localhost:5432/postgres \
+  OWNER_PASSWORD=dev-only-owner APP_PASSWORD=dev-only-app APP_PIDFILE=/tmp/app.pids \
+  ci/start-app.sh                    # a fresh database, the test seed, the server on port 3001
+NEW_BASE_URL=http://localhost:3001 STAFF_PASSWORD=bergen22 npm run e2e
+NEW_BASE_URL=http://localhost:3001 npm run e2e:checks    # accessibility, stylesheets and headers of every page
+kill "$(cat /tmp/app.pids)"          # stop the server it started
+```
+
+The same suite runs against the legacy application (`npm run e2e:legacy`, with `LEGACY_BASE_URL` pointing at a
+running copy): every `required` behaviour is shown on both. See `e2e/` and `docs/system-design.md` §10.
+
+## Where things are
+
+| Path | Holds |
+|---|---|
+| `server.ts` | the Express server: security headers, static files, the React Router handler |
+| `app/routes/` | one module per page |
+| `app/domain/` | the business rules and the words, with no input or output (lint-enforced) |
+| `app/services/` | use cases, settings, the database and mail |
+| `app/db/` | the database connection and the generated table types (`npm run db:types`) |
+| `db/` | migrations, the reference data, the test seed, the database set-up |
+| `e2e/` | the end-to-end suite that runs on both applications, and checks of the new one |
+| `test/` | unit, integration and route-rendering tests |
+| `ci/`, `.github/` | the pipeline and its merge gates |
+| `docs/` | requirements, design, decisions and records |

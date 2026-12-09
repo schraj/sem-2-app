@@ -50,10 +50,12 @@ describe("A11: every response carries the security headers", () => {
 });
 
 describe("A21: the framework's data addresses are closed", () => {
-  it.each(["/_.data", "/index.data", "/anything.data", "/__manifest", "/__manifest?paths=%2F"])("A21: %s answers not found", async (path) => {
-    const res = await fetch(`${server.url}${path}`);
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe("Not found");
+  it("A21: every framework data address answers not found", async () => {
+    for (const path of ["/_.data", "/index.data", "/anything.data", "/__manifest", "/__manifest?paths=%2F"]) {
+      const res = await fetch(`${server.url}${path}`);
+      expect(res.status, path).toBe(404);
+      expect(await res.text(), path).toBe("Not found");
+    }
   });
 });
 
