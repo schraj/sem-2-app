@@ -181,28 +181,57 @@ export class NewDriver implements Driver {
     return this.mailbox.find(this.mailMark, seminarTitle, () => settleFromNow(this.page), recipient);
   }
 
-  async openCancellation(): Promise<void> {
-    throw new Error('not built yet: openCancellation');
+  async openCancellation(cancelLink: string): Promise<void> {
+    await this.page.goto(cancelLink);
+    await settleFromNow(this.page);
   }
 
   async readCancellation(): Promise<Cancellation> {
-    throw new Error('not built yet: readCancellation');
+    return this.page.evaluate(() => {
+      // The page's own form (the frame's Sign out form is outside main); the question is the paragraph before it.
+      const form = document.querySelector('main form');
+      const question = form?.previousElementSibling;
+      const submit = form?.querySelector('[type=submit]');
+      return {
+        question: question?.tagName === 'P' ? (question.textContent ?? '').replace(/\s+/g, ' ').trim() : '',
+        offersCancel: !!submit,
+        cancelControl: (submit?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      };
+    });
   }
 
-  async cancelBooking(): Promise<void> {
-    throw new Error('not built yet: cancelBooking');
+  async cancelBooking(cancelLink: string): Promise<void> {
+    await this.markMail();
+    await this.openCancellation(cancelLink);
+    await this.confirmCancellation();
   }
 
   async confirmCancellation(): Promise<void> {
-    throw new Error('not built yet: confirmCancellation');
+    const confirm = this.page.locator('main').getByRole('button', { name: 'Yes, cancel my place', exact: true });
+    if ((await confirm.count()) === 0) return;
+    await confirm.click();
+    await settleFromNow(this.page);
   }
 
-  async cancelBookingInAnotherTab(): Promise<void> {
-    throw new Error('not built yet: cancelBookingInAnotherTab');
+  async cancelBookingInAnotherTab(cancelLink: string): Promise<void> {
+    await this.markMail();
+    const tab = await this.page.context().newPage();
+    try {
+      await tab.goto(cancelLink);
+      await settleFromNow(tab);
+      const confirm = tab.locator('main').getByRole('button', { name: 'Yes, cancel my place', exact: true });
+      if ((await confirm.count()) === 0) return;
+      await confirm.click();
+      await settleFromNow(tab);
+    } finally {
+      await tab.close();
+    }
   }
 
   async readAnyMail(): Promise<Mail[]> {
-    throw new Error('not built yet: readAnyMail');
+    if (!this.mailbox || !this.mailMark) throw new Error('setup: readAnyMail: no booking or cancelling has been started');
+    // Every mail names the empty text, so nothing is filtered out.
+    return this.mailbox.find(this.mailMark, '', () => settleFromNow(this.page));
   }
 
   /**
@@ -225,8 +254,20 @@ export class NewDriver implements Driver {
     if ((await this.readPageFrame()).signedIn !== '') await this.signOut();
   }
 
-  async givenBooking(): Promise<string> {
-    throw new Error('not built yet: givenBooking');
+  /** Books through the pages, as a person would, and takes the link from the mail that confirms it: no test route. */
+  async givenBooking(account: SeedAccount, seminarTitle: string, dietaryNeeds: string): Promise<string> {
+    await this.signIn(account.address, account.password);
+    if ((await this.readPageFrame()).signedIn === '') throw new Error(`setup: ${account.address} could not sign in`);
+    try {
+      await this.bookPlace(seminarTitle, dietaryNeeds);
+    } catch (e) {
+      throw new Error(`setup: ${(e as Error).message}`, { cause: e });
+    }
+    const links = (await this.readMail(seminarTitle, account.address)).map((mail) => mail.link);
+    if (links.length !== 1 || !links[0]) {
+      throw new Error(`setup: booking "${seminarTitle}" for ${account.address} did not bring one mail with a cancel link (${links.length} mails)`);
+    }
+    return links[0];
   }
 }
 

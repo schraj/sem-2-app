@@ -84,3 +84,28 @@ export const BACK_TO_LIST = "Back to the list";
 
 /** The line saying when and where a seminar takes place (S-02.02.02 #1a, #1b): "<full date> at <time>, <room>". */
 export const whenAndWhere = (date: string, time: string, room: string) => `${date} at ${time}, ${room}`;
+
+/** The cancel page's heading, whatever the link comes to (S-03.01.02 #4, legacy's `cancel.php:20`). */
+export const CANCEL_HEADING = "Cancel a place";
+
+/**
+ * The question the cancel link asks of a booking that can be cancelled (S-03.01.02 #1, #2): the name copied onto the
+ * booking, the seminar's title, its date in full and its start time as stored.
+ */
+export const cancelQuestion = (name: string, title: string, date: string, startTime: string) =>
+  `Cancel the place for ${name} at ${title} on ${date} at ${startTime}?`;
+
+/** The control that cancels (S-03.01.02 #3). */
+export const CANCEL_BUTTON = "Yes, cancel my place";
+
+/** A booking cancelled (S-03.01.03 #2). */
+export const cancelledMessage = (title: string) => `Your place at ${title} has been cancelled. Thank you for letting us know.`;
+
+/**
+ * A cancel link that names no booking, or a booking already cancelled or of a removed seminar (S-03.01.04 #1, #2): one
+ * message, which does not say which case applied (S-03.01.04 #3).
+ */
+export const BOOKING_NOT_FOUND = "This booking could not be found, or it has already been cancelled.";
+
+/** Cancelling refused from the day after the seminar's date (approved change, #12; docs/differences.md row 1). */
+export const SEMINAR_TAKEN_PLACE = "This seminar has already taken place, so the place can no longer be cancelled.";

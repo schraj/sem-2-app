@@ -1,92 +1,73 @@
-item: sem2-bbi.4
-title: "W4 Booking a place, with its confirmation mail"
+item: sem2-bbi.6
+title: "W6 Cancelling a booking by the mail's link"
 tier: full
 tier_reason: >-
-  Stored data and mail sent: the booking transaction with the seminar's lock (A4), the confirmation mail after commit
-  (A6, A20), the cancel key stored hashed (DR-07, A5's key is made here), the page that needs an account (the first
-  entry of A9's list), the test-only route that creates bookings (A14). Touches app/domain (deadline, capacity, one
-  place, dietary text, mail text), app/services (booking, mail transport), app/routes (the booking page, the test
-  routes), server.ts (test routes only), the new target's driver; moves pending spec files into e2e/specs.
-stories: [S-02.02.01, S-02.02.02, S-02.02.03, S-02.02.04, S-02.02.05, S-02.02.06, S-02.02.07, S-02.02.08, S-02.03.01, S-02.03.02, S-02.03.03, S-02.03.04, S-01.01.07, S-01.02.01, S-01.03.02, S-01.03.03]
-design: [A1, A2, A4, A6, A7, A9, A10, A14, A15, A16, A17, A20, A21, A22]
+  Stored data and access: anyone holding a booking's link may cancel it without signing in (A5), so the key is the only
+  credential (DR-07: 256 bits, stored hashed); the cancellation sets a moment once and must hold under simultaneous
+  confirmations (QR-13); the owner's approved change (#12) refuses cancelling after the seminar's date. Touches
+  app/domain (the cancelling window, the wording), app/services (cancelling), app/routes (the cancel page), the new
+  target's driver, and moves the last pending spec files into e2e/specs. No migration.
+stories: [S-03.01.01, S-03.01.02, S-03.01.03, S-03.01.04, S-03.01.05, S-02.01.03, S-02.02.04, S-02.03.03]
+design: [A2, A5, A10, A15, A16, A17, A21]
 design_approval: "#122"
 criteria:
   - id: AC1
     text: >-
-      The booking page at /seminars/<n>/book needs an account (the first entry of A9's declared list); a visitor is sent
-      to sign in and comes back to it; a number that names no offered seminar sends the person to the list; the page
-      shows the title, the full date, start time and room, the description with its line breaks, "Name: <name>", the
-      field "Dietary needs (optional)" and, while open, "Sign-up closes at <hour>:00 the day before." (S-02.02.01,
-      S-02.02.02; A9, A16, A21).
+      A5: GET /bookings/<key>/cancel needs no sign-in and, for a key that names a live booking of a seminar not removed
+      whose date is not before the site's date, asks "Cancel the place for <name> at <title> on <full date> at <start
+      time>?" with the button "Yes, cancel my place", the name being the one copied onto the booking; opening the link
+      changes no booking; the page title follows the frame's rule; the loader returns only what the page shows
+      (S-03.01.01 #1, #2; S-03.01.02 #1, #2, #3; A16, A21).
     tests:
+      - kind: unit
+        plan: Route rendering of the question; the wording.
       - kind: integration
-        plan: The declared list's tests now over the booking page; unknown and removed seminars; the loader returns only what the page shows.
+        plan: Opening the link signed out and signed in as someone else; nothing changes; the loader's data.
       - kind: e2e
-        plan: e2e/specs/booking.spec.ts, sign-out.spec.ts and page-frame.spec.ts on both targets.
+        plan: e2e/specs/cancelling.spec.ts on both targets.
     evidence: [test]
   - id: AC2
     text: >-
-      A4: a booking is stored only in one transaction that locks the seminar's row and finds, in order: offered; open
-      (before the configured hour on the day before, in the site's zone, read after the lock); no live booking of this
-      account ("You already have a place on this seminar."); fewer live bookings than the capacity ("Sorry, this seminar
-      is full."); closed says only "Sign-up for this seminar has closed."; the booking is for the session's account with
-      a copy of its name, the dietary text trimmed and cut to 200 characters without telling, and the moment; under any
-      number of simultaneous requests no seminar exceeds its capacity and no account holds two live bookings on one
-      seminar (S-02.02.03-08; QR-02-QR-05; B-09, B-12, B-14, B-16 fixed).
+      A5, QR-13: confirming cancels only when the key names a live booking of a seminar not removed and the site's date
+      (A2) is not later than the seminar's date: the cancellation moment is set once, nothing else changes, no mail is
+      sent, the place stops counting at once, and the page says "Your place at <title> has been cancelled. Thank you for
+      letting us know."; two simultaneous confirmations cancel once (S-03.01.03 #2, #3, #4a; S-02.01.03 #4a; S-02.02.04
+      #2).
     tests:
       - kind: unit
-        plan: The deadline at 16:59:59 and 17:00:00, on clock-change days, in another zone; capacity; the dietary rule (200 characters, never splitting one).
+        plan: The window - the seminar's date today, tomorrow, yesterday, in the site's zone at the day's edges.
       - kind: integration
-        plan: Simultaneous bookings for the last place and for one account; what is stored; refusals change nothing.
+        plan: The cancellation stored once; simultaneous confirmations; no mail; the booking kept with its moment.
       - kind: e2e
-        plan: e2e/specs/booking.spec.ts and seminar-list.spec.ts's places tests on both targets; B-09's refusal at capacity as a new-side test with its exception.
+        plan: e2e/specs/cancelling.spec.ts, seminar-list.spec.ts and booking.spec.ts on both targets.
     evidence: [test]
   - id: AC3
     text: >-
-      A6, A20: after the booking's commit, exactly one attempt to send one plain-text mail to the account's address, from
-      the mail_from setting, subject "Your place at: <title>", the body as legacy writes it with the cancel link built
-      from SITE_URL and a 256-bit key whose hash is stored (DR-07); none for a refused booking; the page says the mail was
-      sent only when it was ("...could not send the confirmation mail to <address>." otherwise, B-13); the transport
-      refuses a relay without TLS or credentials unless switched off (S-02.03.01-04; QR-15, QR-16a; B-10, B-13, B-15,
-      B-17 fixed).
+      A5, QR-23: every other case changes no booking and shows, on opening and on confirming alike, "This booking could
+      not be found, or it has already been cancelled." when the key is unknown or malformed, the booking cancelled or the
+      seminar removed, and otherwise (the seminar's date passed, approved change #12) "This seminar has already taken
+      place, so the place can no longer be cancelled."; a key is compared by its hash and never logged (S-03.01.04 #2, #3;
+      S-03.01.05 #1, #2 as changed by #12; A15).
     tests:
-      - kind: unit
-        plan: The mail text from a booking; the transport's configuration.
       - kind: integration
-        plan: Against Mailpit - one mail, its headers and body, a forged Host does not reach the link; a failing relay - logged, the page's words; a relay without TLS refused.
+        plan: Unknown, malformed, cancelled, removed, date passed - GET and POST alike, nothing changes; the log carries no key.
       - kind: e2e
-        plan: e2e/specs/confirmation-mail.spec.ts on both targets (its cancel-link test needs W6 and moves then).
+        plan: e2e/specs/cancelling.spec.ts's S-03.01.04 and QR-13a on both targets; the date-passed case is held on the new side only (no page of legacy can reach a booking of a past seminar with its link).
     evidence: [test]
   - id: AC4
     text: >-
-      A14: the test-only route that creates bookings (used by the suite's over-capacity setup) exists only with
-      APP_ENV=test on a loopback site address, creates data and returns nothing a user would read.
-    tests:
-      - kind: integration
-        plan: Absent without the opt-in; present with it; what it returns.
-    evidence: [test]
-  - id: AC5
-    text: >-
-      The spec files whose tests need nothing beyond booking and its mail move from e2e/pending into e2e/specs with their
-      allow-list entries removed (sign-in, sign-out, page-frame), and pass on the new target; the files that also hold a
-      test that cancels (booking, confirmation-mail, seminar-list) stay pending for W6, and their other tests pass on the
-      new target; B-09's comparison test fails on legacy, as its exception says; the booking page passes the
-      accessibility scan and the stylesheet check in each of its states.
+      The last pending spec files (booking, confirmation-mail, seminar-list, cancelling) move into e2e/specs with their
+      allow-list entries removed, and pass on the new target; the B-09 exception names its test at its new place; the
+      cancel page passes the accessibility scan and the stylesheet check in its states (question, cancelled, not found).
     tests:
       - kind: e2e
-        plan: >-
-          The whole suite on the new target and the legacy job on this pull request; the pending tests that do not cancel
-          on the new target locally (artifact); the suite on legacy three times locally (artifacts); e2e/checks over the
-          booking page's states.
+        plan: The whole suite on the new target, the legacy job on this pull request; e2e/checks over the cancel page's states.
     evidence: [test]
-rollback: >-
-  Revert the pull request. No migration is added (bookings and their columns exist since 0001). Bookings made by this
-  version stay and remain valid for the previous version, which does not read them; mails already sent cannot be
-  recalled, and their links answer as the previous version's cancel page does (W6 builds it).
-data_checks:
-  - Each stored booking has the session's account, a copy of its name, dietary text of at most 200 characters, a cancel-key hash and its moment; no booking is ever deleted.
-  - No seminar holds more live bookings than its capacity, and no account two live bookings on one seminar, after the simultaneous-request tests.
 out_of_scope:
-  - Cancelling (W6); the cancel link's page answers when W6 is built.
-  - The waiting list (gap, #115) - a full seminar is refused as full whatever the switch says.
-  - What becomes of a booking whose mail failed (gap, #118).
+  - The old address /cancel.php (W7).
+  - A mail on cancelling (S-03.01.03 #3 - none is sent, as legacy).
+rollback: >-
+  Revert the squashed commit: the cancel link answers not found again. Cancellations made stay (cancelled_at set), which
+  the previous version reads as cancelled already (the places count and one-place rule exclude them).
+data_checks:
+  - A booking's cancellation moment is set at most once and never cleared; no booking is deleted.
