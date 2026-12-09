@@ -89,7 +89,7 @@ lines below; the reviewer, not the author, gives the class.
 - **Sections changed:** §8, §12, DR-08 (appendix and change log)
 - **Reviewer's class:** `stronger` (PR #139 review 6254642154)
 
-## 5. `368f728`: DR-17 replaces DR-15 (the seed and the one test-only booking route)
+## 5. `368f728`, `3482bd3`: DR-17 replaces DR-15 (the seed and the one test-only booking route)
 
 - **Approved:** DR-15's summary: "Test-only routes create what a spec needs on the new side (an account, a seminar, a
   booking with its confirmation mail), each carrying the spec's own name prefix." §18: "DR-15 Seed and test routes never
