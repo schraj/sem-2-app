@@ -1,73 +1,52 @@
-item: sem2-bbi.2
-title: "W2 The per-client limit on failed sign-ins (A12, DR-12, QR-14b)"
-tier: full
+item: sem2-bbi.8
+title: "W8 The team's guide (its statements, each run by a test) and the comparison of the two seeds"
+tier: standard
 tier_reason: >-
-  Access control: a limit taken before any password is checked, on every sign-in attempt, kept in PostgreSQL with
-  rate-limiter-flexible (DR-12), and the client's address as the configured proxy hops give it. Touches app/services
-  (the limiter and the sign-in service's order), app/routes/sign-in.tsx (the limit's message), app/domain/wording.ts,
-  server.ts or the composition root (the limiter made once, the timer that clears old rows), and tests. No migration
-  (the table signin_client_limit exists since 0001). The suite's figure is raised in a separate gate pull request (#131).
-stories: [S-01.01.05, S-01.01.01, S-01.01.03, S-01.01.04]
-design: [A3, A12, A15, A17, A21]
-design_approval: "#122"
+  Documents and tests: docs/team-guide.md gives the statements the team runs in the database for what no page does
+  (DR-08, §6.4), and integration tests run each statement word for word as the owner role and then read the result as
+  a user would; a test compares the new test seed with legacy's (DR-15). No application code changes unless a test shows
+  a fault; no migration. Touches docs/, test/integration/, and README.md's pointer to the guide.
+stories: [S-04.01.01, S-04.01.02, S-04.01.03, S-04.01.04, S-04.01.05, S-04.02.01, S-04.02.02, S-04.02.03, S-04.03.01, S-04.03.02, S-04.03.03, S-04.03.05, S-04.04.02]
+design: [A2, A7, A14, A19]
 criteria:
   - id: AC1
     text: >-
-      A12: failed sign-ins are counted per client; once the configured number (CLIENT_MAX_FAILURES, DR-12: 20) is reached
-      within the window (CLIENT_WINDOW_MINUTES: 15), every sign-in from that client, a right password included, is refused
-      with "Too many sign-in attempts from this connection. Please try again later." and no password is checked, until the
-      window has passed; another client is not affected (QR-14b).
+      docs/team-guide.md gives, for the owner role in psql, the statements for: creating an account (the password typed
+      through \prompt and stored with DR-08's one statement; name, address, optional department, active, no wrong
+      passwords), resetting a password, marking an account inactive, unlocking (the count of wrong passwords set to 0),
+      adding a seminar (capacity 20 when not given), changing one, removing one (removed_at), reading who booked a
+      seminar with their dietary needs and the cancelled bookings with their moments, and changing a setting; it turns
+      statement logging off for the team's session; it replaces legacy's README section (S-04.01.01 #1a, #2, #4;
+      S-04.01.03 #1; S-04.01.05 #1a; S-04.02.01 #1a, #2; S-04.02.02 #1a; S-04.02.03 #1a, #3; S-04.03.01 #1).
     tests:
       - kind: integration
         plan: >-
-          Against PostgreSQL with small figures: the limit reached, the next attempt (right password) refused with the
-          limit's words and no password check; another client still signs in; after the window, the client signs in again.
-      - kind: unit
-        plan: Route rendering of the limit's message through the shared message component.
+          The guide's statements, read from the file and run word for word as the owner role (the \prompt values given
+          as variables), then the result read through the pages - the new account signs in and its name is shown and
+          copied onto a booking; a reset password applies at the next sign-in and an open session is not ended; an
+          inactive account still signs in and books; an unlock lets a locked account in at once; a new seminar shows
+          on the next page load with 20 places; a change shows; a removed seminar is not listed and its bookings are
+          kept; the bookings query returns the names, dietary needs and cancelled moments; a changed setting shows on
+          the next page load.
     evidence: [test]
   - id: AC2
     text: >-
-      A12, A3: a point is taken before any password is checked and given back when the sign-in succeeds, so only failures
-      count and simultaneous attempts cannot pass together; the client limit is judged first (A3's order), then the
-      account's lockout; a refusal by the client limit leaves the account's count and times unchanged; an attempt with
-      no such account counts against the client.
+      The required behaviour the team relies on holds without anything telling anyone: no mail on a lockout, an unlock,
+      a change or a removal of a seminar; nothing deletes an account or a booking (S-04.01.03 #2, #3; S-04.01.04 #2, #4;
+      S-04.02.02 #2, #3a; A7).
     tests:
       - kind: integration
-        plan: >-
-          Simultaneous wrong attempts from one client - no more passwords checked than the limit allows; a run of right
-          sign-ins never reaches the limit; an account's count unchanged by a client refusal; an unknown address counts.
+        plan: Mailpit shows no mail to the people concerned after each of those statements; the application role cannot delete.
     evidence: [test]
   - id: AC3
     text: >-
-      A12: the client is the address the configured number of proxy hops gives (TRUST_PROXY, default 0: the connection's
-      own address; a forwarded header is believed only for that many hops); an IPv6 address is counted by its /64
-      network; an IPv4 address mapped into IPv6 is counted as the IPv4 address.
-    tests:
-      - kind: unit
-        plan: The client key - IPv4, IPv6 in /64 (two addresses of one /64 share a key, of two networks do not), mapped IPv4.
-      - kind: integration
-        plan: With TRUST_PROXY 0 a forged X-Forwarded-For does not change the client; with 1 the last hop's address is the client.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      DR-12, A15: the limit's counts live in PostgreSQL (they survive a restart); rows whose window has passed are cleared
-      on a timer; a refusal by the limit writes no log line (nothing about sign-in attempts is recorded beyond the
-      account's own fields, QR-08b); a failure of the limit's store is never taken as a pass - the attempt ends on the
-      generic error page with no password checked and nothing changed; a point that cannot be given back after a sign-in
-      is logged as an error and the sign-in goes on; the per-account rule (W1) behaves as before - S-01.01.01, S-01.01.03
-      and S-01.01.04 tests still pass.
+      DR-15: the new test seed holds the same people (address, name, department, active mark), seminars (title, days
+      from the run's date, start time, room, capacity, description), bookings (who on what, which cancelled) and
+      settings as legacy's setup/reset.php, compared with legacy's values copied into the test with the file and lines
+      cited; the reference-data script gives the settings of S-04.04.02 #1 and no account (QR-17).
     tests:
       - kind: integration
-        plan: A new limiter over the same database sees the count; the clearing removes passed windows only; no log line on a refusal; a failing store, through the service and through the page; a failed give-back.
-      - kind: integration
-        plan: W1's sign-in and lockout tests unchanged and passing.
+        plan: The seed loaded into a fresh database and compared row by row with the copied values.
     evidence: [test]
 out_of_scope:
-  - The suite's raised figure in ci/start-app.sh (gate pull request #131).
-  - Limits on account creation, password reset and password change - the build scope has none of these pages.
-rollback: >-
-  Revert the squashed commit: sign-in returns to the per-account lockout alone (W1). The table signin_client_limit stays
-  (0001) and its rows are harmless.
-data_checks: >-
-  No stored data changes shape; the limiter writes only signin_client_limit. The integration tests check that a client
-  refusal changes no account row.
+  - A page or command for the team (gap, #119, #120, #114).
