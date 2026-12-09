@@ -101,3 +101,4 @@ lines below; the reviewer, not the author, gives the class.
 - **Why, and who found it:** the closing review (#149, review-claude-05) found that an appendix had been added where a
   changed decision needs a new record; the operator asked for DR-17 on #163 (decision 5) and accepted A6's sentence.
 - **Sections changed:** DR-15 (status line, change log), DR-17 (new), the decisions table, §6.1, A6, §18
+- **Reviewer's class:** `same` (PR #164 review 6271230792)
