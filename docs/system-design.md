@@ -309,7 +309,7 @@ it in words with a role (A17, QR-25). A check fails when any stylesheet or image
 | Guessing | per-account lockout (5, 15 minutes) and per-client limit (20 failures, 15 minutes) | A3, A12 |
 | Sessions | random, server-side, rotated at sign-in, ended at sign-out, cookie HttpOnly / SameSite=Lax / Secure on HTTPS | A8 |
 | Forms from other sites | a token on every form matched with a signed token cookie, checked in one place for every post; React Router's origin check against `SITE_URL` | A10 |
-| Headers | CSP (`default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`; HSTS and upgrade only on HTTPS | A11, DR-16 |
+| Headers | CSP (`default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`, `Origin-Agent-Cluster`, DNS prefetch off, `X-Download-Options: noopen`, `X-Permitted-Cross-Domain-Policies: none`; HSTS and upgrade only on HTTPS | A11, DR-16 |
 | Links | from `SITE_URL` only; the return address limited to this application | A6, A9 |
 | Secrets | from the environment only; never in the repository or the log | A15, A19 |
 | Test-only routes, test seed | absent unless `APP_ENV=test` on a loopback site address | A14 |
@@ -387,7 +387,7 @@ What parity cannot cover, and what holds it instead:
 | pgcrypto missing on a managed PostgreSQL | migration 1 fails at once on such a server |
 | The two seeds (legacy's and ours) drift | a test compares the new seed with legacy's values copied into the test from `setup/reset.php` |
 | The operator answers #121 the other way | a new record replaces DR-08 before any account exists |
-| A password typed by the team reaches the database's log (a failing statement) | `docs/team-guide.md` turns statement logging off for the team's session; the team's practice is the only check |
+| A password typed by the team reaches the database's log (a failing statement) | the database setup switches every statement-logging setting off for the team's role, so a failing statement is not logged with its text; `docs/team-guide.md` also turns it off for the session, and a test checks that every session of that role starts with it off even on a server set to log everything |
 | Many sign-ins at once tie up the server (password checks are slow on purpose) | the cap on simultaneous checks; an integration test of a burst |
 
 ## 13. Spikes
