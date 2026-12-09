@@ -27,7 +27,10 @@ criteria:
     evidence:
       - test: "test/integration/client-limit.test.ts::A12: DR-12: the count is kept in PostgreSQL: a new limiter over the same database sees it"
       - test: "test/integration/client-limit.test.ts::A12: DR-12: a timer clears the rows whose window ended more than an hour before, and keeps the rest"
-      - test: "test/integration/client-limit.test.ts::A15: A12: a refusal by the limit is logged in one line, with the client's key and neither the typed address nor the password"
+      - test: "test/integration/client-limit.test.ts::A15: A12: QR-08b: a refusal by the limit writes no log line"
+      - test: "test/integration/client-limit.test.ts::A15: A12: a point that cannot be given back after a sign-in is logged as an error, without the client, and the sign-in goes on"
+      - test: "test/integration/client-limit.test.ts::A12: A3: with the limit's store failing, a sign-in with the right password fails with an error: no password is checked and the account is unchanged"
+      - test: "test/integration/client-limit.test.ts::A12: A15: with the limit's store failing, the sign-in page answers with the generic error page and signs nobody in"
       - test: "test/integration/sign-in.test.ts::A3: QR-01: the fifth wrong password locks the account; the right password is then refused unchecked, and not counted"
       - test: "test/integration/sign-in.test.ts::A3: QR-01: 15 minutes after the last wrong password the right password signs in again"
       - test: "test/unit/sign-in.test.ts::A3: QR-01: at the limit, a last wrong password 14:59 old locks the account: refused without a check"

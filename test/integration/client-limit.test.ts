@@ -1,4 +1,5 @@
 import { Writable } from "node:stream";
+import { sql } from "kysely";
 import type pg from "pg";
 import { pino } from "pino";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
@@ -224,19 +225,64 @@ describe("A12: A15: where the count is kept, and what is logged (AC4)", () => {
     });
   });
 
-  it("A15: A12: a refusal by the limit is logged in one line, with the client's key and neither the typed address nor the password", async () => {
+  it("A15: A12: QR-08b: a refusal by the limit writes no log line", async () => {
     const limit = limitOf({ maxFailures: 1, windowSeconds: 900 });
     const passwords = createPasswordChecker();
     await signInFromClient(limit, "192.0.2.77", app, LEGACY, passwords, { address: ANNA, password: "first-wrong" }, T0);
+    const r = await signInFromClient(limit, "192.0.2.77", app, LEGACY, passwords, { address: ANNA, password: "a-secret-password" }, T0);
+    expect(r).toMatchObject({ clientLimited: true });
     expect(lines).toEqual([]);
-    await signInFromClient(limit, "192.0.2.77", app, LEGACY, passwords, { address: ANNA, password: "a-secret-password" }, T0);
+  });
+
+  it("A15: A12: a point that cannot be given back after a sign-in is logged as an error, without the client, and the sign-in goes on", async () => {
+    const own = createPool(inject("appUrl"), { max: 1 });
+    const limit = limitOf({ maxFailures: 5, windowSeconds: 900 }, own);
+    expect(await limit.take("192.0.2.78")).toBe(true);
+    await own.end();
+    await expect(limit.giveBack("192.0.2.78")).resolves.toBeUndefined();
     expect(lines).toHaveLength(1);
-    const line = JSON.parse(lines[0]!) as Record<string, unknown>;
-    expect(line).toMatchObject({ level: 40, client: "192.0.2.77", limit: 1 });
-    expect(String(line.msg)).toMatch(/limit/);
-    expect(lines[0]).not.toContain("a-secret-password");
-    expect(lines[0]).not.toContain("first-wrong");
-    expect(lines[0]).not.toContain("sem-2-w2-anna");
+    expect(JSON.parse(lines[0]!)).toMatchObject({ level: 50 });
+    expect(lines[0]).not.toContain("192.0.2.78");
+  });
+});
+
+/** Takes the application role's rights on the limit's table away for the length of `body`, so that the store fails. */
+async function withFailingStore(body: () => Promise<void>): Promise<void> {
+  await sql`REVOKE ALL ON signin_client_limit FROM seminars_app`.execute(owner);
+  try {
+    await body();
+  } finally {
+    await sql`GRANT SELECT, INSERT, UPDATE, DELETE ON signin_client_limit TO seminars_app`.execute(owner);
+  }
+}
+
+describe("A12: a store that fails is never taken as a pass", () => {
+  it("A12: A3: with the limit's store failing, a sign-in with the right password fails with an error: no password is checked and the account is unchanged", async () => {
+    const before = await accountRow();
+    const checker = countingChecker();
+    await withFailingStore(async () => {
+      await expect(
+        signInFromClient(limitOf({ maxFailures: 20, windowSeconds: 900 }), "192.0.2.90", app, LEGACY, checker, { address: ANNA, password: PASSWORD }, T0),
+      ).rejects.toThrow();
+    });
+    expect(checker.checked).toBe(0);
+    expect(checker.spent).toBe(0);
+    expect(await accountRow()).toEqual(before);
+  });
+
+  it("A12: A15: with the limit's store failing, the sign-in page answers with the generic error page and signs nobody in", async () => {
+    const server = await startServer({});
+    try {
+      await withFailingStore(async () => {
+        const r = await new Browser(server.url, server.url).signIn(ANNA, PASSWORD);
+        expect(r.status).toBe(500);
+        expect(r.html).toContain("Something went wrong");
+        expect(r.location).toBeNull();
+      });
+      expect((await accountRow()).last_login_at).toBeNull();
+    } finally {
+      await server.stop();
+    }
   });
 });
 

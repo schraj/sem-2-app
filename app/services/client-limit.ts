@@ -20,7 +20,7 @@ export type ClientLimitFigures = {
 export type ClientLimit = {
   /** Takes one point for `client`; false when the client has reached the limit, and the attempt must be refused. */
   take(client: string): Promise<boolean>;
-  /** Gives back the point an attempt took, when that attempt signed in. */
+  /** Gives back the point an attempt took, when that attempt signed in; a failure is logged, not thrown. */
   giveBack(client: string): Promise<void>;
 };
 
@@ -44,17 +44,22 @@ export function createClientLimit(pool: pg.Pool, figures: ClientLimitFigures, lo
         return true;
       } catch (refusal) {
         // The library refuses with a RateLimiterRes; anything else is a failure of the store, and is not a refusal.
+        // A failure of the store is thrown on, so the attempt ends on the generic error page: it is never taken as a
+        // pass. A refusal is not logged: nothing about sign-in attempts is recorded beyond the account's own fields
+        // (QR-08b).
         if (!(refusal instanceof RateLimiterRes)) throw refusal;
-        // The client's key is logged; the typed address and the password never reach this service (A15).
-        log.warn(
-          { client, attempts: refusal.consumedPoints, limit: figures.maxFailures, msBeforeNext: refusal.msBeforeNext },
-          "sign-in refused: the client's limit of failed sign-ins is reached",
-        );
         return false;
       }
     },
     async giveBack(client) {
-      await limiter.reward(client, 1);
+      // The sign-in is already recorded when this runs: a failure here costs the client one counted attempt, so it is
+      // logged as an error and the sign-in goes on (A15).
+      try {
+        await limiter.reward(client, 1);
+      } catch (e) {
+        const { message, code } = e as { message?: string; code?: string };
+        log.error({ error: message, code }, "the per-client sign-in limit could not give back a point after a sign-in");
+      }
     },
   };
 }

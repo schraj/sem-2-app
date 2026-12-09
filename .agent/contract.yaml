@@ -51,11 +51,14 @@ criteria:
   - id: AC4
     text: >-
       DR-12, A15: the limit's counts live in PostgreSQL (they survive a restart); rows whose window has passed are cleared
-      on a timer; the limit being reached is logged without the typed address or password; the per-account rule (W1)
-      behaves as before - S-01.01.01, S-01.01.03 and S-01.01.04 tests still pass.
+      on a timer; a refusal by the limit writes no log line (nothing about sign-in attempts is recorded beyond the
+      account's own fields, QR-08b); a failure of the limit's store is never taken as a pass - the attempt ends on the
+      generic error page with no password checked and nothing changed; a point that cannot be given back after a sign-in
+      is logged as an error and the sign-in goes on; the per-account rule (W1) behaves as before - S-01.01.01, S-01.01.03
+      and S-01.01.04 tests still pass.
     tests:
       - kind: integration
-        plan: A new limiter over the same database sees the count; the clearing removes passed windows only; the log line.
+        plan: A new limiter over the same database sees the count; the clearing removes passed windows only; no log line on a refusal; a failing store, through the service and through the page; a failed give-back.
       - kind: integration
         plan: W1's sign-in and lockout tests unchanged and passing.
     evidence: [test]
