@@ -88,3 +88,16 @@ lines below; the reviewer, not the author, gives the class.
   add protection that the approved text did not ask for.
 - **Sections changed:** §8, §12, DR-08 (appendix and change log)
 - **Reviewer's class:** `stronger` (PR #139 review 6254642154)
+
+## 5. `368f728`: DR-17 replaces DR-15 (the seed and the one test-only booking route)
+
+- **Approved:** DR-15's summary: "Test-only routes create what a spec needs on the new side (an account, a seminar, a
+  booking with its confirmation mail), each carrying the spec's own name prefix." §18: "DR-15 Seed and test routes never
+  in production | access: nobody creates accounts through the site".
+- **Built now:** one route, `POST /__test/bookings` (`app/test-routes.ts:18-34`), stores a booking of a seeded account
+  on an offered seminar with no checks and no mail (`app/services/test-data.ts`), mounted only in test mode
+  (`server.ts`, A14). DR-17 records this as the decision; DR-15's status line names its replacement; the decisions
+  table, §6.1, A6 and §18 name DR-17. DR-17's status is "not reviewed by the operator".
+- **Why, and who found it:** the closing review (#149, review-claude-05) found that an appendix had been added where a
+  changed decision needs a new record; the operator asked for DR-17 on #163 (decision 5) and accepted A6's sentence.
+- **Sections changed:** DR-15 (status line, change log), DR-17 (new), the decisions table, §6.1, A6, §18
