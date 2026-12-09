@@ -14,3 +14,4 @@ exceptions:
     kind: legacy-bug
     difference: B-09
     reason: "Legacy refuses a booking only when the live bookings are more than the capacity (signup.php:34), while its list shows Full when they are equal (index.php:23), so on a seminar at its capacity it takes one booking more. The new application refuses at the capacity (docs/differences.md row 5)."
+    approval: https://github.com/schraj/sem-2-app/pull/134#pullrequestreview-6253565724
