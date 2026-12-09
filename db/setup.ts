@@ -41,12 +41,20 @@ for (const url of [owner, app]) {
     console.log(`role ${role} created`);
   }
 }
-// The team's statements run as the owner and begin by turning statement logging off for their session, so that a
-// password typed into one never reaches the server's log (docs/team-guide.md, DR-08). Only a superuser may set these
-// parameters unless it grants the right (PostgreSQL 15 or later); granting again changes nothing.
-await client.query(
-  `GRANT SET ON PARAMETER log_statement, log_min_duration_statement, log_min_error_statement TO ${ident(decodeURIComponent(owner.username))}`,
-);
+// The owner role runs the team's statements, into which passwords are typed (docs/team-guide.md, DR-08). Its own
+// defaults switch off every way the server can write a statement's text to its log, so each of its sessions starts
+// that way; these parameters are a superuser's to set, so the owner cannot switch them back on. Setting them again
+// changes nothing. The application's role keeps the server's logging.
+const OWNER_LOGGING_OFF: Record<string, string> = {
+  log_statement: "none",
+  log_min_duration_statement: "-1",
+  log_min_error_statement: "panic",
+  log_min_duration_sample: "-1",
+  log_transaction_sample_rate: "0",
+};
+for (const [parameter, value] of Object.entries(OWNER_LOGGING_OFF)) {
+  await client.query(`ALTER ROLE ${ident(decodeURIComponent(owner.username))} SET ${ident(parameter)} = ${literal(value)}`);
+}
 // DB_FRESH=1 drops the database first, for a test copy (ci/start-app.sh): only with APP_ENV=test.
 if (process.env.DB_FRESH === "1") {
   if (process.env.APP_ENV !== "test") {

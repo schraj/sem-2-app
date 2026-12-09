@@ -11,7 +11,8 @@ import { loader } from "../../app/routes/book.tsx";
 import { bookAndConfirm, bookPlace, type BookingOutcome } from "../../app/services/bookings.ts";
 import type { Services } from "../../app/services/index.ts";
 import { readSettings } from "../../app/services/settings.ts";
-import { Browser } from "./client.ts";
+import { Browser, messageText } from "./client.ts";
+import { mailsNaming, rawMail } from "./mail.ts";
 import { emptyDatabase, ownerDb, teamHash } from "./db.ts";
 import { freePort, startServer, type RunningServer } from "./server.ts";
 import { inject } from "vitest";
@@ -235,24 +236,6 @@ describe("A21: the booking page's loader", () => {
 
 // ---- Through the server, with the mail catcher ----
 
-const MAIL_API = (process.env.NEW_MAIL_URL ?? "http://localhost:8025").replace(/\/+$/, "");
-type Summary = { ID: string; Subject: string; To: { Address: string }[] };
-type Message = Summary & { From: { Name: string; Address: string }; Text: string; HTML: string };
-
-/** The mails whose subject names `word` (a unique seminar title), waiting up to `ms` for the first. */
-async function mailsNaming(word: string, ms = 5000): Promise<Message[]> {
-  const until = Date.now() + ms;
-  for (;;) {
-    const res = await fetch(`${MAIL_API}/api/v1/search?query=${encodeURIComponent(`subject:${word}`)}&limit=50`);
-    const found = ((await res.json()) as { messages: Summary[] }).messages.filter((m) => m.Subject.includes(word));
-    if (found.length > 0 || Date.now() >= until) {
-      return Promise.all(found.map(async (m) => (await (await fetch(`${MAIL_API}/api/v1/message/${m.ID}`)).json()) as Message));
-    }
-    await new Promise((r) => setTimeout(r, 200));
-  }
-}
-const rawMail = async (id: string) => (await fetch(`${MAIL_API}/api/v1/message/${id}/raw`)).text();
-
 /** Signs in as the account, opens the seminar's booking page and books with this dietary text. */
 async function bookThroughPage(server: RunningServer, address: string, seminarId: number, dietary = "") {
   const b = new Browser(server.url);
@@ -261,7 +244,6 @@ async function bookThroughPage(server: RunningServer, address: string, seminarId
   return { browser: b, reply: await b.post(`/seminars/${seminarId}/book`, { dietary }) };
 }
 
-const messageText = (html: string) => [...html.matchAll(/data-message-text="">([^<]*)</g)].map((m) => m[1]!.replaceAll("&#x27;", "'"));
 
 describe("the booking page and its mail, through the server", () => {
   let server: RunningServer;

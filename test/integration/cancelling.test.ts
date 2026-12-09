@@ -11,7 +11,8 @@ import { loader } from "../../app/routes/cancel.tsx";
 import { cancelBooking } from "../../app/services/cancelling.ts";
 import type { Services } from "../../app/services/index.ts";
 import { readSettings } from "../../app/services/settings.ts";
-import { Browser } from "./client.ts";
+import { Browser, messageText } from "./client.ts";
+import { cancelPathIn, mailsTo, untilMailsTo } from "./mail.ts";
 import { emptyDatabase, ownerDb, teamHash } from "./db.ts";
 import { freePort, startServer, type RunningServer } from "./server.ts";
 
@@ -63,7 +64,6 @@ const bookingRow = (id: number) => owner.selectFrom("bookings").selectAll().wher
 const liveOn = async (seminarId: number) =>
   Number((await owner.selectFrom("bookings").select((b) => b.fn.countAll<number>().as("n")).where("seminar_id", "=", seminarId).where("cancelled_at", "is", null).executeTakeFirstOrThrow()).n);
 
-const messageText = (html: string) => [...html.matchAll(/data-message-text="">([^<]*)</g)].map((m) => m[1]!.replaceAll("&#x27;", "'"));
 const offersCancel = (html: string) => /<main>.*<form method="post">.*Yes, cancel my place<\/button><\/form>/.test(html);
 
 beforeAll(async () => {
@@ -205,17 +205,6 @@ describe("A5: confirming", () => {
 
 // ---- No mail on cancelling ----
 
-const MAIL_API = (process.env.NEW_MAIL_URL ?? "http://localhost:8025").replace(/\/+$/, "");
-/** How many mails the catcher holds for this address. */
-async function mailsTo(address: string): Promise<number> {
-  const res = await fetch(`${MAIL_API}/api/v1/search?query=${encodeURIComponent(`to:"${address}"`)}&limit=50`);
-  const found = (await res.json()) as { messages: { To: { Address: string }[] }[] };
-  return found.messages.filter((m) => m.To.some((t) => t.Address === address)).length;
-}
-async function waitForMails(address: string, n: number): Promise<void> {
-  for (let i = 0; i < 50 && (await mailsTo(address)) < n; i++) await new Promise((r) => setTimeout(r, 100));
-}
-
 describe("A6: no mail on cancelling", () => {
   it("A6: S-03.01.03 #3: cancelling by the mail's link sends no mail to the person", async () => {
     const s = await addSeminar();
@@ -224,18 +213,14 @@ describe("A6: no mail on cancelling", () => {
     await b.signIn(person.address, PASSWORD);
     await b.open(`/seminars/${s.id}/book`);
     await b.post(`/seminars/${s.id}/book`, { dietary: "" });
-    await waitForMails(person.address, 1);
-    expect(await mailsTo(person.address)).toBe(1);
+    expect(await untilMailsTo(person.address, 1)).toHaveLength(1);
     // The link is the one the confirmation mail gives.
-    const res = await fetch(`${MAIL_API}/api/v1/search?query=${encodeURIComponent(`to:"${person.address}"`)}&limit=1`);
-    const id = ((await res.json()) as { messages: { ID: string }[] }).messages[0]!.ID;
-    const text = ((await (await fetch(`${MAIL_API}/api/v1/message/${id}`)).json()) as { Text: string }).Text;
-    const link = new URL(/https?:\/\/\S+\/cancel/.exec(text)![0]);
-    await b.open(link.pathname);
-    const r = await b.post(link.pathname, {});
+    const path = await cancelPathIn(person.address);
+    await b.open(path);
+    const r = await b.post(path, {});
     expect(messageText(r.html)).toEqual([cancelledMessage(s.title)]);
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    expect(await mailsTo(person.address)).toBe(1);
+    expect(await mailsTo(person.address)).toHaveLength(1);
   });
 });
 

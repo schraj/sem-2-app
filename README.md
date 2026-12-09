@@ -38,8 +38,8 @@ no accounts: the team creates them in the database. Leave `APP_ENV` unset there.
 
 **The team's work in the database.** Creating accounts, resetting passwords, adding, changing and removing seminars,
 reading who has booked and changing the settings have no page: the team runs the statements in
-[`docs/team-guide.md`](docs/team-guide.md) with `psql`, as the owner role. `npm run db:setup` gives that role the right
-to turn statement logging off for its session, which the guide's first block does.
+[`docs/team-guide.md`](docs/team-guide.md) with `psql`, as the owner role. `npm run db:setup` sets that role so that the
+server never logs the text of its statements, which hold passwords; the guide's first block shows that it is so.
 
 ### Settings
 

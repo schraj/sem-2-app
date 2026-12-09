@@ -20,27 +20,49 @@ psql "postgres://seminars_owner@<host>:<port>/<database>"
 
 `psql` asks for the owner's password. Do not put it in the address.
 
-Every statement that needs a value asks you for it with `\prompt`: paste the whole block, then type each value when
-`psql` asks and press Enter. You never edit the statement itself. Values you type this way do not go into your shell's
-history or `psql`'s history. They do show on the screen as you type them, so make sure nobody is reading over your
-shoulder when you type a password.
+A statement that needs values comes in two parts, each in its own box: the **questions** (`\prompt` lines) and the
+**statement**. Do it in two steps:
 
-A value you leave empty (just press Enter) means "none" or "keep it as it is", as each statement says.
+1. Paste the questions. `psql` asks each one in turn: type the answer and press Enter.
+2. When it has asked the last one, paste the statement.
+
+Never paste the two parts together: `psql` would read the statement as part of the last question, and do nothing. If
+`psql` asks only the first question and seems to swallow the rest of what you pasted, your terminal sends a paste one
+line at a time: paste, or type, each `\prompt` line on its own instead.
+
+If an answer fills more than the screen, `psql` shows it in a pager (a screen ending in `(END)`): press `q` to
+come back.
+
+You never edit a statement; it uses your answers. Answers do not go into your shell's history or `psql`'s history.
+They do show on the screen as you type them, so make sure nobody is reading over your shoulder when you type a
+password. An answer you leave empty (just press Enter) means "none" or "keep it as it is", as each statement says.
 
 ### Start of every session
 
-Run this first, every time you connect. It stops the database from writing your statements, and the passwords in them,
-to its log, even when a statement fails. It also shows dates and times in the site's own time zone.
+Run this first, every time you connect. It shows whether your session is safe for passwords, and sets the session to
+show dates and times in the site's time zone.
 
 ```sql
-SET log_statement = 'none';
-SET log_min_duration_statement = -1;
-SET log_min_error_statement = 'panic';
-SELECT set_config('TimeZone', value, false) AS time_zone FROM settings WHERE name = 'timezone';
+SELECT current_setting('log_statement') = 'none'
+       AND current_setting('log_min_duration_statement') = '-1'
+       AND current_setting('log_min_error_statement') = 'panic'
+       AND current_setting('log_min_duration_sample') = '-1'
+       AND current_setting('log_transaction_sample_rate') = '0' AS logging_off,
+       set_config('TimeZone',
+                  COALESCE((SELECT value FROM settings
+                            WHERE name = 'timezone' AND value IN (SELECT name FROM pg_timezone_names)),
+                           'Europe/London'),
+                  false) AS time_zone;
 ```
 
-If the first line answers "permission denied to set parameter", stop: the database was set up without the right for
-the owner role to switch logging off. Ask whoever runs the server to run `npm run db:setup` again.
+`logging_off` must be `t`. The owner role is set up (by `npm run db:setup`) so that the database never writes the text
+of its statements, and so the passwords in them, to its log, even when a statement fails or is slow; the role cannot
+change that itself. (An error message is still logged, and it can quote the word near a mistake: one more reason
+to give a password only as an answer to a question.) If `logging_off` shows `f`, **stop and type no password**: ask whoever runs the server to run
+`npm run db:setup` again, then reconnect.
+
+`time_zone` is the zone the site works in: the `timezone` setting, or Europe/London when that setting is missing or
+not a zone PostgreSQL knows, as the site does.
 
 When you have finished with passwords, clear them from `psql`'s memory with `\unset password` (or close `psql`).
 
@@ -55,11 +77,18 @@ Asks for the email address, the name, the department (optional) and the password
 with no spaces: the database refuses an address with capital letters or spaces at either end, and refuses a second
 account with the same address. The account starts active, with no wrong passwords counted.
 
+Questions:
+
 ```sql
 \prompt 'Email address: ' email
 \prompt 'Name: ' name
 \prompt 'Department (Enter for none): ' department
 \prompt 'Password: ' password
+```
+
+Then the statement:
+
+```sql
 INSERT INTO accounts (email, name, department, password_hash)
 VALUES (:'email', :'name', NULLIF(:'department', ''),
         crypt(encode(digest(:'password', 'sha256'), 'hex'), gen_salt('bf', 12)));
@@ -73,9 +102,16 @@ their password yourself.
 Asks for the email address and the new password. It answers `UPDATE 1` when it found the account, `UPDATE 0` when it
 did not.
 
+Questions:
+
 ```sql
 \prompt 'Email address: ' email
 \prompt 'New password: ' password
+```
+
+Then the statement:
+
+```sql
 UPDATE accounts
 SET password_hash = crypt(encode(digest(:'password', 'sha256'), 'hex'), gen_salt('bf', 12))
 WHERE email = :'email';
@@ -89,8 +125,15 @@ unlock a locked-out account (see "Unlock an account").
 
 Asks for the email address.
 
+Questions:
+
 ```sql
 \prompt 'Email address: ' email
+```
+
+Then the statement:
+
+```sql
 UPDATE accounts SET active = false WHERE email = :'email';
 ```
 
@@ -103,8 +146,15 @@ refuses to delete one that has bookings.
 After 5 wrong passwords in a row, an account is locked for 15 minutes and unlocks by itself. This unlocks it at once.
 Asks for the email address.
 
+Questions:
+
 ```sql
 \prompt 'Email address: ' email
+```
+
+Then the statement:
+
+```sql
 UPDATE accounts SET failed_logins = 0 WHERE email = :'email';
 ```
 
@@ -113,8 +163,8 @@ person sees the usual "do not match" message while locked, so they may ask you.
 
 ## Seminars
 
-Each seminar has a number, which the statements below ask for. A seminar shows on the list, for booking, from the next
-page load once it is added, as long as its date is today or later.
+Each seminar has a number, which the statements below ask for. A seminar shows on the list from the next page load
+once it is added, as long as its date is today or later.
 
 ### List the seminars
 
@@ -136,6 +186,8 @@ Asks for the title, the date (written `YYYY-MM-DD`, for example `2027-03-14`), t
 shown, for example `10:00`), the room, the number of places and a description. Leave the number of places empty for
 20. Leave the description empty for none. It answers with the new seminar's number.
 
+Questions:
+
 ```sql
 \prompt 'Title: ' title
 \prompt 'Date (YYYY-MM-DD): ' date
@@ -143,18 +195,27 @@ shown, for example `10:00`), the room, the number of places and a description. L
 \prompt 'Room: ' room
 \prompt 'Places (Enter for 20): ' capacity
 \prompt 'Description (Enter for none): ' description
+```
+
+Then the statement:
+
+```sql
 INSERT INTO seminars (title, seminar_date, start_time, room, capacity, description)
 VALUES (:'title', :'date', :'start_time', :'room',
         COALESCE(NULLIF(:'capacity', '')::integer, 20), NULLIF(:'description', ''))
 RETURNING id AS number;
 ```
 
-Booking closes at 17:00 on the day before the seminar (the hour is set in the server's configuration). The database refuses a date that is not a real date and a
-number of places below 0.
+Booking closes at 17:00 on the day before the seminar (the hour is set in the server's configuration), so a seminar
+dated today is listed but can no longer be booked. The database refuses a date that is not a real date and a number
+of places below 0.
 
 ### Change a seminar
 
-Asks for the seminar's number, then for each detail: type the new value, or press Enter to keep it as it is.
+Asks for the seminar's number, then for each detail: type the new value, or press Enter to keep it as it is. It
+answers `UPDATE 1` when it found the seminar, `UPDATE 0` when no seminar has that number.
+
+Questions:
 
 ```sql
 \prompt 'Seminar number: ' seminar
@@ -164,6 +225,11 @@ Asks for the seminar's number, then for each detail: type the new value, or pres
 \prompt 'New room (Enter to keep): ' room
 \prompt 'New number of places (Enter to keep): ' capacity
 \prompt 'New description (Enter to keep): ' description
+```
+
+Then the statement:
+
+```sql
 UPDATE seminars
 SET title = COALESCE(NULLIF(:'title', ''), title),
     seminar_date = COALESCE(NULLIF(:'date', '')::date, seminar_date),
@@ -180,16 +246,26 @@ the places already taken cancels nobody; the seminar just shows as full.
 
 ### Remove a seminar
 
-Asks for the seminar's number.
+Asks for the seminar's number. It answers `UPDATE 1` when it removed the seminar, `UPDATE 0` when no seminar has that
+number or it was already removed.
+
+Questions:
 
 ```sql
 \prompt 'Seminar number: ' seminar
+```
+
+Then the statement:
+
+```sql
 UPDATE seminars SET removed_at = now() WHERE id = :'seminar'::integer AND removed_at IS NULL;
 ```
 
 The seminar disappears from the list and can no longer be booked, from the next page load. Its bookings are kept, and
-you can still read them (below). **Nobody is told**: the site sends no mail; tell the people booked yourself. Do not
-delete a seminar's row: the database refuses when it has bookings.
+you can still read them (below). **Nobody is told**: the site sends no mail; tell the people booked yourself. The cancel
+link in their confirmation mail now answers "This booking could not be found, or it has already been cancelled.", so
+they cannot cancel: the booking stays as it is. Do not delete a seminar's row: the database refuses when it has
+bookings.
 
 ### See who has booked a seminar
 
@@ -197,8 +273,15 @@ Asks for the seminar's number. Shows each booking: the name as it was when the p
 the dietary needs they gave, when they booked, and when they cancelled. Live bookings come first; cancelled ones,
 which are kept, come last, with the moment they were cancelled.
 
+Questions:
+
 ```sql
 \prompt 'Seminar number: ' seminar
+```
+
+Then the statement:
+
+```sql
 SELECT b.name, a.email, b.dietary, b.created_at AS booked_at, b.cancelled_at
 FROM bookings b
 JOIN accounts a ON a.id = b.account_id
@@ -230,9 +313,16 @@ SELECT name, value FROM settings ORDER BY name;
 
 Asks for the setting's name and its new value. It answers `UPDATE 1` when the setting exists.
 
+Questions:
+
 ```sql
 \prompt 'Setting name: ' setting
 \prompt 'New value: ' value
+```
+
+Then the statement:
+
+```sql
 UPDATE settings SET value = :'value' WHERE name = :'setting';
 ```
 
