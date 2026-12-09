@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CLIENT_LIMIT_REACHED,
   footerLine,
   forgottenPasswordLine,
   LIST_COLUMNS,
@@ -26,6 +27,9 @@ describe("the frame's words", () => {
 describe("the sign-in words", () => {
   it("S-01.01.03 #1: one refusal for every case", () => {
     expect(SIGN_IN_REFUSED).toBe("Sorry, that email address and password do not match our records.");
+  });
+  it("A12: the per-client limit's words (approved change, DR-12)", () => {
+    expect(CLIENT_LIMIT_REACHED).toBe("Too many sign-in attempts from this connection. Please try again later.");
   });
   it("S-01.03.04 #1: the forgotten-password line names the contact address", () => {
     expect(forgottenPasswordLine("staffdev@example.org")).toBe("Forgotten your password? Please email staffdev@example.org.");

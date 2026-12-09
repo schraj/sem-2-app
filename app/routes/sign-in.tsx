@@ -1,9 +1,10 @@
 import { data, redirect } from "react-router";
 import type { Route } from "./+types/sign-in";
-import { requestContext, servicesContext } from "../context.ts";
+import { clientAddressContext, requestContext, servicesContext } from "../context.ts";
+import { clientKey } from "../domain/client-key.ts";
 import { returnAddress } from "../domain/return-address.ts";
-import { forgottenPasswordLine, PAGE_TITLES, pageTitle, SIGN_IN_REFUSED } from "../domain/wording.ts";
-import { signIn } from "../services/accounts.ts";
+import { CLIENT_LIMIT_REACHED, forgottenPasswordLine, PAGE_TITLES, pageTitle, SIGN_IN_REFUSED } from "../domain/wording.ts";
+import { signInFromClient } from "../services/accounts.ts";
 import { Message } from "../ui/Message.tsx";
 import { PostForm } from "../ui/PostForm.tsx";
 
@@ -24,14 +25,20 @@ export async function action({ request, context }: Route.ActionArgs) {
   const services = context.get(servicesContext);
   const { now, session } = context.get(requestContext);
   const form = await request.formData();
-  const result = await signIn(
+  const result = await signInFromClient(
+    services.clientLimit,
+    clientKey(context.get(clientAddressContext)),
     services.db,
     { maxFailures: services.config.signinMaxFailures, lockMinutes: services.config.signinLockMinutes },
     services.passwords,
     { address: form.get("email"), password: form.get("password") },
     now,
   );
-  if (!result.signedIn) return data({ refusedAddress: result.address });
+  if (!result.signedIn) {
+    // A client over its limit is told so, with the status for too many requests (A12).
+    if ("clientLimited" in result) return data({ refusedAddress: result.address, clientLimited: true as const }, { status: 429 });
+    return data({ refusedAddress: result.address });
+  }
   const setCookie = await services.sessions.start(result.account.id, session);
   const next = new URL(request.url).searchParams.get("next");
   return redirect(returnAddress(next, services.config.siteUrl), { status: 303, headers: { "Set-Cookie": setCookie } });
@@ -41,7 +48,7 @@ export default function SignIn({ loaderData, actionData }: Pick<Route.ComponentP
   return (
     <>
       <h1>{PAGE_TITLES.signIn}</h1>
-      {actionData && <Message kind="error">{SIGN_IN_REFUSED}</Message>}
+      {actionData && <Message kind="error">{"clientLimited" in actionData ? CLIENT_LIMIT_REACHED : SIGN_IN_REFUSED}</Message>}
       <PostForm formToken={loaderData.formToken}>
         <label>
           Email address

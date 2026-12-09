@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import SignIn from "../../app/routes/sign-in.tsx";
 import { Message } from "../../app/ui/Message.tsx";
 
-const render = (actionData?: { refusedAddress: string }) =>
+const render = (actionData?: { refusedAddress: string } | { refusedAddress: string; clientLimited: true }) =>
   renderToStaticMarkup(<SignIn loaderData={{ contactEmail: "staffdev@example.org", formToken: "the-token" }} actionData={actionData} />);
 
 describe("the sign-in page (S-01.01, S-01.03.04)", () => {
@@ -26,6 +26,15 @@ describe("the sign-in page (S-01.01, S-01.03.04)", () => {
     );
     expect(html).toMatch(/name="email" value="anna.berg@example.org"/);
     expect(html).toMatch(/<input type="password"[^>]* name="password"\/>/);
+  });
+
+  it("A12: A17: a client over its limit is told so through the shared message, as an error, and nothing else is said", () => {
+    const html = render({ refusedAddress: "anna.berg@example.org", clientLimited: true });
+    expect(html).toContain(
+      '<p role="alert" data-message="error"><strong>Error:</strong> <span data-message-text="">Too many sign-in attempts from this connection. Please try again later.</span></p>',
+    );
+    expect(html).not.toContain("Sorry, that email address and password do not match our records.");
+    expect(html.match(/role="alert"/g)).toHaveLength(1);
   });
 
   it("S-01.01.06 #3: the form posts to the page's own address, so the return address is kept", () => {
