@@ -53,7 +53,7 @@ describe("A4: the order of the checks", () => {
     expect(judgeBooking({ open: false, alreadyBooked: false, places: room })).toBe("closed");
   });
 
-  it("A4: S-02.02.05 #3: one place per person is checked before the capacity", () => {
+  it("A4: QR-04: S-02.02.05 #3: one place per person is checked before the capacity", () => {
     expect(judgeBooking({ open: true, alreadyBooked: true, places: full })).toBe("already-booked");
     expect(judgeBooking({ open: true, alreadyBooked: true, places: room })).toBe("already-booked");
   });
@@ -105,5 +105,11 @@ describe("QR-23: a cancel key cannot be derived from another", () => {
     for (const key of keys) expect(Buffer.from(key, "base64url")).toHaveLength(32);
     // No key shares its first 8 bytes with another: nothing in one tells the next.
     expect(new Set(keys.map((k) => Buffer.from(k, "base64url").subarray(0, 8).toString("hex"))).size).toBe(keys.length);
+    // Every byte of the key varies: at each of the 32 positions, 1000 random keys show nearly all 256 values (about 250
+    // expected), where a counter or a timestamp leaves most positions fixed. Nor do two keys in a row differ by a step.
+    const bytes = keys.map((k) => Buffer.from(k, "base64url"));
+    for (let i = 0; i < 32; i++) expect(new Set(bytes.map((b) => b[i])).size, `position ${i}`).toBeGreaterThan(200);
+    const steps = new Set(bytes.slice(1).map((b, i) => (BigInt(`0x${b.toString("hex")}`) - BigInt(`0x${bytes[i]!.toString("hex")}`)).toString()));
+    expect(steps.size).toBe(keys.length - 1);
   });
 });

@@ -131,7 +131,7 @@ describe("A21: the cancel page's loader", () => {
 });
 
 describe("A5: confirming", () => {
-  it("A1: A5: S-03.01.03 #1, #2, S-03.01.05 #1: confirming on the seminar's own date sets the cancellation moment once and changes nothing else", async () => {
+  it("A1: A5: QR-07: S-03.01.03 #1, #2, S-03.01.05 #1: confirming on the seminar's own date sets the cancellation moment once and changes nothing else", async () => {
     const s = await addSeminar({ seminar_date: inDays(0) });
     const person = await addAccount();
     const booking = await addBooking(s.id, person, "Vegetarian");

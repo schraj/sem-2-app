@@ -2,7 +2,7 @@ contract: sem2-0jm
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/cancelling.test.ts::A1: A5: S-03.01.03 #1, #2, S-03.01.05 #1: confirming on the seminar's own date sets the cancellation moment once and changes nothing else"
+  - test: "test/integration/cancelling.test.ts::A1: A5: QR-07: S-03.01.03 #1, #2, S-03.01.05 #1: confirming on the seminar's own date sets the cancellation moment once and changes nothing else"
   - test: "test/integration/cancelling.test.ts::A5: QR-13: simultaneous confirmations of one booking cancel it once; the others find nothing to cancel"
   - test: "test/integration/cancelling.test.ts::A5: QR-13: simultaneous confirmations through the page: one says cancelled, the others not found"
   - note: >-
@@ -20,7 +20,9 @@ criteria:
 - id: AC4
   evidence:
   - test: "test/unit/booking.test.ts::QR-23: DR-07: each booking's cancel key is 256 random bits, and no two keys are alike"
-  - note: Bite shown by making the key 16 bytes; the test failed.
+  - note: >-
+      Bite shown by making the key 16 bytes, and by making it a 32-byte counter (the reviewer's break, which the first
+      version of this test let through); the test failed both times.
 - id: AC5
   evidence:
   - test: "e2e/specs/confirmation-mail.spec.ts::S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account's address only, from the configured sender, with the seminar in the subject"
@@ -36,3 +38,17 @@ criteria:
   evidence:
   - test: "test/integration/server.test.ts::A11: A17: a page sends no script"
   - note: The whole new-target suite (37 tests) and the checks (29) passed on a fresh database with these changes.
+- id: AC7
+  evidence:
+  - note: >-
+      The test is parameterised over the routes and cited here by note, as the gate cannot cite such a test by its base
+      name: "A10: QR-20: a post with no token cookie changes nothing, with or without a token field and an Origin[...]"
+      in test/integration/forms.test.ts, four cases, all passed in reports/backend.xml. Bite: with the check skipped
+      when no token cookie is sent, all four failed.
+  - test: "test/integration/forms.test.ts::A10: every route with an action is listed for the token checks"
+- id: AC8
+  evidence:
+  - test: "test/integration/booking.test.ts::A19: QR-01: QR-02: the organisation's values come from the configuration only: rows in the settings table that name them change nothing"
+  - test: "test/unit/repository-secrets.test.ts::A19: no tracked settings file, workflow, script or document writes a password, secret or key in plain words"
+  - test: "test/unit/repository-secrets.test.ts::A19: the scan finds a plain-words password, in a setting or in an address, and lets the allowed values pass"
+  - note: Bites shown by reading a closing hour from a settings row, and by a plain relay password added to .env.example.

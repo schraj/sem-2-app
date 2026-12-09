@@ -79,7 +79,7 @@ describe("A7: records are kept (the application's database role and the booking 
 });
 
 describe("the schema's checks (§5)", () => {
-  it("A4: one live booking per person and seminar; a cancelled one does not count", async () => {
+  it("A4: QR-04: one live booking per person and seminar; a cancelled one does not count", async () => {
     const { accountId, seminarId } = await accountAndSeminar("one@example.org");
     const values = { seminar_id: seminarId, account_id: accountId, name: "T" };
     const first = await app.insertInto("bookings").values({ ...values, cancel_key_hash: key() }).returning("id").executeTakeFirstOrThrow();
@@ -98,7 +98,7 @@ describe("the schema's checks (§5)", () => {
     }
   });
 
-  it("DR-08: only bcrypt hashes of the $2a$ form and cost 12 or more are stored", async () => {
+  it("QR-19: DR-08: only bcrypt hashes of the $2a$ form and cost 12 or more are stored", async () => {
     const bad = ["bergen22", "$2b$12$abcdefghijklmnopqrstuvabcdefghijklmnopqrstuvwxyz01234", "$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuvwxyz01234"];
     for (const password_hash of bad) {
       await expect(owner.insertInto("accounts").values({ email: `h${bad.indexOf(password_hash)}@example.org`, password_hash, name: "T" }).execute()).rejects.toThrow(
