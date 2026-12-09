@@ -9,7 +9,20 @@ import { RouterContextProvider, type ServerBuild } from "react-router";
 const buildDir = path.join(import.meta.dirname, "build");
 const build = (await import(path.join(buildDir, "server", "index.js"))) as ServerBuild;
 // Taken from the build, so the context key is the very object the routes use.
-const { servicesContext, clientAddressContext, readConfig, ConfigError, createServices, closeServices, testRoutes } = build.entry.module as unknown as typeof import("./app/entry.server.tsx");
+const {
+  servicesContext,
+  clientAddressContext,
+  notFoundContext,
+  readConfig,
+  ConfigError,
+  createServices,
+  closeServices,
+  testRoutes,
+  healthAnswer,
+  oldAddressAnswer,
+  requestFields,
+  errorFields,
+} = build.entry.module as unknown as typeof import("./app/entry.server.tsx");
 
 let config;
 try {
@@ -73,6 +86,23 @@ app.use((req, res, next) => {
   next();
 });
 
+// The health check (A13): no sign-in; the probe's result, at most one probe at a time (app/services/health.ts).
+app.get("/healthz", async (_req, res) => {
+  const { status, body } = healthAnswer(await services.health.check());
+  res.status(status).set("Cache-Control", "no-store").type("text/plain").send(body);
+});
+
+// Legacy's addresses, answered in one place (A18, DR-13: app/old-addresses.ts). A redirect is sent from here; the
+// old cancel address goes on to the not-found page with the words for a booking that cannot be found.
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const answer = oldAddressAnswer(req.path, new URLSearchParams(req.url.split("?")[1] ?? ""), config.siteUrl);
+  if (answer?.kind === "redirect") return res.redirect(answer.status, answer.location);
+  if (answer?.kind === "booking not found") res.locals.notFound = answer.kind;
+  next();
+});
+
+// Only the build's client files are served; nothing else of the repository is (S-01.03.06, B-20).
 app.use("/assets", express.static(path.join(buildDir, "client", "assets"), { immutable: true, maxAge: "1y", index: false }));
 app.use(express.static(path.join(buildDir, "client"), { maxAge: "1h", index: false }));
 
@@ -88,15 +118,27 @@ app.all(
     // React Router's own check of a post's Origin accepts the configured site address too, so that it holds behind a
     // proxy that changes the Host header; the request middleware then refuses any other origin (A10, DR-16).
     build: { ...build, allowedActionOrigins: [config.siteUrl.host] },
-    getLoadContext(req) {
+    getLoadContext(req, res) {
       const context = new RouterContextProvider();
       context.set(servicesContext, services);
       // The address Express resolved through the trusted proxy hops ("trust proxy" above).
       context.set(clientAddressContext, req.ip ?? "");
+      if (res.locals.notFound) context.set(notFoundContext, res.locals.notFound);
       return context;
     },
   }),
 );
+
+// An error outside React Router (an address that cannot be decoded, say) ends here instead of in Express's default
+// handler, which would show the error's text and write it, address and all, to the output (A15): an error status, a
+// plain answer without the error, and one log line for a server error.
+app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const given = (err as { status?: unknown }).status;
+  const status = typeof given === "number" && given >= 400 && given < 600 ? given : 500;
+  if (status >= 500) log.error({ ...requestFields({ method: req.method, url: req.originalUrl }), error: errorFields(err) }, "request failed");
+  if (res.headersSent) return;
+  res.status(status).type("text/plain").send(status < 500 ? "Bad request" : "Something went wrong. Please try again later.");
+});
 
 const server = app.listen(config.port, () => {
   log.info({ port: config.port }, "listening");

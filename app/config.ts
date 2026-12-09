@@ -141,3 +141,13 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     logLevel: c.LOG_LEVEL,
   };
 }
+
+/**
+ * The health check's figures (A13), fixed in the code and never read from a request or the environment: how long each
+ * round trip (to the database, to the mail relay) may take before it counts as failed, and how long a probe's result is
+ * given to every caller before a new probe runs.
+ */
+export const HEALTH_PROBE = Object.freeze({ timeLimitMs: 3_000, reuseMs: 5_000 });
+
+/** How long a new database connection may take before the attempt counts as failed (A15: the database not available). */
+export const DATABASE_CONNECT_TIME_LIMIT_MS = 5_000;
