@@ -40,6 +40,21 @@ export function serverEnv(port: number, extra: Record<string, string | undefined
 /** Starts the built server (npm run build first) and waits until it answers. */
 export async function startServer(extra: Record<string, string | undefined> = {}): Promise<RunningServer> {
   if (!existsSync("build/server/index.js")) throw new Error("no build: run npm run build before the integration tests");
+  // A port free when chosen can be taken by another test file's server before this one binds it; the server then
+  // stops, naming EADDRINUSE, and another port is chosen. This is the setup finding a port, not a test run again.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await startOnce(extra);
+    } catch (e) {
+      if (attempt < 5 && e instanceof PortTaken) continue;
+      throw e;
+    }
+  }
+}
+
+class PortTaken extends Error {}
+
+async function startOnce(extra: Record<string, string | undefined>): Promise<RunningServer> {
   const port = await freePort();
   const child = spawn("node", ["server.ts"], { env: serverEnv(port, extra), stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
@@ -53,7 +68,10 @@ export async function startServer(extra: Record<string, string | undefined> = {}
       child.kill("SIGTERM");
     });
   for (let i = 0; i < 100; i++) {
-    if (child.exitCode !== null) throw new Error(`the server stopped (exit ${child.exitCode}):\n${out}`);
+    if (child.exitCode !== null) {
+      if (out.includes('"code":"EADDRINUSE"')) throw new PortTaken(`port ${port} was taken before the server bound it`);
+      throw new Error(`the server stopped (exit ${child.exitCode}):\n${out}`);
+    }
     try {
       await fetch(url, { redirect: "manual" });
       return { url, process: child, output: () => out, stop };

@@ -1,3 +1,4 @@
+import { createServer } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "../../app/db/index.ts";
 import { emptyDatabase, ownerDb } from "./db.ts";
@@ -86,6 +87,19 @@ describe("A19: the server starts only on a complete, well-formed configuration",
     const r = await serverRefuses({ SESSION_SECRET: "too-short" });
     expect(r.code).toBe(1);
     expect(r.output).toContain("SESSION_SECRET must be at least 32 characters");
+  });
+  it("A15: a port another process holds stops the server with an error, not a clean exit that claims it is listening", async () => {
+    const holder = createServer();
+    await new Promise<void>((resolve) => holder.listen(0, resolve));
+    try {
+      const port = (holder.address() as { port: number }).port;
+      const r = await serverRefuses({ PORT: String(port) });
+      expect(r.code).toBe(1);
+      expect(r.output).toContain('"code":"EADDRINUSE"');
+      expect(r.output).not.toContain('"msg":"listening"');
+    } finally {
+      await new Promise((resolve) => holder.close(resolve));
+    }
   });
   it("A14: APP_ENV=test with a site address that is not loopback stops the server", async () => {
     const r = await serverRefuses({ APP_ENV: "test", SITE_URL: "https://seminars.example.org" });
