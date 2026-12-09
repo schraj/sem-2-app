@@ -60,7 +60,7 @@ afterAll(async () => {
 });
 
 describe("A3: signing in (AC1)", () => {
-  it("A3: QR-08a: the right address and password sign in, set the count to 0 and record the sign-in moment", async () => {
+  it("A3: QR-08a: S-01.01.05 #3a, S-04.01.02 #3a: the right address and password sign in, set the count to 0 and record the sign-in moment", async () => {
     const id = await addAccount("anna.berg@example.org", "bergen22");
     await owner.updateTable("accounts").set({ failed_logins: 3, last_failed_at: T0.subtract({ minutes: 2 }).toString() }).where("id", "=", id).execute();
     const r = await signIn(app, limits, createPasswordChecker(), { address: "anna.berg@example.org", password: "bergen22" }, T0);
@@ -121,7 +121,7 @@ describe("A3: refusals and the lockout (AC2)", () => {
     expect(await accountRow(id)).toEqual(before);
   });
 
-  it("A3: a wrong password is refused at the cost of one check, counted, with its moment recorded", async () => {
+  it("A3: S-01.01.05 #3a: a wrong password is refused at the cost of one check, counted, with its moment recorded", async () => {
     const id = await addAccount("anna.berg@example.org", "bergen22");
     const c = countingChecker();
     const r = await signIn(app, limits, c, { address: "anna.berg@example.org", password: "bergen23" }, T0);
@@ -133,7 +133,7 @@ describe("A3: refusals and the lockout (AC2)", () => {
     expect(row.last_login_at).toBeNull();
   });
 
-  it("A3: QR-01: the fifth wrong password locks the account; the right password is then refused unchecked, and not counted", async () => {
+  it("A3: QR-01: QR-14a: the fifth wrong password locks the account; the right password is then refused unchecked, and not counted", async () => {
     const id = await addAccount("oliver.brown@example.org", "maps4ever");
     const c = countingChecker();
     for (let i = 1; i <= 5; i++) {
@@ -148,7 +148,7 @@ describe("A3: refusals and the lockout (AC2)", () => {
     expect(row.last_failed_at?.toISOString()).toBe("2026-12-08T10:00:05.000Z");
   });
 
-  it("A3: QR-01: 15 minutes after the last wrong password the right password signs in again", async () => {
+  it("A3: QR-01: S-04.01.04 #1: 15 minutes after the last wrong password the right password signs in again", async () => {
     await addAccount("marek.nowak@example.org", "krakow99");
     const passwords = createPasswordChecker();
     for (let i = 1; i <= 5; i++) await signIn(app, limits, passwords, { address: "marek.nowak@example.org", password: `x${i}` }, T0);

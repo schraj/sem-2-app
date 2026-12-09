@@ -143,7 +143,7 @@ describe("DR-15: the new test seed holds legacy's sample data (AC3)", () => {
     }
   });
 
-  it("QR-17: A14: S-04.04.02 #1: the reference-data script creates legacy's five settings and no account, seminar or booking", async () => {
+  it("QR-17: A14: S-04.04.02 #1, S-04.03.02 #2: the reference-data script creates legacy's five settings and no account, seminar or booking", async () => {
     await emptyAll();
     const out = command("db/reference-data.ts");
     expect(out).toContain("5 setting(s) added");

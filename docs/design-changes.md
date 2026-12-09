@@ -1,11 +1,11 @@
 # Design changes after approval
 
 One entry for every change to `docs/system-design.md` or `docs/decisions/` after the operator's approving review,
-written in the same commit as the change. Each entry's heading names the commit by its seven-character id and has the
+written in the same commit as the change. Each entry's heading names the commit by its seven-character id, in backticks, and has the
 lines below; the reviewer, not the author, gives the class.
 
 ```
-## <n>. <seven-character commit id>: <what changed>
+### <n>. `<seven-character commit id>`: <what changed>   (written as a level-2 heading)
 
 - **Approved:** "<the approved text, quoted>"
 - **Built now:** <what the code does, with file and line>
@@ -14,7 +14,7 @@ lines below; the reviewer, not the author, gives the class.
 - **Reviewer's class:** `same|stronger|weaker` (PR #<n> review <id>)
 ```
 
-## 1. 20c4ed1: the decision records' status lines say approved
+## 1. `20c4ed1`: the decision records' status lines say approved
 
 - **Approved:** "- **Status:** proposed in the design pull request; not yet reviewed by the operator." (every record,
   DR-01 to DR-16, as approved in #122)
@@ -27,7 +27,7 @@ lines below; the reviewer, not the author, gives the class.
   DR-15, DR-16 (status lines and change logs only)
 - **Reviewer's class:** `same` (PR #123 review 6252062573)
 
-## 2. e3082ac: build and local-run details as built (§9, §6.3)
+## 2. `e3082ac`: build and local-run details as built (§9, §6.3)
 
 - **Approved:** §9: "one npm package (Node 26, TypeScript 7). `npm run build` (`react-router build`), `npm start` (`node
   server.js` serving the build)"; "the gates are the skill's, installed unchanged. The template's change of database and
@@ -50,7 +50,7 @@ lines below; the reviewer, not the author, gives the class.
 - **Sections changed:** §9, §6.3
 - **Reviewer's class:** `same` (PR #123 review 6252062573)
 
-## 3. 0babffd: the document as built: status line, §5, §6.1, A6, DR-15 and DR-10 appendices
+## 3. `0babffd`: the document as built: status line, §5, §6.1, A6, DR-15 and DR-10 appendices
 
 - **Approved:** status line: "proposed for the design gate; not yet approved." §5: the per-client limit's table
   "created by rate-limiter-flexible's PostgreSQL store under a name the migration fixes (DR-12)". §6.1: the cancel row
@@ -73,7 +73,7 @@ lines below; the reviewer, not the author, gives the class.
 - **Sections changed:** §5, §6.1, A6, DR-15, DR-10 (status line, appendices and change logs)
 - **Reviewer's class:** `same` (PR #139 review 6254642154)
 
-## 4. 320e853: the document as built: §8 headers, §12 statement logging, DR-08 appendix
+## 4. `320e853`: the document as built: §8 headers, §12 statement logging, DR-08 appendix
 
 - **Approved:** §8, Headers: "CSP (`default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:;
   frame-ancestors 'none'; form-action 'self'; base-uri 'none'`), `X-Content-Type-Options: nosniff`,

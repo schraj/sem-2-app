@@ -27,7 +27,7 @@ test.describe('[S-03.01.01] Who may cancel a booking', () => {
     expect(await driver.readMessages()).toEqual([cancelled(seminar)]);
   });
 
-  test('S-03.01.01 #2: a member of staff signed in as someone else can cancel another person\'s booking', async ({ driver }) => {
+  test("S-03.01.01 #2, S-04.01.01 #4: a member of staff signed in as someone else can cancel another person's booking, and the frame names the one signed in", async ({ driver }) => {
     const seminar = s.openAccessPublishing.title;
     const link = await driver.givenBooking(accounts.tomOkafor, seminar, uniq('e03-other'));
     await driver.signOut();
@@ -40,7 +40,7 @@ test.describe('[S-03.01.01] Who may cancel a booking', () => {
 });
 
 test.describe('[S-03.01.02] Confirm before cancelling', () => {
-  test('S-03.01.02 #1, #2, #3: opening the link asks about the booking by the booked name, the full date and the start time, and cancels nothing until "Yes, cancel my place" is used @smoke', async ({ driver }) => {
+  test('S-03.01.02 #1, #2, #3, S-04.01.01 #4: opening the link asks about the booking by the booked name, the full date and the start time, and cancels nothing until "Yes, cancel my place" is used @smoke', async ({ driver }) => {
     const seminar = s.openAccessPublishing;
     const person = accounts.davidMills;
     const link = await driver.givenBooking(person, seminar.title, uniq('e03-confirm'));
@@ -79,6 +79,21 @@ test.describe('[S-03.01.03] The booking is cancelled', () => {
 });
 
 test.describe('[S-03.01.04] Unknown or already cancelled booking', () => {
+  test("S-03.01.04 #1: a cancel link that names no booking gets the message, offers nothing to confirm, and changes no seminar's places", async ({ driver }) => {
+    await driver.openSeminarList();
+    const before = (await driver.readSeminarList()).map((row) => `${row.title}: ${row.places}`);
+    // The list was read: it holds the seeded seminars, so the comparison after says something.
+    expect(before.map((row) => row.split(': ')[0])).toEqual(expect.arrayContaining([s.copyrightForTeaching.title, s.openAccessPublishing.title]));
+
+    await driver.openCancellationOfNoBooking();
+    expect(await driver.readMessages()).toEqual([NOT_FOUND]);
+    expect(await driver.readCancellation()).toEqual({ question: '', offersCancel: false, cancelControl: '' });
+    await driver.confirmCancellation();
+
+    await driver.openSeminarList();
+    expect((await driver.readSeminarList()).map((row) => `${row.title}: ${row.places}`)).toEqual(before);
+  });
+
   test('S-03.01.04 #2, #3: a cancelled booking\'s link, opened again or confirmed a second time, gets the one message that does not say which case applies, and changes nothing', async ({ driver }) => {
     const seminar = s.copyrightForTeaching;
     const link = await driver.givenBooking(accounts.priyaShah, seminar.title, uniq('e03-twice'));
