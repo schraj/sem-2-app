@@ -89,3 +89,4 @@ pending:
   - test: |-
       pending/booking.spec.ts :: [S-02.02.05] A seminar's capacity › S-02.02.05 #1b, #2: a seminar the list shows "Full" refuses a booking as full, and nothing is booked
     reason: "Waits with its file for W6 (sem2-bbi.6): it must run before the file's over-capacity setups, and the file holds a test that cancels. B-09's legacy-bug exception names it; the new application refuses at the capacity (unit and integration tests in W4)."
+    approval: "https://github.com/schraj/sem-2-app/pull/132#pullrequestreview-6253340541"
