@@ -25,4 +25,8 @@ export const pages: ScannedPage[] = [
     open: async (_page, driver) => driver.signIn('sem-2-checks-nobody@example.org', 'not-a-password'),
   },
   { name: 'seminar list, signed in', path: '/', as: 'Member of staff' },
+  // The not-found page (status 404): the scans do not check the status, so a plain visit shows it.
+  { name: 'not found', path: '/no-such-page' },
+  // Legacy's old cancel address: the not-found page with the words for a booking that cannot be found (DR-13).
+  { name: 'old cancel address', path: '/cancel.php?id=1' },
 ];
