@@ -194,6 +194,8 @@ describe("A15: any other unexpected error (S-04.05.02, QR-09)", () => {
     const from = up.output().length;
     const signedIn = await browser.signIn(ADDRESS, PASSWORD, "/");
     expect(signedIn.status).toBe(303);
+    // Signing in renews the form token (DR-18): the page after it carries the one the posts below need.
+    await browser.open("/");
     const sessionId = browser.sessionId()!;
     const sessionCookie = browser.cookies.get("session")!;
     const token = browser.lastToken!;

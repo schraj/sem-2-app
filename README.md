@@ -60,6 +60,9 @@ unset, and the commands above give it to the test seed alone.
 has the proxy's address, so twenty wrong passwords from anyone stop everyone signing in for the window; the server
 warns once in its log when a request arrives through a proxy while it is 0.
 
+**Sessions** end after `SESSION_IDLE_MINUTES` without a request (30) and at the latest `SESSION_MAX_HOURS` after
+signing in (8); `docs/decisions/DR-18-session-lifetime.md` says where the defaults come from.
+
 ## Test it
 
 ```sh
