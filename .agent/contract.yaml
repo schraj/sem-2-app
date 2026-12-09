@@ -23,7 +23,9 @@ criteria:
       - kind: integration
         plan: The sign-in service against PostgreSQL - the fields set, an inactive account, "1e3" against "1000".
       - kind: e2e
-        plan: pending/sign-in.spec.ts moved into e2e/specs, run on the new target and compared with legacy.
+        plan: >-
+          The pending sign-in specs run on the new target locally (JUnit artifact); the file moves into e2e/specs with W5,
+          because its inactive-account test books a place (#127, pending-allowed.yaml).
     evidence: [test]
   - id: AC2
     text: >-
@@ -37,7 +39,7 @@ criteria:
       - kind: integration
         plan: Simultaneous wrong passwords on one account - the count equals the attempts and none past the limit is checked.
       - kind: e2e
-        plan: The lockout tests of e2e/specs/sign-in.spec.ts on both targets.
+        plan: The lockout tests of e2e/pending/sign-in.spec.ts on the new target locally (artifact); compared from W5.
     evidence: [test]
   - id: AC3
     text: >-
@@ -49,7 +51,7 @@ criteria:
       - kind: integration
         plan: Cookie attributes on http and https site addresses; identifier changes at sign-in; row gone after sign-out; a removed account's session ends; an expired row is not honoured.
       - kind: e2e
-        plan: e2e/specs/sign-out.spec.ts on both targets.
+        plan: e2e/pending/sign-out.spec.ts moves with W4 (it opens the booking page); held here by integration tests.
     evidence: [test]
   - id: AC4
     text: >-
@@ -78,7 +80,9 @@ criteria:
       nothing offers to create an account or reset a password (S-01.03.02 #1a, #2, #3; S-01.03.04 #1, #3a).
     tests:
       - kind: e2e
-        plan: e2e/specs/page-frame.spec.ts (S-01.03.02, S-01.03.04 parts) on both targets.
+        plan: >-
+          The page-frame forgotten-password test on the new target locally (artifact); the file moves with W4 (it reads
+          the frame on the booking page); the route-rendering tests of the frame.
       - kind: integration
         plan: The route list holds no account-creation or password route.
     evidence: [test]
@@ -102,4 +106,6 @@ data_checks:
   - A sessions row exists only for signed-in people; sign-out removes it; nothing is deleted from accounts.
 out_of_scope:
   - The per-client limit (A12, QR-14b, S-01.01.05) - W2.
-  - The seminar list's content and the booking page - W3, W4; the booking spec's return-to-the-same-seminar case moves with W4.
+  - The seminar list's content and the booking page - W3, W4.
+  - Moving spec files into e2e/specs - every pending file needs booking, mail or cancelling on the new side (#127), so
+    W1 moves none; it implements the new driver's signing-in methods and runs the pending tests that need nothing more.
