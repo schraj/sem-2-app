@@ -127,6 +127,7 @@ lines below; the reviewer, not the author, gives the class.
   check counts a merge that takes changes from both sides of one design file as a change of its own.
 - **Sections changed:** A3, A6, A8, §2, §5, §6.1, §18, the decisions table, the assumptions list
 - **Reviewer's class:** `same` (PR #164 review 6271333772)
+
 ## 8. `126fc32`, `523ddc8`: a session's idle time and absolute limit as configuration; a new form token at sign-in (DR-18)
 
 - **Approved:** A8: "A session expires after its idle time (DR-06)." DR-06's summary: "Sessions last 8 hours from the
