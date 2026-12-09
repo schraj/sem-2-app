@@ -19,8 +19,8 @@ token.
 - **Defaults, and where they come from:** the OWASP Session Management Cheat Sheet ("Session Expiration") gives 15–30
   minutes idle for low-risk applications and 4–8 hours absolute for an office day; the upper figures were taken. Both are
   within NIST SP 800-63B-4's limits for AAL2 (§2.2.3: inactivity 1 hour, overall 24 hours).
-- **Form token:** renewed at sign-in, as both sources ask of a secret bound to a session (NIST §5.1, OWASP "Renew the
-  Session ID After Any Privilege Level Change"), so a token seen before sign-in is useless afterwards.
+- **Form token:** renewed at sign-in by the owner's decision, applying the sources' rule for the session's secret (a new
+  one at sign-in: NIST §5.1, OWASP) to the token too, so a token seen before sign-in is useless afterwards.
 - **Cost:** a person idle half an hour signs in again; one new column, `sessions.created_at` (migration 0002).
 - **Rejected:** DR-06's 8 hours idle with no limit; fixed figures in code. **Revisit** if staff find 30 minutes too short.
 
@@ -49,4 +49,6 @@ token.
 ## Change log
 
 - Created after the operator's answer on #163 (decision 9), replacing DR-06's session lifetime (`docs/design-changes.md`,
-  entry 7).
+  entry 8).
+- The summary's form-token line no longer says the sources ask for it, and the entry number is corrected, at the
+  reviewer's request on #166 (review 6271412390).
