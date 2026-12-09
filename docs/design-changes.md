@@ -25,7 +25,7 @@ lines below; the reviewer, not the author, gives the class.
   No decision or summary changed.
 - **Sections changed:** DR-01, DR-02, DR-03, DR-04, DR-05, DR-06, DR-07, DR-08, DR-09, DR-10, DR-11, DR-12, DR-13, DR-14,
   DR-15, DR-16 (status lines and change logs only)
-- **Reviewer's class:** `pending`
+- **Reviewer's class:** `same` (PR #123 review 6252062573)
 
 ## 2. e3082ac: build and local-run details as built (§9, §6.3)
 
@@ -48,4 +48,4 @@ lines below; the reviewer, not the author, gives the class.
   (the parity contract), while the brief asks that every legacy shard report success. No statement and no decision
   changed.
 - **Sections changed:** §9, §6.3
-- **Reviewer's class:** `pending`
+- **Reviewer's class:** `same` (PR #123 review 6252062573)
