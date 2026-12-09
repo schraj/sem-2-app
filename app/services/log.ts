@@ -26,19 +26,30 @@ const KEY_IN_TEXT = new RegExp(`(\\/${BOOKINGS}\\/+)[^/?#\\s"']+`, "gi");
 export const withoutKeys = (text: string): string => text.replace(KEY_IN_TEXT, "$1[key]");
 
 /**
- * The path of `url` as it may be logged: no query; each segment decoded and empty segments dropped, so that a key
- * cannot hide behind an escape or a doubled slash; and the segment after a "bookings" segment (any case) replaced by
- * `[key]`, whatever it holds.
+ * The path of `url` as it may be logged: no query; each segment decoded and split again, and empty segments dropped,
+ * so that a key cannot hide behind an escape or a doubled slash; and everything after a "bookings" segment (any case)
+ * replaced by `[key]`, but for a last segment "cancel".
  */
 export function loggablePath(url: string): string {
   let segments: string[];
   try {
-    segments = new URL(url, "http://localhost").pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    // A path is read as a path, never as an address: "//bookings/…" would otherwise name a host "bookings".
+    const pathname = new URL(url.startsWith("/") ? `http://localhost${url}` : url, "http://localhost").pathname;
+    // Split again after decoding, so that an escaped slash ("bookings%2F<key>") cannot join two segments into one.
+    segments = pathname.split("/").map(decodeURIComponent).join("/").split("/").filter(Boolean);
   } catch {
     return "[unreadable]";
   }
   const trailing = url.split(/[?#]/)[0]!.endsWith("/") && segments.length > 0 ? "/" : "";
-  return "/" + segments.map((s, i) => (i > 0 && segments[i - 1]!.toLowerCase() === "bookings" ? "[key]" : s)).join("/") + trailing;
+  const at = segments.findIndex((s) => s.toLowerCase() === "bookings");
+  if (at >= 0 && at < segments.length - 1) {
+    // Everything after "bookings" may hold the key, however it is cut up: only a last segment "cancel" is kept, so
+    // that the line still says which page was asked for.
+    const last = segments.at(-1)!;
+    const rest = at < segments.length - 2 && last.toLowerCase() === "cancel" ? ["[key]", last] : ["[key]"];
+    segments = [...segments.slice(0, at + 1), ...rest];
+  }
+  return "/" + segments.join("/") + trailing;
 }
 
 /** What a log line says about a request: its method and its loggable path. */

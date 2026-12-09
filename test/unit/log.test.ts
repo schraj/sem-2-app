@@ -17,14 +17,16 @@ describe("A15: no cancel key, query or header in a logged request", () => {
     // Mistyped forms of the link carry the key too.
     ["/bookings/AbC-123_xyz", "/bookings/[key]"],
     ["/bookings/AbC-123_xyz/", "/bookings/[key]/"],
-    ["/bookings/AbC-123_xyz/cancel/extra", "/bookings/[key]/cancel/extra"],
-    ["/bookings/AbC-123_xyz/cancelx", "/bookings/[key]/cancelx"],
+    ["/bookings/AbC-123_xyz/cancel/extra", "/bookings/[key]"],
+    ["/bookings/AbC-123_xyz/cancelx", "/bookings/[key]"],
     // Written so that a plain pattern would miss the key: an empty segment, an escaped slash, escaped letters.
     ["/bookings//AbC-123_xyz/cancel", "/bookings/[key]/cancel"],
-    ["/bookings/AbC-123_xyz%2Fcancel", "/bookings/[key]"],
+    ["/bookings/AbC-123_xyz%2Fcancel", "/bookings/[key]/cancel"],
     ["/%62ookings/AbC-123_xyz/cancel", "/bookings/[key]/cancel"],
     ["/B%4FOKINGS/AbC-123_xyz", "/BOOKINGS/[key]"],
     ["/bookings/AbC%20123/cancel", "/bookings/[key]/cancel"],
+    ["/bookings%2FAbC-123_xyz/cancel", "/bookings/[key]/cancel"],
+    ["//bookings/AbC-123_xyz/cancel", "/bookings/[key]/cancel"],
   ])("A15: a logged path has no cancel key and no query[%s]", (url, logged) => {
     expect(loggablePath(url)).toBe(logged);
   });

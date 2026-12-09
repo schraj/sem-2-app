@@ -227,7 +227,7 @@ describe("A15: any other unexpected error (S-04.05.02, QR-09)", () => {
       "GET /BOOKINGS/[key]/Cancel",
       "GET /bookings/[key]/cancel",
       "GET /bookings/[key]/cancel",
-      "GET /bookings/[key]",
+      "GET /bookings/[key]/cancel",
       "GET /bookings/[key]",
       "POST /sign-in",
     ]);
