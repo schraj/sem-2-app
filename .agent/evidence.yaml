@@ -1,5 +1,0 @@
-contract: sem2-bbi.2
-criteria:
-  - id: AC1
-    evidence:
-      - note: "ci/start-app.sh exports CLIENT_MAX_FAILURES=${CLIENT_MAX_FAILURES:-1000} beside the other test settings; app/config.ts reads it (whole number, 1 to 100000). The E2E jobs of this pull request start the application through it."
