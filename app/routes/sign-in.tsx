@@ -1,0 +1,59 @@
+import { data, redirect } from "react-router";
+import type { Route } from "./+types/sign-in";
+import { requestContext, servicesContext } from "../context.ts";
+import { returnAddress } from "../domain/return-address.ts";
+import { forgottenPasswordLine, PAGE_TITLES, pageTitle, SIGN_IN_REFUSED } from "../domain/wording.ts";
+import { signIn } from "../services/accounts.ts";
+import { Message } from "../ui/Message.tsx";
+import { PostForm } from "../ui/PostForm.tsx";
+
+// Sign-in (S-01.01, S-01.03.04). The return address travels as `?next=`; the form posts to the page's own address,
+// so it is kept across refused attempts (S-01.01.06 #3).
+
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const root = matches.find((m) => m?.id === "root")?.loaderData as { siteName: string } | undefined;
+  return [{ title: pageTitle(PAGE_TITLES.signIn, root?.siteName ?? "") }];
+};
+
+export function loader({ context }: Route.LoaderArgs) {
+  const { settings, formToken } = context.get(requestContext);
+  return { contactEmail: settings.contactEmail, formToken };
+}
+
+export async function action({ request, context }: Route.ActionArgs) {
+  const services = context.get(servicesContext);
+  const { now, session } = context.get(requestContext);
+  const form = await request.formData();
+  const result = await signIn(
+    services.db,
+    { maxFailures: services.config.signinMaxFailures, lockMinutes: services.config.signinLockMinutes },
+    services.passwords,
+    { address: form.get("email"), password: form.get("password") },
+    now,
+  );
+  if (!result.signedIn) return data({ refusedAddress: result.address });
+  const setCookie = await services.sessions.start(result.account.id, session);
+  const next = new URL(request.url).searchParams.get("next");
+  return redirect(returnAddress(next, services.config.siteUrl), { status: 303, headers: { "Set-Cookie": setCookie } });
+}
+
+export default function SignIn({ loaderData, actionData }: Pick<Route.ComponentProps, "loaderData" | "actionData">) {
+  return (
+    <>
+      <h1>{PAGE_TITLES.signIn}</h1>
+      {actionData && <Message kind="error">{SIGN_IN_REFUSED}</Message>}
+      <PostForm formToken={loaderData.formToken}>
+        <label>
+          Email address
+          <input type="email" name="email" autoComplete="username" required defaultValue={actionData?.refusedAddress ?? ""} />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" autoComplete="current-password" required />
+        </label>
+        <button type="submit">Sign in</button>
+      </PostForm>
+      <p>{forgottenPasswordLine(loaderData.contactEmail)}</p>
+    </>
+  );
+}

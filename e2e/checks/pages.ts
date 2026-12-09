@@ -15,4 +15,11 @@ export type ScannedPage = {
 
 export const pages: ScannedPage[] = [
   { name: 'seminar list', path: '/' },
+  { name: 'sign-in', path: '/sign-in' },
+  {
+    name: 'sign-in, refused',
+    // An address no account has: the refusal changes no account.
+    open: async (_page, driver) => driver.signIn('sem-2-checks-nobody@example.org', 'not-a-password'),
+  },
+  { name: 'seminar list, signed in', path: '/', as: 'Member of staff' },
 ];

@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import List from "../../app/routes/list.tsx";
 import { Frame } from "../../app/ui/Frame.tsx";
 
-const render = (siteName: string, contactEmail: string) =>
+const render = (siteName: string, contactEmail: string, signedInName: string | null = null) =>
   renderToStaticMarkup(
-    <Frame siteName={siteName} contactEmail={contactEmail}>
+    <Frame siteName={siteName} contactEmail={contactEmail} signedInName={signedInName} formToken="the-token">
       <List />
     </Frame>,
   );
@@ -26,5 +26,24 @@ describe("A17: the page frame", () => {
   });
   it("A17: the frame is header, main and footer, the structure the stylesheet expects (DR-14)", () => {
     expect(render("S", "c@example.org")).toMatch(/^<header>.*<\/header><main>.*<\/main><footer>.*<\/footer>$/);
+  });
+});
+
+describe("A17: who is signed in (S-01.03.02)", () => {
+  it("S-01.03.02 #1a: signed in, the frame says 'Signed in as <name>' and offers a Sign out button in a form with its token", () => {
+    const html = render("S", "c@example.org", "Anna Berg");
+    expect(html).toContain(
+      '<ul><li>Signed in as Anna Berg</li><li><form action="/sign-out" method="post"><input type="hidden" name="form_token" value="the-token"/><button type="submit">Sign out</button></form></li></ul>',
+    );
+    expect(html).not.toContain('href="/sign-in"');
+  });
+  it("S-01.03.02 #2: signed out, the frame offers 'Sign in', a link to sign-in with no return address, and no other words", () => {
+    const html = render("S", "c@example.org", null);
+    expect(html).toContain('<ul><li><a href="/sign-in">Sign in</a></li></ul>');
+    expect(html).not.toContain("Signed in as");
+    expect(html).not.toContain("<form");
+  });
+  it("A17: a name is shown as text, never as markup", () => {
+    expect(render("S", "c@example.org", "<b>Eve</b>")).toContain("<li>Signed in as &lt;b&gt;Eve&lt;/b&gt;</li>");
   });
 });

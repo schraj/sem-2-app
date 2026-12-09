@@ -79,7 +79,9 @@ app.use(express.static(path.join(buildDir, "client"), { maxAge: "1h", index: fal
 app.all(
   "/{*splat}",
   createRequestHandler({
-    build,
+    // React Router's own check of a post's Origin accepts the configured site address too, so that it holds behind a
+    // proxy that changes the Host header; the request middleware then refuses any other origin (A10, DR-16).
+    build: { ...build, allowedActionOrigins: [config.siteUrl.host] },
     getLoadContext() {
       const context = new RouterContextProvider();
       context.set(servicesContext, services);

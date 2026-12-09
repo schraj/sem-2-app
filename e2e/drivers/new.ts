@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { BookingPage, Cancellation, Driver, ListedSeminar, Mail, PageFrame, SignInRequest, TargetInfo } from './driver';
+import { password } from './driver';
 import { settleFromNow } from './settle';
 
 /** The new application. */
@@ -13,19 +14,29 @@ export class NewDriver implements Driver {
   }
 
   async loginAs(role: string): Promise<void> {
-    throw new Error(`setup: loginAs(${role}) is not implemented yet on the new application`);
+    const account = this.target.accounts[role];
+    if (!account) throw new Error(`setup: no account for the role "${role}" in e2e/targets.json`);
+    await this.signIn(account.username, password(account));
+    if ((await this.readPageFrame()).signedIn === '') {
+      throw new Error(`setup: signing in as ${account.username} (${role}) did not sign in`);
+    }
   }
 
-  async signIn(): Promise<void> {
-    throw new Error('not built yet: signIn');
+  async signIn(address: string, pass: string): Promise<void> {
+    await this.openSignIn();
+    await this.completeSignIn(address, pass);
   }
 
   async signOut(): Promise<void> {
-    throw new Error('not built yet: signOut');
+    const control = this.page.locator('body > header').getByRole('button', { name: 'Sign out', exact: true });
+    if ((await control.count()) === 0) throw new Error('signOut: the page frame offers no "Sign out"');
+    await control.click();
+    await settleFromNow(this.page);
   }
 
   async openSignIn(): Promise<void> {
-    throw new Error('not built yet: openSignIn');
+    await this.page.goto('/sign-in');
+    await settleFromNow(this.page);
   }
 
   async openSeminarList(): Promise<void> {
@@ -59,16 +70,30 @@ export class NewDriver implements Driver {
     });
   }
 
+  // The message's own words. The label shown before them ("Error:", "Success:") belongs to the new look, which says in
+  // words what legacy said by colour (docs/differences.md row 3); it is not part of the message.
   async readMessages(): Promise<string[]> {
-    throw new Error('not built yet: readMessages');
+    return this.page.evaluate(() =>
+      Array.from(document.querySelectorAll('main [data-message-text]')).map((m) =>
+        (m.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      ),
+    );
   }
 
   async readSignInRequest(): Promise<SignInRequest | null> {
-    throw new Error('not built yet: readSignInRequest');
+    return this.page.evaluate(() => {
+      if (!document.querySelector('main form input[type=password]')) return null;
+      return {
+        forgottenPasswordHelp: (document.querySelector('main form ~ p')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      };
+    });
   }
 
-  async completeSignIn(): Promise<void> {
-    throw new Error('not built yet: completeSignIn');
+  async completeSignIn(address: string, pass: string): Promise<void> {
+    await this.page.getByLabel('Email address').fill(address);
+    await this.page.getByLabel('Password').fill(pass);
+    await this.page.locator('main').getByRole('button', { name: 'Sign in' }).click();
+    await settleFromNow(this.page);
   }
 
   async readSeminarList(): Promise<ListedSeminar[]> {

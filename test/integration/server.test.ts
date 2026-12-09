@@ -29,11 +29,16 @@ const EXPECTED_CSP =
 // A11: every response carries the security headers (a top-level test, so its cases are cited by their base name).
 it.each([
   ["a page", "/"],
+  ["the sign-in page", "/sign-in"],
+  ["a redirect", "/sign-out"],
+  ["a refused post", "POST /sign-out"],
   ["an address with no page", "/no-such-page"],
   ["a framework data address", "/_.data"],
   ["a static file", "STYLESHEET"],
 ])("A11: the security headers[%s]", async (_, path) => {
-  const res = await fetch(`${server.url}${path === "STYLESHEET" ? await stylesheetPath() : path}`, { redirect: "manual" });
+  const post = path.startsWith("POST ");
+  const where = post ? path.slice(5) : path === "STYLESHEET" ? await stylesheetPath() : path;
+  const res = await fetch(`${server.url}${where}`, { redirect: "manual", method: post ? "POST" : "GET" });
   expect(res.headers.get("content-security-policy")).toBe(EXPECTED_CSP);
   expect(res.headers.get("x-frame-options")).toBe("DENY");
   expect(res.headers.get("x-content-type-options")).toBe("nosniff");
@@ -45,8 +50,10 @@ it.each([
 
 describe("A11: pages", () => {
   it("A11: a page sends no script", async () => {
-    const html = await (await fetch(`${server.url}/`)).text();
-    expect(html).not.toMatch(/<script/i);
+    for (const page of ["/", "/sign-in"]) {
+      const html = await (await fetch(`${server.url}${page}`)).text();
+      expect(html, page).not.toMatch(/<script/i);
+    }
   });
 });
 
