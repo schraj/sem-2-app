@@ -1,6 +1,7 @@
 import { data, redirect, type MiddlewareFunction } from "react-router";
 import { requestContext, servicesContext } from "./context.ts";
 import { isDatabaseUnreachable } from "./db/index.ts";
+import { DEFAULT_ZONE, zoneFallsBack } from "./domain/dates.ts";
 import { signInAddress } from "./domain/return-address.ts";
 import { DATABASE_NOT_AVAILABLE } from "./domain/wording.ts";
 import { findAccount } from "./services/accounts.ts";
@@ -36,12 +37,14 @@ const appendCookie = (response: Response, setCookie: string): Response => {
  * cannot reach it is logged once and answered with status 503 and the message, and nothing runs.
  */
 export function createRequestMiddleware(pagesNeedingAccount: readonly string[]): MiddlewareFunction<Response> {
+  // The `timezone` values already warned about, so that a mistyped setting is logged once, not on every request.
+  const zonesWarned = new Set<string>();
   return async (args, next) => {
     const { request, context } = args;
     const services = context.get(servicesContext);
     let checked: Checked;
     try {
-      checked = await check(args, services, pagesNeedingAccount);
+      checked = await check(args, services, pagesNeedingAccount, zonesWarned);
     } catch (e) {
       if (!isDatabaseUnreachable(e)) throw e;
       services.log.error({ ...requestFields(request), error: errorFields(e) }, "database not available");
@@ -61,6 +64,7 @@ async function check(
   { request, context, pattern }: Parameters<MiddlewareFunction<Response>>[0],
   services: Services,
   pagesNeedingAccount: readonly string[],
+  zonesWarned: Set<string>,
 ): Promise<Checked> {
   const cookieHeader = request.headers.get("Cookie");
   const url = new URL(request.url);
@@ -109,9 +113,15 @@ async function check(
     cookies.push(fresh.setCookie);
   }
 
+  const settings = await readSettings(services.db);
+  if (zoneFallsBack(settings.timezone) && !zonesWarned.has(settings.timezone)) {
+    // DR-09: a `timezone` setting that names no zone falls back to Europe/London, with a warning the team can see.
+    zonesWarned.add(settings.timezone);
+    services.log.warn({ timezone: settings.timezone, used: DEFAULT_ZONE }, "the timezone setting names no time zone; the default is used");
+  }
   context.set(requestContext, {
     now: Temporal.Now.instant(),
-    settings: await readSettings(services.db),
+    settings,
     account,
     session,
     formToken,

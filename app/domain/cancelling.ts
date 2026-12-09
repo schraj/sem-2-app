@@ -6,8 +6,7 @@ import { todayAt } from "./dates.ts";
 /**
  * The earliest seminar date whose bookings can still be cancelled at `now`: the site's date, in the zone the `timezone`
  * setting names (A2). A booking can be cancelled up to the end of its seminar's day and is refused from the day after
- * (S-03.01.05 #1, #2 as the owner changed them, #12; docs/differences.md row 1). The one definition of the window: the
- * service gives this date to the database, and `cancellingOpen` reads it too.
+ * (S-03.01.05 #1, #2 as the owner changed them, #12; docs/differences.md row 1). The one definition of the window.
  */
 export function cancellableFrom(now: Temporal.Instant, zoneSetting: string): Temporal.PlainDate {
   return todayAt(now, zoneSetting);

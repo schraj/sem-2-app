@@ -21,7 +21,7 @@ function problems(env: Record<string, string | undefined>): string[] {
 }
 
 describe("A19: the configuration is checked at start", () => {
-  it("A19: a complete configuration is read, with the organisation's values as defaults (DR-09)", () => {
+  it("A19: QR-01: a complete configuration is read, with the organisation's values as defaults (DR-09)", () => {
     const c = readConfig(valid);
     expect(c.signinMaxFailures).toBe(5);
     expect(c.signinLockMinutes).toBe(15);

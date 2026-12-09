@@ -5,7 +5,7 @@
 import type { Database } from "../app/db/index.ts";
 import { ownerDb } from "./owner.ts";
 
-export const REFERENCE_SETTINGS: Record<string, string> = {
+const REFERENCE_SETTINGS: Record<string, string> = {
   site_name: "Staff Development Seminars",
   contact_email: "staffdev@example.org",
   mail_from: "Staff Development <staffdev@example.org>",

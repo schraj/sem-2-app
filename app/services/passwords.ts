@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 // at once; the others wait their turn.
 
 /** How many password checks may run at the same time. */
-export const CONCURRENT_CHECKS = 4;
+const CONCURRENT_CHECKS = 4;
 
 /**
  * A bcrypt hash of cost 12 of a password nobody types, checked when there is no account's hash to check (an unknown

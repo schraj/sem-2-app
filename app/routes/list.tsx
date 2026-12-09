@@ -1,4 +1,5 @@
 import type { Route } from "./+types/list";
+import { titleMeta } from "../ui/page-meta.ts";
 import { requestContext, servicesContext } from "../context.ts";
 import { shortDate, todayAt } from "../domain/dates.ts";
 import { places } from "../domain/places.ts";
@@ -8,7 +9,6 @@ import {
   LIST_HEADING,
   NO_SEMINARS,
   PAGE_TITLES,
-  pageTitle,
   placesWording,
   SIGN_UP_LINK,
   signUpFor,
@@ -17,10 +17,7 @@ import { comingSeminars } from "../services/seminars.ts";
 
 // The seminar list (S-02.01): open to everyone, the same for visitors and signed-in people.
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const root = matches.find((m) => m?.id === "root")?.loaderData as { siteName: string } | undefined;
-  return [{ title: pageTitle(PAGE_TITLES.list, root?.siteName ?? "") }];
-};
+export const meta: Route.MetaFunction = ({ matches }) => titleMeta(matches, PAGE_TITLES.list);
 
 /** The seminars from the site's today on (A2), each as the list shows it, and nothing else (A21). */
 export async function loader({ context }: Route.LoaderArgs) {

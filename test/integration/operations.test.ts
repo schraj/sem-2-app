@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { connect } from "node:net";
 import { existsSync, readFileSync } from "node:fs";
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
@@ -252,6 +253,27 @@ describe("A15: errors outside the pages", () => {
     const logged = up.output().slice(from);
     expect(logged).not.toContain(key);
     expect(logged).not.toMatch(/URIError|decode/);
+  });
+
+  it("A15: a request line that names a whole address instead of a path answers 400, and is not logged as an error", async () => {
+    const from = up.output().length;
+    const { port } = new URL(up.url);
+    for (const target of [`http://localhost:${port}/`, `http://localhost:${port}/sign-in`, "*"]) {
+      // fetch always sends a path, so the request line is written by hand.
+      const answer = await new Promise<string>((resolve, reject) => {
+        const socket = connect(Number(port), "127.0.0.1", () => {
+          socket.write(`GET ${target} HTTP/1.1\r\nHost: localhost:${port}\r\nConnection: close\r\n\r\n`);
+        });
+        let text = "";
+        socket.on("data", (chunk) => (text += chunk.toString()));
+        socket.on("end", () => resolve(text));
+        socket.on("error", reject);
+      });
+      expect(answer.split("\r\n")[0], target).toBe("HTTP/1.1 400 Bad Request");
+      expect(answer, target).toMatch(/\r\n\r\nBad request$/);
+      expect(answer.toLowerCase(), target).toContain("content-security-policy:");
+    }
+    expect(errorLines(up, from)).toEqual([]);
   });
 });
 

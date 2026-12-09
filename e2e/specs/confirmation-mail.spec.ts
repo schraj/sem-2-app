@@ -6,13 +6,14 @@ import { test, expect, accounts, seminarFacts, fullDate, uniq } from '../fixture
 const s = seminarFacts;
 
 test.describe('[S-02.03.01] A confirmation mail is sent for each booking', () => {
-  test('S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account\'s address only, from the configured sender, with the seminar in the subject', async ({ driver }) => {
+  test("S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account's address only, from the configured sender, with the seminar in the subject", async ({ driver }) => {
     const seminar = s.statisticsRefresher.title;
     const { address, password } = accounts.priyaShah;
     await driver.signIn(address, password);
     await driver.bookPlace(seminar, uniq('e02-mail'));
 
-    const mails = await driver.readMail(seminar);
+    // Every mail sent after the booking began, to anyone: exactly one, to the account's address.
+    const mails = await driver.readAnyMail();
     expect(mails.map((mail) => mail.to)).toEqual([[address]]);
     expect(mails[0]?.from).toBe('Staff Development <staffdev@example.org>');
     expect(mails[0]?.subject).toBe(`Your place at: ${seminar}`);
@@ -24,7 +25,8 @@ test.describe('[S-02.03.01] A confirmation mail is sent for each booking', () =>
     await driver.loginAs('Member of staff');
     await driver.bookPlace(booked, uniq('e02-nomail'));
     expect(await driver.readMessages()).toEqual(['You already have a place on this seminar.']);
-    expect(await driver.readMail(booked)).toEqual([]);
+    // No mail at all, to anyone and whatever it names.
+    expect(await driver.readAnyMail()).toEqual([]);
     await driver.signOut();
 
     // Full: more places taken than the capacity, and Fiona Grant holds none of them.
@@ -33,7 +35,7 @@ test.describe('[S-02.03.01] A confirmation mail is sent for each booking', () =>
     await driver.signIn(accounts.fionaGrant.address, accounts.fionaGrant.password);
     await driver.bookPlace(full, uniq('e02-nomail'));
     expect(await driver.readMessages()).toEqual(['Sorry, this seminar is full.']);
-    expect(await driver.readMail(full)).toEqual([]);
+    expect(await driver.readAnyMail()).toEqual([]);
   });
 });
 

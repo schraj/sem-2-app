@@ -1,9 +1,10 @@
 import { data, redirect } from "react-router";
+import { titleMeta } from "../ui/page-meta.ts";
 import type { Route } from "./+types/sign-in";
 import { clientAddressContext, requestContext, servicesContext } from "../context.ts";
 import { clientKey } from "../domain/client-key.ts";
 import { returnAddress } from "../domain/return-address.ts";
-import { CLIENT_LIMIT_REACHED, forgottenPasswordLine, PAGE_TITLES, pageTitle, SIGN_IN_REFUSED } from "../domain/wording.ts";
+import { CLIENT_LIMIT_REACHED, forgottenPasswordLine, PAGE_TITLES, SIGN_IN_REFUSED } from "../domain/wording.ts";
 import { signInFromClient } from "../services/accounts.ts";
 import { Message } from "../ui/Message.tsx";
 import { PostForm } from "../ui/PostForm.tsx";
@@ -11,10 +12,7 @@ import { PostForm } from "../ui/PostForm.tsx";
 // Sign-in (S-01.01, S-01.03.04). The return address travels as `?next=`; the form posts to the page's own address,
 // so it is kept across refused attempts (S-01.01.06 #3).
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const root = matches.find((m) => m?.id === "root")?.loaderData as { siteName: string } | undefined;
-  return [{ title: pageTitle(PAGE_TITLES.signIn, root?.siteName ?? "") }];
-};
+export const meta: Route.MetaFunction = ({ matches }) => titleMeta(matches, PAGE_TITLES.signIn);
 
 export function loader({ context }: Route.LoaderArgs) {
   const { settings, formToken } = context.get(requestContext);

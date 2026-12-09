@@ -121,6 +121,24 @@ it.each(Object.keys(POSTS))("A10: QR-20: a post without its token changes nothin
   expect(await snapshot()).not.toEqual(before);
 });
 
+it.each(Object.keys(POSTS))("A10: QR-20: a post with no token cookie changes nothing, with or without a token field and an Origin[%s]", async (id) => {
+  const { path: where, fields } = POSTS[id]!;
+  const b = new Browser(server.url);
+  await b.signIn(ANNA, "bergen22");
+  await b.open(where === "/sign-out" ? "/" : where);
+  const seen = b.lastToken!;
+  const before = await snapshot();
+  for (const token of [null, seen, "not-the-token"]) {
+    for (const origin of [null, server.url]) {
+      b.cookies.delete("form_token");
+      const r = await b.post(where, fields, { token, origin });
+      expect(r.status, `token ${token}, origin ${origin}`).toBe(303);
+      expect(sessionCookie(r), `token ${token}, origin ${origin}`).toBeUndefined();
+    }
+  }
+  expect(await snapshot()).toEqual(before);
+});
+
 it.each(Object.keys(POSTS))("A10: QR-20: a post with another token cookie's token changes nothing[%s]", async (id) => {
   const { path: where, fields } = POSTS[id]!;
   const victim = new Browser(server.url);
