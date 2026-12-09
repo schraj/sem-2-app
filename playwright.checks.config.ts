@@ -14,6 +14,7 @@ export default defineConfig({
   testDir: 'e2e/checks',
   workers: 1,
   retries: 0,
+  forbidOnly: !!process.env.CI,   // in CI a focused test (`.only`) fails the run instead of narrowing it to itself
   timeout: 60_000,
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure', launchOptions },
   projects: [{

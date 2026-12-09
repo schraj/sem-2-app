@@ -308,6 +308,25 @@ describe("A12: the client through the configured proxy hops (AC3)", () => {
     expect(r.location).toBeNull();
   });
 
+  // Review finding #145: behind a proxy left at TRUST_PROXY 0, every person shares the proxy's address for the limit.
+  // The server says so in its log, once, the first time a request comes through a proxy.
+  it("A12: TRUST_PROXY 0: a request that came through a proxy makes the server warn once that the setting is 0", async () => {
+    server = await startServer({ TRUST_PROXY: "0" });
+    const warning = "TRUST_PROXY is 0";
+    await new Browser(server.url).get("/sign-in");
+    expect(server.output()).not.toContain(warning);
+    for (let i = 0; i < 3; i++) await new Browser(server.url, server.url, { "X-Forwarded-For": "198.51.100.7" }).get("/sign-in");
+    await new Promise((r) => setTimeout(r, 200));
+    expect(server.output().split(warning)).toHaveLength(2);
+  });
+
+  it("A12: TRUST_PROXY 1: no warning about the setting", async () => {
+    server = await startServer({ TRUST_PROXY: "1" });
+    await new Browser(server.url, server.url, { "X-Forwarded-For": "198.51.100.7" }).get("/sign-in");
+    await new Promise((r) => setTimeout(r, 200));
+    expect(server.output()).not.toContain("TRUST_PROXY is 0");
+  });
+
   it("A12: TRUST_PROXY 1: the address the one trusted proxy gives, the last in X-Forwarded-For, is the client", async () => {
     server = await startServer({ CLIENT_MAX_FAILURES: "2", TRUST_PROXY: "1" });
     // The client forged the first address; the proxy appended the address it saw.

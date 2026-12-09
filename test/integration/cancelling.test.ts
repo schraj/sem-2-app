@@ -8,7 +8,7 @@ import { createDb, type Database } from "../../app/db/index.ts";
 import { todayAt } from "../../app/domain/dates.ts";
 import { BOOKING_NOT_FOUND, cancelledMessage, SEMINAR_TAKEN_PLACE } from "../../app/domain/wording.ts";
 import { loader } from "../../app/routes/cancel.tsx";
-import { cancelBooking } from "../../app/services/cancelling.ts";
+import { cancelBooking, type CancelOutcome } from "../../app/services/cancelling.ts";
 import type { Services } from "../../app/services/index.ts";
 import { readSettings } from "../../app/services/settings.ts";
 import { Browser, messageText } from "./client.ts";
@@ -168,6 +168,26 @@ describe("A5: confirming", () => {
     expect(outcomes.filter((o) => o.kind === "not-found")).toHaveLength(11);
     // The moment read in the request (stored to the microsecond, read back to the millisecond).
     expect(Math.abs((await bookingRow(booking.id)).cancelled_at!.getTime() - now.epochMilliseconds)).toBeLessThanOrEqual(1);
+  });
+
+  // Review finding #151: the test above passes without the lock when the confirmations happen not to overlap. Here they
+  // always do: the booking's row is held while two confirmations start, and let go only once both are waiting for it.
+  it("A5: QR-13: two confirmations that meet while the booking is held: one cancels, the other then finds nothing to cancel", async () => {
+    const s = await addSeminar();
+    const person = await addAccount();
+    const booking = await addBooking(s.id, person);
+    const now = Temporal.Now.instant();
+    const waiting = async () => Number((await sql<{ n: string }>`SELECT count(*) AS n FROM pg_locks WHERE NOT granted`.execute(owner)).rows[0]!.n);
+    let outcomes: Promise<CancelOutcome[]> | undefined;
+    await owner.transaction().execute(async (trx) => {
+      await trx.selectFrom("bookings").select("id").where("id", "=", booking.id).forUpdate().execute();
+      outcomes = Promise.all([cancelBooking(app, booking.key, now, "Europe/London"), cancelBooking(app, booking.key, now, "Europe/London")]);
+      for (let i = 0; (await waiting()) < 2; i++) {
+        if (i === 100) throw new Error("the two confirmations did not both wait for the booking's row");
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    });
+    expect((await outcomes!).map((o) => o.kind).sort()).toEqual(["cancelled", "not-found"]);
   });
 
   it("A5: QR-13: simultaneous confirmations through the page: one says cancelled, the others not found", async () => {

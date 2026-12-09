@@ -42,6 +42,18 @@ const app = express();
 app.disable("x-powered-by");
 // How many proxies in front of the server to believe for the client's address (TRUST_PROXY, DR-12).
 app.set("trust proxy", config.trustProxy);
+// Behind a proxy left at 0, every person has the proxy's address and shares one count of failed sign-ins (DR-12). The
+// first request that came through a proxy says so in the log, once.
+if (config.trustProxy === 0) {
+  let warned = false;
+  app.use((req, _res, next) => {
+    if (!warned && req.headers["x-forwarded-for"] !== undefined) {
+      warned = true;
+      log.warn("a request came through a proxy (X-Forwarded-For) and TRUST_PROXY is 0: every client counts as the proxy's address for the sign-in limit; set TRUST_PROXY to the number of proxies in front of the server");
+    }
+    next();
+  });
+}
 
 // Every response carries these headers, stated one by one rather than taken from helmet's defaults (A11, DR-16).
 app.use(
@@ -82,6 +94,22 @@ app.use(
 app.use((req, res, next) => {
   if (req.url.startsWith("/")) return next();
   res.status(400).type("text/plain").send("Bad request");
+});
+
+// The pages read a post's whole body (its form) before judging it, so the body is bounded before anything reads it:
+// a post must say its length, as a browser always does for a form, and one longer than the limit is refused at once,
+// its body unread and the connection closed. The largest form is a few hundred bytes; the limit only bounds memory.
+const MAX_BODY_BYTES = 1024 * 1024;
+app.use((req, res, next) => {
+  if (req.headers["transfer-encoding"] !== undefined) {
+    res.set("Connection", "close").status(411).type("text/plain").send("Length required");
+    return;
+  }
+  if (Number(req.headers["content-length"] ?? 0) > MAX_BODY_BYTES) {
+    res.set("Connection", "close").status(413).type("text/plain").send("Too large");
+    return;
+  }
+  next();
 });
 
 // The framework's data addresses serve client navigation, which pages without script never use: closed (A21).

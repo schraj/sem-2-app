@@ -1,20 +1,31 @@
-contract: sem2-b8g
+contract: sem2-7qq
 criteria:
 - id: AC1
   evidence:
-  - test: "test/unit/ci-gates.test.ts::the settings and scripts that choose and run the tests, whatever the change"
-  - note: Failed first on main's ci/merge-check.mjs, which asked for no review for any of these files.
+  - test: "test/integration/server.test.ts::a post that says it is longer than 1 MiB is refused with 413 without waiting for its body"
+  - test: "test/integration/server.test.ts::a post that does not say its length is refused with 411"
+  - test: "test/integration/server.test.ts::a post of exactly 1 MiB is judged as any other post"
+  - note: >-
+      Reproduced first: one unauthenticated 200 MB post to /sign-in raised the server's resident memory from about
+      115 MB to about 850 MB, where it stayed. Both refusal tests then failed (no answer within 5 seconds).
 - id: AC2
   evidence:
-  - test: "test/unit/ci-gates.test.ts::a test that exists is changed, renamed or removed"
-  - test: "test/unit/ci-gates.test.ts::a new file under e2e/: one new spec with Playwright's .only would narrow the whole run to itself"
-  - test: "test/unit/ci-gates.test.ts::a test moved out of the tests' folders counts as removed"
-  - note: >-
-      Failed first, as above; the new-file case under e2e/ also failed on this pull request's first head (008a16f),
-      after the reviewer showed that a new spec with `test['only']` ran alone and passed (review 6270265826). By hand,
-      `node ci/merge-check.mjs 158` from this branch names "a test" for pull request #158, which changes three
-      integration test files.
+  - test: "test/integration/cancelling.test.ts::A5: QR-13: two confirmations that meet while the booking is held: one cancels, the other then finds nothing to cancel"
+  - note: With the lock removed in app/services/cancelling.ts, it failed in five runs out of five; the second confirmation hit the database's refusal of a second cancellation, an error page for the person.
 - id: AC3
   evidence:
-  - test: "test/unit/ci-gates.test.ts::not for a new test file under test/, or for application code and documents alone"
-  - test: "test/unit/ci-gates.test.ts::the gates and the two reviewed lists, as before"
+  - test: "test/unit/config.test.ts::A14: QR-16b: APP_ENV=test is refused on a site address that only looks like this machine's"
+  - note: Failed first on the widened check of the finding (a host starting 127. or ending .localhost); the application's check already refused each address.
+- id: AC4
+  evidence:
+  - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 0: a request that came through a proxy makes the server warn once that the setting is 0"
+  - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 1: no warning about the setting"
+- id: AC5
+  evidence:
+  - test: "test/unit/config.test.ts::A14: QR-16b: the example settings do not switch on test mode"
+  - note: README.md, "Run it on your machine", "Settings" and "Test it". The NEW_MAIL_URL line follows the reviewer's reproduction (12 mail tests failing on moved ports).
+- id: AC6
+  evidence:
+  - test: "test/unit/playwright-only.test.ts::playwright.config.ts: forbidOnly is on when CI is set"
+  - test: "test/unit/playwright-only.test.ts::playwright.checks.config.ts: forbidOnly is on when CI is set"
+  - note: By hand, with CI set, a spec using test['only'] stops the run ("item focused with '.only' is not allowed due to the 'forbidOnly' option").

@@ -16,6 +16,7 @@ export default defineConfig({
   testMatch: pending ? ['specs/**/*.spec.ts', 'pending/**/*.spec.ts'] : ['specs/**/*.spec.ts'],
   workers: 1,      // one worker per job; the suite is split across CI jobs (shards), each with its own app and data
   retries: 0,      // a retry would hide the flakiness that makes parity results meaningless
+  forbidOnly: !!process.env.CI,   // in CI a focused test (`.only`) fails the run instead of narrowing it to itself
   timeout: 60_000,
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure', launchOptions },
   projects: Object.entries(cfg.targets).map(([name, t]) => ({
