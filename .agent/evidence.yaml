@@ -4,7 +4,9 @@ criteria:
     evidence:
       - test: "test/unit/e2e-lint.test.ts::e2e lint fails a fixture"
       - test: "test/unit/e2e-lint.test.ts::fails the shipped retry setting when it is not zero"
+      - test: "test/unit/e2e-lint.test.ts::finds no --retries flag in the package scripts or the workflows"
   - id: AC2
     evidence:
       - test: "test/unit/e2e-lint.test.ts::passes a conforming spec and a setup action that uses a test-only route"
       - test: "test/unit/e2e-lint.test.ts::allows the one shared quiet window in settle.ts, and nowhere else"
+      - test: "test/unit/e2e-lint.test.ts::lints the suite as it is, with nothing to report"
