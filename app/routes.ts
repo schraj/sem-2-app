@@ -1,4 +1,9 @@
-import { type RouteConfig, index } from "@react-router/dev/routes";
+import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
-// Every page's address (docs/system-design.md §6.1). No address carries a file extension.
-export default [index("routes/list.tsx")] satisfies RouteConfig;
+// Every page's address (docs/system-design.md §6.1). No address carries a file extension. A page that needs an
+// account is also named in PAGES_NEEDING_ACCOUNT (app/middleware.ts).
+export default [
+  index("routes/list.tsx"),
+  route("sign-in", "routes/sign-in.tsx"),
+  route("sign-out", "routes/sign-out.tsx"),
+] satisfies RouteConfig;

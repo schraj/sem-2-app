@@ -1,5 +1,7 @@
-import { createContext } from "react-router";
+import { createContext, type Session } from "react-router";
+import type { Account } from "./services/accounts.ts";
 import type { Services } from "./services/index.ts";
+import type { Settings } from "./services/settings.ts";
 
 /**
  * What every route reaches through its `context`: the services, made once when the server starts (server.ts puts
@@ -7,3 +9,19 @@ import type { Services } from "./services/index.ts";
  * routes use.
  */
 export const servicesContext = createContext<Services>();
+
+/** What the request middleware (app/middleware.ts) finds out once for each request, before any loader or action. */
+export type RequestState = {
+  /** The moment of the request, read once (A2). */
+  now: Temporal.Instant;
+  /** The team's settings, read for this request (A2). */
+  settings: Settings;
+  /** The signed-in person, or null. */
+  account: Account | null;
+  /** The live session (an empty one when nobody is signed in). */
+  session: Session;
+  /** The form token every form on the page carries (A10). */
+  formToken: string;
+};
+
+export const requestContext = createContext<RequestState>();
