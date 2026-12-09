@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   ALREADY_BOOKED,
+  BOOKING_NOT_FOUND,
+  CANCEL_BUTTON,
+  CANCEL_HEADING,
+  cancelledMessage,
+  cancelQuestion,
+  SEMINAR_TAKEN_PLACE,
   bookedMailFailed,
   bookedMailSent,
   CLOSED,
@@ -110,5 +116,29 @@ describe("the booking words", () => {
     expect(pageTitle(PAGE_TITLES.book, "Staff Development Seminars")).toBe(
       "Sign up - Staff Development Seminars",
     );
+  });
+});
+
+describe("the cancel page's words (S-03.01)", () => {
+  it("S-03.01.02 #1, #2: the question names the booked name, the title, the full date and the start time", () => {
+    expect(cancelQuestion("Anna Berg", "Copyright for Teaching", "Tuesday 15 December 2026", "15:00")).toBe(
+      "Cancel the place for Anna Berg at Copyright for Teaching on Tuesday 15 December 2026 at 15:00?",
+    );
+  });
+  it("S-03.01.02 #3, #4: the control and the heading", () => {
+    expect(CANCEL_BUTTON).toBe("Yes, cancel my place");
+    expect(CANCEL_HEADING).toBe("Cancel a place");
+    expect(PAGE_TITLES.cancel).toBe("Cancel");
+  });
+  it("S-03.01.03 #2: the cancelled message names the seminar", () => {
+    expect(cancelledMessage("Copyright for Teaching")).toBe(
+      "Your place at Copyright for Teaching has been cancelled. Thank you for letting us know.",
+    );
+  });
+  it("S-03.01.04 #1, #2, #3: one message for every booking that cannot be found or is cancelled", () => {
+    expect(BOOKING_NOT_FOUND).toBe("This booking could not be found, or it has already been cancelled.");
+  });
+  it("S-03.01.05 #2: the seminar's date has passed (approved change #12)", () => {
+    expect(SEMINAR_TAKEN_PLACE).toBe("This seminar has already taken place, so the place can no longer be cancelled.");
   });
 });
