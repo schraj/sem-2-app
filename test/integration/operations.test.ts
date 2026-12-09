@@ -208,6 +208,12 @@ describe("A15: any other unexpected error (S-04.05.02, QR-09)", () => {
       expect(a.status).toBe(500);
       const b = await fetch(`${up.url}/BOOKINGS/${keyInPath}/Cancel`, { headers: { Cookie: cookie } });
       expect(b.status).toBe(500);
+      // Written so that a plain pattern would miss the key: escaped letters, a doubled slash, an escaped slash, no
+      // "/cancel" after it.
+      for (const written of [`/%62ookings/${keyInPath}/cancel`, `/bookings//${keyInPath}/cancel`, `/bookings/${keyInPath}%2Fcancel`, `/bookings/${keyInPath}`]) {
+        const r = await fetch(`${up.url}${written}`, { headers: { Cookie: cookie } });
+        expect(r.status, written).toBe(500);
+      }
       const c = await browser.post(`/sign-in?next=${encodeURIComponent(`/bookings/${keyInPath}/cancel`)}`, {
         email: ADDRESS,
         password: otherPassword,
@@ -219,6 +225,10 @@ describe("A15: any other unexpected error (S-04.05.02, QR-09)", () => {
     expect(lines.map((l) => `${l.method} ${l.path}`)).toEqual([
       "GET /bookings/[key]/cancel",
       "GET /BOOKINGS/[key]/Cancel",
+      "GET /bookings/[key]/cancel",
+      "GET /bookings/[key]/cancel",
+      "GET /bookings/[key]",
+      "GET /bookings/[key]",
       "POST /sign-in",
     ]);
     for (const secretText of [PASSWORD, otherPassword, sessionId, sessionCookie, decodeURIComponent(sessionCookie), token, keyInPath, keyInReferer]) {

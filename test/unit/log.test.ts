@@ -12,13 +12,19 @@ describe("A15: no cancel key, query or header in a logged request", () => {
     ["/bookings/AbC-123_xyz/cancel/", "/bookings/[key]/cancel/"],
     ["/Bookings/AbC/CANCEL?key=AbC", "/Bookings/[key]/CANCEL"],
     ["/bookings/a%2Fb/cancel", "/bookings/[key]/cancel"],
-    ["http://localhost//bookings/AbC/cancel", "//bookings/[key]/cancel"],
+    ["http://localhost//bookings/AbC/cancel", "/bookings/[key]/cancel"],
     ["http://localhost:3000/bookings/AbC/cancel#AbC", "/bookings/[key]/cancel"],
     // Mistyped forms of the link carry the key too.
     ["/bookings/AbC-123_xyz", "/bookings/[key]"],
     ["/bookings/AbC-123_xyz/", "/bookings/[key]/"],
     ["/bookings/AbC-123_xyz/cancel/extra", "/bookings/[key]/cancel/extra"],
     ["/bookings/AbC-123_xyz/cancelx", "/bookings/[key]/cancelx"],
+    // Written so that a plain pattern would miss the key: an empty segment, an escaped slash, escaped letters.
+    ["/bookings//AbC-123_xyz/cancel", "/bookings/[key]/cancel"],
+    ["/bookings/AbC-123_xyz%2Fcancel", "/bookings/[key]"],
+    ["/%62ookings/AbC-123_xyz/cancel", "/bookings/[key]/cancel"],
+    ["/B%4FOKINGS/AbC-123_xyz", "/BOOKINGS/[key]"],
+    ["/bookings/AbC%20123/cancel", "/bookings/[key]/cancel"],
   ])("A15: a logged path has no cancel key and no query[%s]", (url, logged) => {
     expect(loggablePath(url)).toBe(logged);
   });
@@ -39,6 +45,8 @@ describe("A15: no cancel key, query or header in a logged request", () => {
     expect(f.message).toBe('No route for "/bookings/[key]/cancel"');
     expect(f.stack).not.toContain("SECRET");
     expect(withoutKeys("a /bookings/K1/cancel and /bookings/K2/cancel")).toBe("a /bookings/[key]/cancel and /bookings/[key]/cancel");
+    // Escaped letters, any case, a doubled slash, and no "/cancel" after the key.
+    expect(withoutKeys('"/%62ookings/K3/cancel" "/B%4fOKINGS//K4" "/bookings/K5"')).toBe('"/%62ookings/[key]/cancel" "/B%4fOKINGS//[key]" "/bookings/[key]"');
   });
 
   it("A15: an error is logged by its kind, code, message and stack, none of its other fields", () => {

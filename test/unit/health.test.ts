@@ -21,7 +21,8 @@ describe("A13: the health check's answer", () => {
     expect(HEALTH_PROBE.timeLimitMs).toBeLessThanOrEqual(10_000);
     expect(HEALTH_PROBE.reuseMs).toBeGreaterThan(0);
     expect(HEALTH_PROBE.reuseMs).toBeLessThanOrEqual(10_000);
-    expect(Object.isFrozen(HEALTH_PROBE) || typeof HEALTH_PROBE === "object").toBe(true);
+    // Nothing at run time can change them.
+    expect(Object.isFrozen(HEALTH_PROBE)).toBe(true);
   });
 });
 

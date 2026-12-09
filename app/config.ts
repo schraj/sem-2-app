@@ -147,7 +147,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
  * round trip (to the database, to the mail relay) may take before it counts as failed, and how long a probe's result is
  * given to every caller before a new probe runs.
  */
-export const HEALTH_PROBE = { timeLimitMs: 3_000, reuseMs: 5_000 } as const;
+export const HEALTH_PROBE = Object.freeze({ timeLimitMs: 3_000, reuseMs: 5_000 });
 
 /** How long a new database connection may take before the attempt counts as failed (A15: the database not available). */
 export const DATABASE_CONNECT_TIME_LIMIT_MS = 5_000;

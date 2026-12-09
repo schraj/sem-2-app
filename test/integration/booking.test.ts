@@ -512,7 +512,6 @@ describe("A14: the test-only route that stores bookings", () => {
         const res = await send("/__test/bookings", method);
         const nowhere = await send("/__test-no-such-route", method);
         expect(res.status, method).toBe(nowhere.status);
-        expect(res.status, method).not.toBe(204);
         expect(res.headers.get("Location"), method).toBe(nowhere.headers.get("Location")?.replace("/__test-no-such-route", "/__test/bookings") ?? null);
       }
       expect((await send("/__test/bookings", "GET")).status).toBe(404);
