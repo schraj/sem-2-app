@@ -19,6 +19,9 @@ export const footerLine = (contactEmail: string) => `Questions about a seminar? 
 /** Every refused sign-in, whatever the reason (S-01.01.03 #1, #2): the words do not tell which case applied (A3). */
 export const SIGN_IN_REFUSED = "Sorry, that email address and password do not match our records.";
 
+/** A sign-in refused by the per-client limit (approved change, DR-12; docs/differences.md row 4). */
+export const CLIENT_LIMIT_REACHED = "Too many sign-in attempts from this connection. Please try again later.";
+
 /** The sign-in page's line for a forgotten password (S-01.03.04 #1). */
 export const forgottenPasswordLine = (contactEmail: string) => `Forgotten your password? Please email ${contactEmail}.`;
 

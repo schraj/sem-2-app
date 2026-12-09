@@ -1,17 +1,73 @@
 item: sem2-bbi.2
-title: "Gate: the suite's application raises the per-client sign-in limit (before W2 builds the limit)"
-tier: light
+title: "W2 The per-client limit on failed sign-ins (A12, DR-12, QR-14b)"
+tier: full
 tier_reason: >-
-  One line of wiring in ci/start-app.sh, which starts the application for the E2E jobs, the culprit search and local
-  runs: CLIENT_MAX_FAILURES defaults to 1000 there. No application code; production's figure (DR-12: 20) is unchanged.
-  A gate pull request, so nothing else changes beside it.
+  Access control: a limit taken before any password is checked, on every sign-in attempt, kept in PostgreSQL with
+  rate-limiter-flexible (DR-12), and the client's address as the configured proxy hops give it. Touches app/services
+  (the limiter and the sign-in service's order), app/routes/sign-in.tsx (the limit's message), app/domain/wording.ts,
+  server.ts or the composition root (the limiter made once, the timer that clears old rows), and tests. No migration
+  (the table signin_client_limit exists since 0001). The suite's figure is raised in a separate gate pull request (#131).
+stories: [S-01.01.05, S-01.01.01, S-01.01.03, S-01.01.04]
+design: [A3, A12, A15, A17, A21]
+design_approval: "#122"
 criteria:
   - id: AC1
     text: >-
-      The application started by ci/start-app.sh allows 1000 failed sign-ins per client unless CLIENT_MAX_FAILURES is
-      given, so the suite's deliberate wrong passwords (18, all from one client, e2e/seed.ts) and the checks' refused
-      sign-in can never reach the limit W2 builds; the limit itself is held by W2's integration tests.
+      A12: failed sign-ins are counted per client; once the configured number (CLIENT_MAX_FAILURES, DR-12: 20) is reached
+      within the window (CLIENT_WINDOW_MINUTES: 15), every sign-in from that client, a right password included, is refused
+      with "Too many sign-in attempts from this connection. Please try again later." and no password is checked, until the
+      window has passed; another client is not affected (QR-14b).
     tests:
-      - kind: e2e
-        plan: The E2E jobs of this pull request start the application through ci/start-app.sh and pass.
-    evidence: [note]
+      - kind: integration
+        plan: >-
+          Against PostgreSQL with small figures: the limit reached, the next attempt (right password) refused with the
+          limit's words and no password check; another client still signs in; after the window, the client signs in again.
+      - kind: unit
+        plan: Route rendering of the limit's message through the shared message component.
+    evidence: [test]
+  - id: AC2
+    text: >-
+      A12, A3: a point is taken before any password is checked and given back when the sign-in succeeds, so only failures
+      count and simultaneous attempts cannot pass together; the client limit is judged first (A3's order), then the
+      account's lockout; a refusal by the client limit leaves the account's count and times unchanged; an attempt with
+      no such account counts against the client.
+    tests:
+      - kind: integration
+        plan: >-
+          Simultaneous wrong attempts from one client - no more passwords checked than the limit allows; a run of right
+          sign-ins never reaches the limit; an account's count unchanged by a client refusal; an unknown address counts.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      A12: the client is the address the configured number of proxy hops gives (TRUST_PROXY, default 0: the connection's
+      own address; a forwarded header is believed only for that many hops); an IPv6 address is counted by its /64
+      network; an IPv4 address mapped into IPv6 is counted as the IPv4 address.
+    tests:
+      - kind: unit
+        plan: The client key - IPv4, IPv6 in /64 (two addresses of one /64 share a key, of two networks do not), mapped IPv4.
+      - kind: integration
+        plan: With TRUST_PROXY 0 a forged X-Forwarded-For does not change the client; with 1 the last hop's address is the client.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      DR-12, A15: the limit's counts live in PostgreSQL (they survive a restart); rows whose window has passed are cleared
+      on a timer; a refusal by the limit writes no log line (nothing about sign-in attempts is recorded beyond the
+      account's own fields, QR-08b); a failure of the limit's store is never taken as a pass - the attempt ends on the
+      generic error page with no password checked and nothing changed; a point that cannot be given back after a sign-in
+      is logged as an error and the sign-in goes on; the per-account rule (W1) behaves as before - S-01.01.01, S-01.01.03
+      and S-01.01.04 tests still pass.
+    tests:
+      - kind: integration
+        plan: A new limiter over the same database sees the count; the clearing removes passed windows only; no log line on a refusal; a failing store, through the service and through the page; a failed give-back.
+      - kind: integration
+        plan: W1's sign-in and lockout tests unchanged and passing.
+    evidence: [test]
+out_of_scope:
+  - The suite's raised figure in ci/start-app.sh (gate pull request #131).
+  - Limits on account creation, password reset and password change - the build scope has none of these pages.
+rollback: >-
+  Revert the squashed commit: sign-in returns to the per-account lockout alone (W1). The table signin_client_limit stays
+  (0001) and its rows are harmless.
+data_checks: >-
+  No stored data changes shape; the limiter writes only signin_client_limit. The integration tests check that a client
+  refusal changes no account row.

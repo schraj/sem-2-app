@@ -1,6 +1,7 @@
 import { pino, type Logger } from "pino";
 import type { Config } from "../config.ts";
-import { createDb, type Database } from "../db/index.ts";
+import { createDb, createPool, type Database } from "../db/index.ts";
+import { createClientLimit, type ClientLimit } from "./client-limit.ts";
 import { createFormTokens, type FormTokens } from "./form-tokens.ts";
 import { createPasswordChecker, type PasswordChecker } from "./passwords.ts";
 import { createSessions, type Sessions } from "./sessions.ts";
@@ -13,11 +14,15 @@ export type Services = {
   passwords: PasswordChecker;
   sessions: Sessions;
   formTokens: FormTokens;
+  /** The per-client limit on failed sign-ins (A12, DR-12). */
+  clientLimit: ClientLimit;
 };
 
 export function createServices(config: Config): Services {
   const log = pino({ level: config.logLevel });
-  const db = createDb(config.databaseUrl);
+  // One pool: the query builder and the per-client limit share it, and closing the query builder ends it.
+  const pool = createPool(config.databaseUrl);
+  const db = createDb(pool);
   // The cookies are Secure when the configured site address is HTTPS, whatever a proxy says (DR-06).
   const cookies = { secret: config.sessionSecret, secure: config.siteUrl.protocol === "https:" };
   return {
@@ -27,6 +32,11 @@ export function createServices(config: Config): Services {
     passwords: createPasswordChecker(),
     sessions: createSessions(db, cookies),
     formTokens: createFormTokens(cookies),
+    clientLimit: createClientLimit(
+      pool,
+      { maxFailures: config.clientMaxFailures, windowSeconds: config.clientWindowMinutes * 60 },
+      log,
+    ),
   };
 }
 
