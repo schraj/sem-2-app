@@ -1,0 +1,20 @@
+<testsuites id="" name="" tests="7" failures="0" skipped="0" errors="0" time="13.697761999999999">
+<testsuite name="pending/page-frame.spec.ts" timestamp="2026-12-09T02:26:38.589Z" hostname="new" tests="1" failures="0" skipped="0" time="0.224" errors="0">
+<testcase name="[S-01.03.04] Help for a forgotten password › S-01.03.04 #1: sign-in says to email the contact address about a forgotten password" classname="pending/page-frame.spec.ts" time="0.224">
+</testcase>
+</testsuite>
+<testsuite name="pending/sign-in.spec.ts" timestamp="2026-12-09T02:26:38.589Z" hostname="new" tests="6" failures="0" skipped="0" time="13.148" errors="0">
+<testcase name="[S-01.01.01] Sign in with email address and password › S-01.01.01 #1a: the right address and password sign the member of staff in and show the seminar list @smoke" classname="pending/sign-in.spec.ts" time="0.666">
+</testcase>
+<testcase name="[S-01.01.01] Sign in with email address and password › S-01.01.01 #2, #3: the password must match exactly, and a sign-in sets the count of wrong passwords back to 0" classname="pending/sign-in.spec.ts" time="4.109">
+</testcase>
+<testcase name="[S-01.01.02] Email address matched without surrounding spaces or capitals › S-01.01.02 #1: spaces before and after the typed address are ignored" classname="pending/sign-in.spec.ts" time="0.623">
+</testcase>
+<testcase name="[S-01.01.02] Email address matched without surrounding spaces or capitals › S-01.01.02 #2: an address typed with capitals reaches the account" classname="pending/sign-in.spec.ts" time="0.628">
+</testcase>
+<testcase name="[S-01.01.03] Told when sign-in is refused › S-01.01.03 #1, #2: an unknown address, a wrong password and a locked-out account are all refused with the same message" classname="pending/sign-in.spec.ts" time="3.794">
+</testcase>
+<testcase name="[S-01.01.04] Locked out after five wrong passwords › S-01.01.04 #2: after five wrong passwords even the right password is refused" classname="pending/sign-in.spec.ts" time="3.328">
+</testcase>
+</testsuite>
+</testsuites>

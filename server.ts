@@ -11,11 +11,13 @@ const build = (await import(path.join(buildDir, "server", "index.js"))) as Serve
 // Taken from the build, so the context key is the very object the routes use.
 const {
   servicesContext,
+  clientAddressContext,
   notFoundContext,
   readConfig,
   ConfigError,
   createServices,
   closeServices,
+  testRoutes,
   healthAnswer,
   oldAddressAnswer,
   requestFields,
@@ -104,15 +106,23 @@ app.use((req, res, next) => {
 app.use("/assets", express.static(path.join(buildDir, "client", "assets"), { immutable: true, maxAge: "1y", index: false }));
 app.use(express.static(path.join(buildDir, "client"), { maxAge: "1h", index: false }));
 
+// The test-only routes exist only in test mode (APP_ENV=test on a loopback site address: A14, DR-15).
+if (config.testMode) {
+  app.use("/__test", testRoutes(services));
+  log.warn("test mode: the test-only routes under /__test are on");
+}
+
 app.all(
   "/{*splat}",
   createRequestHandler({
     // React Router's own check of a post's Origin accepts the configured site address too, so that it holds behind a
     // proxy that changes the Host header; the request middleware then refuses any other origin (A10, DR-16).
     build: { ...build, allowedActionOrigins: [config.siteUrl.host] },
-    getLoadContext(_req, res) {
+    getLoadContext(req, res) {
       const context = new RouterContextProvider();
       context.set(servicesContext, services);
+      // The address Express resolved through the trusted proxy hops ("trust proxy" above).
+      context.set(clientAddressContext, req.ip ?? "");
       if (res.locals.notFound) context.set(notFoundContext, res.locals.notFound);
       return context;
     },

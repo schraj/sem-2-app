@@ -8,12 +8,13 @@ import { servicesContext } from "./context.ts";
 import { errorFields, requestFields } from "./services/log.ts";
 
 // What server.ts takes from the build: the context keys must be the very objects the routes use.
-export { servicesContext, notFoundContext } from "./context.ts";
+export { clientAddressContext, servicesContext, notFoundContext } from "./context.ts";
 export { readConfig, ConfigError } from "./config.ts";
 export { createServices, closeServices } from "./services/index.ts";
 export { healthAnswer } from "./services/health.ts";
 export { errorFields, requestFields } from "./services/log.ts";
 export { oldAddressAnswer } from "./old-addresses.ts";
+export { testRoutes } from "./test-routes.ts";
 
 /**
  * Every error React Router catches in a request comes here, once, in place of its own console output (A15, QR-09): an
