@@ -1,0 +1,37 @@
+contract: sem2-bbi.2
+criteria:
+  - id: AC1
+    evidence:
+      - test: "test/integration/client-limit.test.ts::A12: QR-14b: once the limit is reached, a right password from that client is refused with the limit, and no password is checked"
+      - test: "test/integration/client-limit.test.ts::A12: QR-14b: another client is not affected by a client at its limit"
+      - test: "test/integration/client-limit.test.ts::A12: QR-14b: once the window has passed, the client signs in again"
+      - test: "test/unit/wording.test.ts::A12: the per-client limit's words (approved change, DR-12)"
+      - test: "test/routes/sign-in.test.tsx::A12: A17: a client over its limit is told so through the shared message, as an error, and nothing else is said"
+  - id: AC2
+    evidence:
+      - test: "test/integration/client-limit.test.ts::A12: A3: simultaneous wrong attempts from one client: no more passwords are checked than the limit allows"
+      - test: "test/integration/client-limit.test.ts::A12: a run of right sign-ins never reaches the limit: each gives its point back"
+      - test: "test/integration/client-limit.test.ts::A12: S-01.01.05: an attempt with no such account counts against the client"
+      - test: "test/integration/client-limit.test.ts::A3: A12: a refusal by the client limit leaves the account's count and moments unchanged"
+      - test: "test/integration/client-limit.test.ts::A3: A12: the per-account lockout still acts on its own figures below the client's limit"
+  - id: AC3
+    evidence:
+      - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 0: a forged X-Forwarded-For does not change the client"
+      - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 1: the address the one trusted proxy gives, the last in X-Forwarded-For, is the client"
+      - test: "test/unit/client-key.test.ts::A12: an IPv4 address is its own key"
+      - test: "test/unit/client-key.test.ts::A12: an IPv6 address is counted by its /64 network"
+      - test: "test/unit/client-key.test.ts::A12: two addresses of one /64 share a key; addresses of two networks do not"
+      - test: "test/unit/client-key.test.ts::A12: an IPv4 address mapped into IPv6 is counted as the IPv4 address"
+      - test: "test/unit/client-key.test.ts::A12: a connection without an address, or with text that is not one, still has a key"
+  - id: AC4
+    evidence:
+      - test: "test/integration/client-limit.test.ts::A12: DR-12: the count is kept in PostgreSQL: a new limiter over the same database sees it"
+      - test: "test/integration/client-limit.test.ts::A12: DR-12: a timer clears the rows whose window ended more than an hour before, and keeps the rest"
+      - test: "test/integration/client-limit.test.ts::A15: A12: a refusal by the limit is logged in one line, with the client's key and neither the typed address nor the password"
+      - test: "test/integration/sign-in.test.ts::A3: QR-01: the fifth wrong password locks the account; the right password is then refused unchecked, and not counted"
+      - test: "test/integration/sign-in.test.ts::A3: QR-01: 15 minutes after the last wrong password the right password signs in again"
+      - test: "test/unit/sign-in.test.ts::A3: QR-01: at the limit, a last wrong password 14:59 old locks the account: refused without a check"
+      - test: "test/unit/sign-in.test.ts::A3: QR-01: at the limit, a last wrong password 15:00 old no longer locks: the password is checked"
+      - test: "test/unit/sign-in.test.ts::A3: QR-01: one nanosecond before 15:00 the account is still locked"
+      - artifact: .agent/artifacts/w2-new-target-sign-in.xml
+      - note: "W1 behaves as before with the limit in place: its unit and integration tests pass unchanged, and the artifact is the pending sign-in tests (S-01.01.01-04 with their 18 deliberate wrong passwords, S-01.03.04) passing on the new target with ci/start-app.sh's suite figure (#131); they are compared with legacy when their file moves (W4, #132)."
