@@ -259,7 +259,7 @@ describe("S-01.03.06: addresses that name no page", () => {
     }
   });
 
-  it("S-01.03.06 #1: a form sent to an address that names no page gets the same answer, and is not logged as an error", async () => {
+  it("S-01.03.06 #1: a form sent to an address that names no page gets the not-found words, and is not logged as an error", async () => {
     const browser = new Browser(up.url);
     await browser.open("/sign-in"); // for a form token
     const from = up.output().length;
