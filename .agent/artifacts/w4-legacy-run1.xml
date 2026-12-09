@@ -1,0 +1,84 @@
+<testsuites id="" name="" tests="13" failures="1" skipped="0" errors="0" time="13.792609">
+<testsuite name="specs/booking-capacity.spec.ts" timestamp="2026-12-09T02:22:05.078Z" hostname="legacy" tests="1" failures="1" skipped="0" time="1.107" errors="0">
+<testcase name="[S-02.02.05] A seminar&apos;s capacity › S-02.02.05 #1b, #2: a seminar the list shows &quot;Full&quot; refuses a booking as full, and nothing is booked" classname="specs/booking-capacity.spec.ts" time="1.107">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/specs-booking-capacity--S--f1169--full-and-nothing-is-booked-legacy/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/specs-booking-capacity--S--f1169--full-and-nothing-is-booked-legacy/error-context.md]]
+
+[[ATTACHMENT|../../test-results/specs-booking-capacity--S--f1169--full-and-nothing-is-booked-legacy/trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toEqual(expected) // deep equality" type="expect.toEqual">
+<![CDATA[  [legacy] › specs/booking-capacity.spec.ts:14:3 › [S-02.02.05] A seminar's capacity › S-02.02.05 #1b, #2: a seminar the list shows "Full" refuses a booking as full, and nothing is booked 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Sorry, this seminar is full.",
+    +   "Thank you, your place is booked. A confirmation has been sent to li.wei@example.org.",
+      ]
+
+      20 |     await driver.signIn(address, password);
+      21 |     await driver.bookPlace(seminar, uniq('e02-b09'));
+    > 22 |     expect(await driver.readMessages()).toEqual([FULL]);
+         |                                         ^
+      23 |     // Nothing was booked: a second try is refused as full again, not as already booked.
+      24 |     await driver.bookPlace(seminar, uniq('e02-b09'));
+      25 |     expect(await driver.readMessages()).toEqual([FULL]);
+        at /Volumes/Jeremy SSD/arm-workspaces/sem-2-app-workspace/build-3/e2e/specs/booking-capacity.spec.ts:22:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/specs-booking-capacity--S--f1169--full-and-nothing-is-booked-legacy/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/specs-booking-capacity--S--f1169--full-and-nothing-is-booked-legacy/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/specs-booking-capacity--S--f1169--full-and-nothing-is-booked-legacy/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/specs-booking-capacity--S--f1169--full-and-nothing-is-booked-legacy/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="specs/frame/site-name.spec.ts" timestamp="2026-12-09T02:22:05.078Z" hostname="legacy" tests="1" failures="0" skipped="0" time="0.241" errors="0">
+<testcase name="[S-01.03.01] Site name and page title › S-01.03.01 #3: with the seed data the site name is &quot;Staff Development Seminars&quot; and the list is titled &quot;Seminars - Staff Development Seminars&quot; @smoke" classname="specs/frame/site-name.spec.ts" time="0.241">
+</testcase>
+</testsuite>
+<testsuite name="specs/page-frame.spec.ts" timestamp="2026-12-09T02:22:05.078Z" hostname="legacy" tests="3" failures="0" skipped="0" time="2.055" errors="0">
+<testcase name="[S-01.03.02] See who is signed in › S-01.03.02 #1a: the pages say &quot;Signed in as&quot; with the account&apos;s name, and stop saying it once signed out" classname="specs/page-frame.spec.ts" time="0.984">
+</testcase>
+<testcase name="[S-01.03.03] Contact address in the footer › S-01.03.03 #1: every page ends with the contact line and the seed&apos;s contact address" classname="specs/page-frame.spec.ts" time="0.887">
+</testcase>
+<testcase name="[S-01.03.04] Help for a forgotten password › S-01.03.04 #1: sign-in says to email the contact address about a forgotten password" classname="specs/page-frame.spec.ts" time="0.184">
+</testcase>
+</testsuite>
+<testsuite name="specs/sign-in.spec.ts" timestamp="2026-12-09T02:22:05.078Z" hostname="legacy" tests="7" failures="0" skipped="0" time="8.771" errors="0">
+<testcase name="[S-01.01.01] Sign in with email address and password › S-01.01.01 #1a: the right address and password sign the member of staff in and show the seminar list @smoke" classname="specs/sign-in.spec.ts" time="0.388">
+</testcase>
+<testcase name="[S-01.01.01] Sign in with email address and password › S-01.01.01 #2, #3: the password must match exactly, and a sign-in sets the count of wrong passwords back to 0" classname="specs/sign-in.spec.ts" time="2.434">
+</testcase>
+<testcase name="[S-01.01.02] Email address matched without surrounding spaces or capitals › S-01.01.02 #1: spaces before and after the typed address are ignored" classname="specs/sign-in.spec.ts" time="0.401">
+</testcase>
+<testcase name="[S-01.01.02] Email address matched without surrounding spaces or capitals › S-01.01.02 #2: an address typed with capitals reaches the account" classname="specs/sign-in.spec.ts" time="0.4">
+</testcase>
+<testcase name="[S-01.01.03] Told when sign-in is refused › S-01.01.03 #1, #2: an unknown address, a wrong password and a locked-out account are all refused with the same message" classname="specs/sign-in.spec.ts" time="2.237">
+</testcase>
+<testcase name="[S-01.01.04] Locked out after five wrong passwords › S-01.01.04 #2: after five wrong passwords even the right password is refused" classname="specs/sign-in.spec.ts" time="2.039">
+</testcase>
+<testcase name="[S-01.01.07] An account marked inactive can still sign in › S-01.01.07 #2, #3: an account marked inactive signs in and books a place like any other" classname="specs/sign-in.spec.ts" time="0.872">
+</testcase>
+</testsuite>
+<testsuite name="specs/sign-out.spec.ts" timestamp="2026-12-09T02:22:05.078Z" hostname="legacy" tests="1" failures="0" skipped="0" time="0.961" errors="0">
+<testcase name="[S-01.02.01] Sign out › S-01.02.01 #1: after signing out no page treats the person as signed in, and booking asks for sign-in again" classname="specs/sign-out.spec.ts" time="0.961">
+</testcase>
+</testsuite>
+</testsuites>

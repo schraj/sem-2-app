@@ -68,11 +68,16 @@ criteria:
   - id: AC5
     text: >-
       The spec files whose tests need nothing beyond booking and its mail move from e2e/pending into e2e/specs with their
-      allow-list entries removed (sign-in, sign-out, page-frame, and the booking tests that do not cancel), and pass on
-      the new target; the booking page passes the accessibility scan and the stylesheet check.
+      allow-list entries removed (sign-in, sign-out, page-frame), and pass on the new target; the files that also hold a
+      test that cancels (booking, confirmation-mail, seminar-list) stay pending for W6, and their other tests pass on the
+      new target; B-09's comparison test fails on legacy, as its exception says; the booking page passes the
+      accessibility scan and the stylesheet check in each of its states.
     tests:
       - kind: e2e
-        plan: The whole suite on the new target; the legacy job on this pull request; e2e/checks over the booking page's states.
+        plan: >-
+          The whole suite on the new target and the legacy job on this pull request; the pending tests that do not cancel
+          on the new target locally (artifact); the suite on legacy three times locally (artifacts); e2e/checks over the
+          booking page's states.
     evidence: [test]
 rollback: >-
   Revert the pull request. No migration is added (bookings and their columns exist since 0001). Bookings made by this
