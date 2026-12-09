@@ -116,3 +116,13 @@ lines below; the reviewer, not the author, gives the class.
   on Q-01 (#2) and the closing review's review-claude-08 (#157).
 - **Sections changed:** A3, A8, §2 (the requirements table), §5 (the data model), the assumptions list
 - **Reviewer's class:** `stronger` (PR #165 review 6271220011)
+
+## 7. `4be568c`: the merge of main into #164, joining entries 5 and 6
+
+- **Approved:** as entries 5 and 6 quote them; this merge adds no wording of its own.
+- **Built now:** `docs/system-design.md` holds both changes: DR-17 in the decisions table, §6.1, A6 and §18 (entry 5),
+  and the inactive account in A3, A8, §2, §5 and the assumptions list (entry 6). Git joined them without a conflict in
+  that file; the only conflict, in this log, kept both entries.
+- **Why, and who found it:** the branch had to be brought up to date with `main` after #165 merged; the design-change
+  check counts a merge that takes changes from both sides of one design file as a change of its own.
+- **Sections changed:** A3, A6, A8, §2, §5, §6.1, §18, the decisions table, the assumptions list
