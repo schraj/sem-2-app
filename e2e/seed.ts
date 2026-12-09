@@ -34,13 +34,13 @@
 // | pending/seminar-list.spec.ts     | S-02.01.03 #2, #3       | Research Data Management, Presenting with Confidence, Ethics in Fieldwork | reads their places: needs the seed's counts on the first two (nobody may book them) |
 // | pending/seminar-list.spec.ts     | S-02.01.03 #2, #3       | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
 // | pending/seminar-list.spec.ts     | S-02.01.03 #1, #4a      | Li Wei × Copyright for Teaching    | books, then cancels by the mail's link (counts relative to before) |
-// | specs/booking-capacity.spec.ts   | S-02.02.05 #1b, #2      | Li Wei × Ethics in Fieldwork       | refused (full) on the new target; on legacy, run before any given, books (B-09) and leaves it over capacity |
 // | pending/booking.spec.ts          | S-02.02.01 #1a          | Anna Berg; Copyright for Teaching  | opens the booking as a visitor, then signs in and opens it; reads its places (relative) |
 // | pending/booking.spec.ts          | S-02.02.02 #1a…#5, #2   | Anna Berg; Copyright for Teaching, Open Access Publishing | opens the booking pages only (needs their seed details) |
 // | pending/booking.spec.ts          | S-02.02.03 #2, #3       | Anna Berg; Research Data Management | tries to book: closed, nothing made            |
 // | pending/booking.spec.ts          | S-02.02.04 #1a, #3      | Anna Berg × Statistics Refresher   | refused: holds a seed booking (needs it live)  |
 // | pending/booking.spec.ts          | S-02.02.04 #1a, #3      | David Mills × Statistics Refresher | books                                          |
 // | pending/booking.spec.ts          | S-02.02.04 #2           | Sarah Jones × Copyright for Teaching | books, cancels by the mail's link, books again |
+// | pending/booking.spec.ts          | S-02.02.05 #1b, #2      | Li Wei × Ethics in Fieldwork       | refused (full) on the new target; on legacy it books (B-09) and leaves it over capacity: must be the first test of the run to touch the seminar |
 // | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
 // | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Fiona Grant × Ethics in Fieldwork; Anna Berg × Ethics | refused (full; already booked): nothing made |
 // | pending/booking.spec.ts          | S-02.02.06 #5           | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
@@ -60,11 +60,12 @@
 // | checks/pages.ts (after the suite, new target only) | booking, full | Fiona Grant × Ethics in Fieldwork | refused (full): nothing made |
 // | checks/pages.ts (after the suite, new target only) | booking, booked | Anna Berg × Copyright for Teaching, Open Access Publishing | books (one each check); the suite no longer reads them |
 //
-// Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by four tests. specs/booking-capacity.spec.ts
-// must run before all of them (its file sorts first): on legacy it then books Li Wei's place (the B-09 defect it shows).
-// Otherwise the first given in a run books Helen Cho's place (legacy takes one booking more than the capacity, docs/differences.md row 5); the later ones
+// Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by four tests. The B-09 test in
+// booking.spec.ts (S-02.02.05 #1b, #2) runs before all of them: its file sorts before every other file that uses the
+// seminar, and it comes before the file's own givens. On legacy it books Li Wei's place (the B-09 defect it shows); the
+// first given then finds the seminar over capacity already. Without it, the first given in a run books Helen Cho's place (legacy takes one booking more than the capacity, docs/differences.md row 5); the later ones
 // are refused and leave it so. Ethics in Fieldwork then has 5 live bookings for the rest of the run: nobody may cancel
-// one, and nobody may book it but Helen Cho through that given. Anna Berg's seed bookings on Statistics Refresher and
+// one, and nobody may book it but Li Wei in the B-09 test and Helen Cho through that given. Anna Berg's seed bookings on Statistics Refresher and
 // Ethics in Fieldwork must stay live. No test types a wrong password in E-02 or E-03.
 //
 // Cancelling (E-03): every test cancels only the booking it made itself, by the link of its own confirmation mail,

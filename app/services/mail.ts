@@ -49,7 +49,8 @@ export function createMailer(smtp: Config["smtp"], log: Logger): Mailer {
         return true;
       } catch (e) {
         const err = e as { message?: unknown; code?: unknown; responseCode?: unknown };
-        // Only what says why: never the error object itself, which may carry the message being sent.
+        // Only what says why: never the error object itself, which may carry the message being sent. The relay's
+        // message can name the recipient's address; it never carries the body or the cancel key (A15).
         log.error(
           { ...about, error: { message: String(err.message ?? e), code: err.code, responseCode: err.responseCode } },
           "the confirmation mail could not be sent",

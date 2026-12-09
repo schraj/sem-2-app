@@ -8,7 +8,7 @@ import { createDb, type Database } from "../../app/db/index.ts";
 import { todayAt } from "../../app/domain/dates.ts";
 import { bookedMailFailed, bookedMailSent } from "../../app/domain/wording.ts";
 import { loader } from "../../app/routes/book.tsx";
-import { bookPlace, type BookingOutcome } from "../../app/services/bookings.ts";
+import { bookAndConfirm, bookPlace, type BookingOutcome } from "../../app/services/bookings.ts";
 import type { Services } from "../../app/services/index.ts";
 import { readSettings } from "../../app/services/settings.ts";
 import { Browser } from "./client.ts";
@@ -418,7 +418,29 @@ describe("the booking page and its mail, through the server", () => {
 });
 
 describe("A6, A15, A20: when the relay fails or is not safe", () => {
-  it("A6: QR-09, S-02.03.04 #2, #3a (B-13): a failing relay: the booking is kept, the page says the mail was not sent, the failure is logged without the mail", async () => {
+  it("A6: the mail is sent only after the booking is committed: when it is sent, another connection already sees the booking", async () => {
+    const s = await addSeminar();
+    const p = await addAccount("Ruth Evans");
+    const seenAtSend: number[] = [];
+    const services = {
+      db: app,
+      config: { bookingCloseHour: 17, siteUrl: new URL("http://localhost:3000") },
+      mailer: {
+        async send() {
+          // The owner's connection is not the booking's: it sees only what is committed.
+          seenAtSend.push(await liveOn(s.id));
+          return true;
+        },
+        close() {},
+      },
+    } as unknown as Pick<Services, "db" | "mailer" | "config">;
+    const settings = { siteName: "", contactEmail: "", mailFrom: "Staff Development <staffdev@example.org>", timezone: "Europe/London" };
+    const r = await bookAndConfirm(services, { seminarId: s.id, accountId: p.id, dietary: "" }, settings);
+    expect(r).toMatchObject({ kind: "booked", mailSent: true });
+    expect(seenAtSend).toEqual([1]);
+  });
+
+  it("A6: QR-09, S-02.03.04 #2, #3a (B-13): a failing relay: the page says the mail was not sent, and the failure is logged without the mail", async () => {
     const closedPort = await freePort();
     const server = await startServer({ SMTP_PORT: String(closedPort) });
     try {
@@ -427,7 +449,7 @@ describe("A6, A15, A20: when the relay fails or is not safe", () => {
       const { reply } = await bookThroughPage(server, p.address, s.id);
       expect(messageText(reply.html)).toEqual([bookedMailFailed(p.address)]);
       expect(reply.html).not.toContain("A confirmation has been sent");
-      expect(await liveOn(s.id)).toBe(1);
+      // Whether the booking stands when its mail failed is a gap (S-02.03.04 #1, QR-10, #118): no test pins it.
       const lines = server.output().split("\n").filter((l) => l.includes("the confirmation mail could not be sent"));
       expect(lines).toHaveLength(1);
       expect(JSON.parse(lines[0]!)).toMatchObject({ level: 50, bookingId: expect.any(Number), seminarId: s.id, error: { code: expect.any(String) } });

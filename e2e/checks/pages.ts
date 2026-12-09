@@ -55,6 +55,10 @@ export const pages: ScannedPage[] = [
     name: 'booking, booked',
     as: 'Member of staff',
     // Each check that opens this state books a seminar of its own, so that each sees a booking made, not a refusal.
-    open: async (_page, driver) => driver.bookPlace(toBook.shift() ?? seminars.statisticsRefresher, 'sem-2-checks-booked'),
+    open: async (_page, driver) => {
+      await driver.bookPlace(toBook.shift() ?? seminars.statisticsRefresher, 'sem-2-checks-booked');
+      const said = await driver.readMessages();
+      if (!said[0]?.startsWith('Thank you, your place is booked.')) throw new Error(`setup: the booked state was not reached: ${JSON.stringify(said)}`);
+    },
   },
 ];

@@ -123,6 +123,26 @@ test.describe('[S-02.02.04] One place per person', () => {
 });
 
 test.describe('[S-02.02.05] A seminar\'s capacity', () => {
+  // B-09 (docs/differences.md row 5): legacy takes one booking more than the capacity, and fails this test while the
+  // seminar's live bookings equal its capacity; its entry in e2e/parity-exceptions.yaml says so. It must be the first
+  // test in the run to touch Ethics in Fieldwork: on legacy it then books Li Wei's place, which leaves the seminar over
+  // its capacity as givenSeminarOverCapacity would (e2e/seed.ts). This file sorts before every other file that uses
+  // the seminar, and no earlier test in it does.
+  test('S-02.02.05 #1b, #2: a seminar the list shows "Full" refuses a booking as full, and nothing is booked', async ({ driver }) => {
+    const seminar = s.ethicsInFieldwork.title;
+    await driver.openSeminarList();
+    expect((await driver.readSeminarList()).find((row) => row.title === seminar)?.places).toBe('Full');
+
+    const { address, password } = accounts.liWei;
+    await driver.signIn(address, password);
+    await driver.bookPlace(seminar, uniq('e02-b09'));
+    expect(await driver.readMessages()).toEqual([FULL]);
+    // Nothing was booked: a second try is refused as full again, not as already booked.
+    await driver.bookPlace(seminar, uniq('e02-b09'));
+    expect(await driver.readMessages()).toEqual([FULL]);
+    await driver.signOut();
+  });
+
   test('S-02.02.05 #1a, #3: on a seminar over its capacity a booking is refused as full and nothing is booked, and someone already booked on it is told that first', async ({ driver }) => {
     const seminar = s.ethicsInFieldwork.title;
     await driver.givenSeminarOverCapacity(seminar, accounts.helenCho);
