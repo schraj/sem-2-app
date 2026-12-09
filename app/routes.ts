@@ -7,4 +7,5 @@ export default [
   route("sign-in", "routes/sign-in.tsx"),
   route("sign-out", "routes/sign-out.tsx"),
   route("seminars/:id/book", "routes/book.tsx"),
+  route("bookings/:key/cancel", "routes/cancel.tsx"),
 ] satisfies RouteConfig;

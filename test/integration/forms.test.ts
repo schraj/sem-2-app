@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
 import { RouterContextProvider, type ServerBuild } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +19,8 @@ let owner: Database;
 let server: RunningServer;
 let build: ServerBuild;
 const ANNA = "anna.berg@example.org";
+/** The cancel key of the booking the cancel form's checks post to (DR-07's form). */
+const CANCEL_KEY = randomBytes(32).toString("base64url");
 
 /** Every stored record, apart from when a session ends (which every request with a session moves on, A10). */
 async function snapshot() {
@@ -40,6 +43,8 @@ const POSTS: Record<string, { path: string; fields: Record<string, string> }> = 
   "routes/sign-out": { path: "/sign-out", fields: {} },
   // Seminar 1 is open (beforeAll), and Anna Berg holds no place on it until a post is accepted.
   "routes/book": { path: "/seminars/1/book", fields: { dietary: "sem-2-forms" } },
+  // Another person's live booking on seminar 1, whose link CANCEL_KEY is (beforeAll); nobody needs an account to cancel.
+  "routes/cancel": { path: `/bookings/${CANCEL_KEY}/cancel`, fields: {} },
 };
 
 /** The route pattern of every route of the build, written from the root. */
@@ -64,6 +69,11 @@ beforeAll(async () => {
   await owner.insertInto("accounts").values({ email: ANNA, password_hash: hash, name: "Anna Berg" }).execute();
   const inAMonth = todayAt(Temporal.Now.instant(), "Europe/London").add({ days: 30 }).toString();
   await owner.insertInto("seminars").values({ title: "sem-2-forms seminar", seminar_date: inAMonth, start_time: "10:00", room: "Room 1" }).execute();
+  const other = await owner.insertInto("accounts").values({ email: "sem-2-forms-other@example.org", password_hash: hash, name: "Other" }).returning("id").executeTakeFirstOrThrow();
+  await owner
+    .insertInto("bookings")
+    .values({ seminar_id: 1, account_id: other.id, name: "Other", dietary: "", cancel_key_hash: createHash("sha256").update(CANCEL_KEY).digest() })
+    .execute();
   build = (await import(path.resolve("build/server/index.js"))) as ServerBuild;
   server = await startServer();
 });
