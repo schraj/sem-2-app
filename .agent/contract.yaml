@@ -1,93 +1,29 @@
-item: sem2-0jm
-title: "Part review fixes: cancelling under one lock, the timezone warning, absolute request lines, tests that now bite, and economy"
-tier: full
+item: sem2-6qh
+title: "A server whose port is taken stops with an error, and the integration tests' servers find a free port"
+tier: light
 tier_reason: >-
-  Fixes from the part review (stage 9) of the reviewer's audit, bite checks and economy report. Cancelling now reads and
-  decides under the booking's row lock in one transaction (A1, A5: what is stored, a commitment); the
-  request middleware logs a timezone setting that names no zone (A2, DR-09); the server answers 400 to a request line
-  that names a whole address instead of a path, where it answered 500 (A15, a commitment); a test of the cancel key's
-  randomness (QR-23, DR-07). Comparison specs made to bite: S-02.03.01 #1 and #5 read every mail the catcher holds, not only the account's;
-  S-02.02.06 #5 books twice; the new driver's over-capacity setup no longer reads the result the spec asserts.
-  Economy: dead exports removed, one meta helper for page titles, one date reader shared by both drivers, PostForm takes
-  only what it uses. Touches app/services/cancelling.ts, app/middleware.ts, app/domain/dates.ts, server.ts, app/routes
-  (meta only), app/ui, e2e/drivers, two spec files, and tests. No migration.
-stories: [S-03.01.03, S-03.01.05, S-02.03.01, S-02.02.06, S-02.01.01]
-design: [A1, A2, A5, A10, A11, A15, A17, A19]
-design_approval: "#122"
+  One defect in server.ts and the test helper it showed up in. Express 5 passes a failure to listen (EADDRINUSE) to the
+  listen callback, so server.ts logged "listening" and then ended with exit 0 without serving: it now logs the error
+  and exits 1 (A15: a failure is logged, never hidden). The integration tests' startServer chose a port that another
+  file's server could take first, which made test/integration/health.test.ts fail now and then; it now chooses again
+  when the server names EADDRINUSE. Touches server.ts (the listen callback) and test/integration only.
+stories: []
+design: [A15]
 criteria:
   - id: AC1
     text: >-
-      A1, A5: confirming a cancellation reads the booking and decides whether it may be cancelled under the booking's
-      row lock, in the same transaction as the change, so the decision and the stored cancellation moment cannot
-      disagree; on the seminar's own date it is still set once and nothing else changes.
+      A15: when the port is taken, the server logs an error naming EADDRINUSE and ends with exit status 1; it never
+      logs that it is listening.
     tests:
       - kind: integration
-        plan: test/integration/cancelling.test.ts, the confirming tests against PostgreSQL; bite shown by breaking the date rule.
+        plan: test/integration/server.test.ts holds the port with another listener and starts the server on it; failed first with exit 0.
     evidence: [test]
   - id: AC2
     text: >-
-      A2, DR-09: a timezone setting that names no zone is logged once as a warning per value, and Europe/London is
-      used.
+      The integration tests start their servers without failing when another file's server takes the port first.
     tests:
       - kind: integration
-        plan: test/integration/seminar-list.test.ts, three requests with a bad setting, one warning line.
-    evidence: [test]
-  - id: AC3
-    text: >-
-      A15: a request line that names a whole address (absolute form, or "*") instead of a path answers 400 and is not
-      logged as an error.
-    tests:
-      - kind: integration
-        plan: test/integration/operations.test.ts, raw request lines over a socket; failed first with 500.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      QR-23, DR-07: each booking's cancel key is 256 bits taken from the cryptographic random source and nothing else,
-      and no two are alike.
-    tests:
-      - kind: unit
-        plan: test/unit/booking.test.ts; bite shown with a 16-byte key.
-    evidence: [test]
-  - id: AC5
-    text: >-
-      S-02.03.01 #1, #5 and S-02.02.06 #5 keep passing on both applications with the stronger reading: exactly one
-      mail in the whole catcher for a booking, none for a refusal, and a second over-capacity booking refused as full.
-    tests:
-      - kind: e2e
-        plan: The two spec files on the new target, and the whole legacy suite three times before the change.
+        plan: The whole integration suite run five times in a row locally, where the health file failed about one run in seven before.
     evidence: [test, artifact]
-  - id: AC6
-    text: >-
-      Regression: every page still sends no script and its title (A11, A17); the whole suite and the checks pass on a
-      fresh database.
-    tests:
-      - kind: integration
-        plan: test/integration/server.test.ts, and the whole new-target suite and checks.
-    evidence: [test]
-  - id: AC7
-    text: >-
-      A10, QR-20: a form post that carries no token cookie changes nothing on any page with a form, whatever token
-      field and Origin it sends.
-    tests:
-      - kind: integration
-        plan: test/integration/forms.test.ts over every route with an action; bite shown by skipping the check when no cookie is sent.
-    evidence: [test]
-  - id: AC8
-    text: >-
-      A19: the organisation's values come from the configuration only (rows in the settings table that name them
-      change nothing), and no tracked settings file, workflow, script or document writes a password, secret or key in
-      plain words.
-    tests:
-      - kind: integration
-        plan: test/integration/booking.test.ts, rows named for the values put in the settings table and a booking whose outcome they would change; bite shown by reading one where the booking is decided.
-      - kind: unit
-        plan: test/unit/repository-secrets.test.ts over the tracked files; bite shown by a plain relay password in .env.example.
-    evidence: [test]
 out_of_scope:
-  - The design document's corrections and their design-change entries, the audit, the bite table and the trace (a documents pull request).
-  - The IPv6 parser, the password-check semaphore and the date conversion in the services, which the economy report named and the design justifies.
-rollback: >-
-  Revert the squashed commit: cancelling goes back to a read outside the lock with a conditional update and one retry;
-  the timezone warning and the 400 disappear (a whole-address request line answers 500 again). No data changes.
-data_checks:
-  - A refused cancellation changes no row; a confirmed one sets cancelled_at once and nothing else (the integration tests read the row back).
+  - Any other start-up failure; configuration errors already stop the server with exit 1 (A19 tests).
