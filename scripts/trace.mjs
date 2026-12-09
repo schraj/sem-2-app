@@ -97,6 +97,7 @@ function biteCell(id) {
 
 // Checks that hold an id but are not tests, so no JUnit report carries them.
 const OTHER_CHECKS = new Map([
+  ["A16", "Also held by the lint (`eslint.config.js`): dates are written by the domain's one date writer, which no test can show for every page."],
   ["A19", "Also held by the secret scan of the whole history in CI (`.github/workflows/ci.yml`, job `backend`, step \"secret scan of the repository\"), which is not a test and so has no row here."],
 ]);
 
