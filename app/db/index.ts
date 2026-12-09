@@ -11,9 +11,13 @@ pg.types.setTypeParser(20, (v: string) => Number(v));
 
 export type Database = Kysely<DB>;
 
-/** A connection pool and query builder for `url`. Close it with `db.destroy()`. */
-export function createDb(url: string, options: { max?: number } = {}): Database {
-  return new Kysely<DB>({
-    dialect: new PostgresDialect({ pool: new pg.Pool({ connectionString: url, max: options.max ?? 10 }) }),
-  });
+/** A connection pool for `url`, for a service that needs the pool itself (the per-client limit, DR-12). */
+export function createPool(url: string, options: { max?: number } = {}): pg.Pool {
+  return new pg.Pool({ connectionString: url, max: options.max ?? 10 });
+}
+
+/** A query builder over a new pool for `url`, or over `pool`. Close it with `db.destroy()`, which ends the pool. */
+export function createDb(urlOrPool: string | pg.Pool, options: { max?: number } = {}): Database {
+  const pool = typeof urlOrPool === "string" ? createPool(urlOrPool, options) : urlOrPool;
+  return new Kysely<DB>({ dialect: new PostgresDialect({ pool }) });
 }

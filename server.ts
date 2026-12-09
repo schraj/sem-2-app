@@ -9,7 +9,7 @@ import { RouterContextProvider, type ServerBuild } from "react-router";
 const buildDir = path.join(import.meta.dirname, "build");
 const build = (await import(path.join(buildDir, "server", "index.js"))) as ServerBuild;
 // Taken from the build, so the context key is the very object the routes use.
-const { servicesContext, readConfig, ConfigError, createServices, closeServices } = build.entry.module as unknown as typeof import("./app/entry.server.tsx");
+const { servicesContext, clientAddressContext, readConfig, ConfigError, createServices, closeServices } = build.entry.module as unknown as typeof import("./app/entry.server.tsx");
 
 let config;
 try {
@@ -82,9 +82,11 @@ app.all(
     // React Router's own check of a post's Origin accepts the configured site address too, so that it holds behind a
     // proxy that changes the Host header; the request middleware then refuses any other origin (A10, DR-16).
     build: { ...build, allowedActionOrigins: [config.siteUrl.host] },
-    getLoadContext() {
+    getLoadContext(req) {
       const context = new RouterContextProvider();
       context.set(servicesContext, services);
+      // The address Express resolved through the trusted proxy hops ("trust proxy" above).
+      context.set(clientAddressContext, req.ip ?? "");
       return context;
     },
   }),

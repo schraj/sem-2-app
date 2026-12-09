@@ -7,11 +7,14 @@ export class Browser {
   readonly cookies = new Map<string, string>();
   readonly base: string;
   readonly origin: string;
+  /** Headers sent with every request, as a proxy in front of the server would add them (X-Forwarded-For). */
+  readonly headers: Record<string, string>;
 
   /** `origin` is what the browser sends as Origin on a post: the site address it was opened at. */
-  constructor(base: string, origin = base) {
+  constructor(base: string, origin = base, headers: Record<string, string> = {}) {
     this.base = base;
     this.origin = origin;
+    this.headers = headers;
   }
 
   private cookieHeader(): string {
@@ -33,7 +36,7 @@ export class Browser {
   }
 
   async get(path: string): Promise<Reply> {
-    const res = await fetch(new URL(path, this.base), { redirect: "manual", headers: { Cookie: this.cookieHeader() } });
+    const res = await fetch(new URL(path, this.base), { redirect: "manual", headers: { ...this.headers, Cookie: this.cookieHeader() } });
     const setCookies = this.keep(res);
     return { status: res.status, location: res.headers.get("location"), setCookies, html: await res.text() };
   }
@@ -47,7 +50,7 @@ export class Browser {
     const body = new URLSearchParams(fields);
     const token = options.token === undefined ? this.lastToken : options.token;
     if (token !== null && token !== undefined) body.set("form_token", token);
-    const headers: Record<string, string> = { Cookie: this.cookieHeader(), "Content-Type": "application/x-www-form-urlencoded" };
+    const headers: Record<string, string> = { ...this.headers, Cookie: this.cookieHeader(), "Content-Type": "application/x-www-form-urlencoded" };
     const origin = options.origin === undefined ? this.origin : options.origin;
     if (origin !== null) headers.Origin = origin;
     const res = await fetch(new URL(path, this.base), { method: "POST", redirect: "manual", headers, body });
