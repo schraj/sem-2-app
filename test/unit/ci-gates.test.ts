@@ -26,7 +26,9 @@ describe("ci/e2e-plan.mjs: when the legacy suite runs", () => {
   });
 });
 
-describe("ci/legacy-verdict.py: a legacy failure passes only as an approved difference", () => {
+describe("ci/legacy-verdict.py: a legacy failure passes only as an approved difference", { timeout: 60_000 }, () => {
+  // Each case starts `uv run`, which resolves the script's dependencies on a cold runner first (11.8 s once in CI):
+  // the time limit is for that, not a retry.
   const run = (args: string[]) => {
     try {
       return { code: 0, out: execFileSync("uv", ["run", "--quiet", "ci/legacy-verdict.py", ...args], { encoding: "utf8", stdio: "pipe" }) };
