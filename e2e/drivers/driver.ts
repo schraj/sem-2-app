@@ -125,6 +125,11 @@ export interface Driver {
   readMail(seminarTitle: string, recipient?: string): Promise<Mail[]>;
   /** Follows a cancel link from a confirmation mail, as found in the mail. */
   openCancellation(cancelLink: string): Promise<void>;
+  /**
+   * Opens a cancel address of this application that names no booking, as a person would whose link was mistyped or
+   * cut short.
+   */
+  openCancellationOfNoBooking(): Promise<void>;
   /** Reads the cancellation the page now shown offers. */
   readCancellation(): Promise<Cancellation>;
   /**

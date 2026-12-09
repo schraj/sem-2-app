@@ -39,7 +39,7 @@
 // | specs/booking.spec.ts            | S-02.02.03 #2, #3       | Anna Berg; Research Data Management | tries to book: closed, nothing made            |
 // | specs/booking.spec.ts            | S-02.02.04 #1a, #3      | Anna Berg × Statistics Refresher   | refused: holds a seed booking (needs it live)  |
 // | specs/booking.spec.ts            | S-02.02.04 #1a, #3      | David Mills × Statistics Refresher | books                                          |
-// | specs/booking.spec.ts            | S-02.02.04 #2           | Sarah Jones × Copyright for Teaching | books, cancels by the mail's link, books again |
+// | specs/booking.spec.ts            | S-02.02.04 #2, S-03.01.03 #5 | Sarah Jones × Copyright for Teaching | books, cancels by the mail's link, books again |
 // | specs/booking.spec.ts            | S-02.02.05 #1b, #2      | Li Wei × Ethics in Fieldwork       | refused (full) on the new target; on legacy it books (B-09) and leaves it over capacity: must be the first test of the run to touch the seminar |
 // | specs/booking.spec.ts            | S-02.02.05 #1a, #3      | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
 // | specs/booking.spec.ts            | S-02.02.05 #1a, #3      | Fiona Grant × Ethics in Fieldwork; Anna Berg × Ethics | refused (full; already booked): nothing made |
@@ -54,6 +54,7 @@
 // | specs/cancelling.spec.ts         | S-03.01.01 #2           | Tom Okafor × Open Access Publishing; Anna Berg | Tom books; Anna, signed in, cancels it by Tom's link |
 // | specs/cancelling.spec.ts         | S-03.01.02 #1…#3        | David Mills × Open Access Publishing | books; opens the link twice; cancels (counts relative to before) |
 // | specs/cancelling.spec.ts         | S-03.01.03 #2…#4a       | Li Wei × Open Access Publishing    | books; cancels; reads that no mail follows (counts relative) |
+// | specs/cancelling.spec.ts         | S-03.01.04 #1           | nobody                             | reads the list; opens a cancel address naming no booking |
 // | specs/cancelling.spec.ts         | S-03.01.04 #2, #3       | Priya Shah × Copyright for Teaching | books; cancels in a second tab, confirms again in the first (counts relative) |
 // | specs/cancelling.spec.ts         | QR-13a                  | Helen Cho × Copyright for Teaching | books; cancels; follows the link again (counts relative) |
 // | specs/cancelling.spec.ts         | QR-23a                  | David Mills × Copyright for Teaching | books; cancels by the link, signed out (counts relative) |

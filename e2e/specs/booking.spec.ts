@@ -101,7 +101,7 @@ test.describe('[S-02.02.04] One place per person', () => {
     expect(await driver.readMessages()).toEqual([booked(other.address)]);
   });
 
-  test('S-02.02.04 #2: after cancelling, the same seminar can be booked again, which makes a new booking', async ({ driver }) => {
+  test('S-02.02.04 #2, S-03.01.03 #5: after cancelling, the same seminar can be booked again, which makes a new booking', async ({ driver }) => {
     const seminar = s.copyrightForTeaching.title;
     const { address, password } = accounts.sarahJones;
     await driver.signIn(address, password);

@@ -79,6 +79,19 @@ test.describe('[S-03.01.03] The booking is cancelled', () => {
 });
 
 test.describe('[S-03.01.04] Unknown or already cancelled booking', () => {
+  test("S-03.01.04 #1: a cancel link that names no booking gets the message, offers nothing to confirm, and changes no seminar's places", async ({ driver }) => {
+    await driver.openSeminarList();
+    const before = (await driver.readSeminarList()).map((row) => `${row.title}: ${row.places}`);
+
+    await driver.openCancellationOfNoBooking();
+    expect(await driver.readMessages()).toEqual([NOT_FOUND]);
+    expect(await driver.readCancellation()).toEqual({ question: '', offersCancel: false, cancelControl: '' });
+    await driver.confirmCancellation();
+
+    await driver.openSeminarList();
+    expect((await driver.readSeminarList()).map((row) => `${row.title}: ${row.places}`)).toEqual(before);
+  });
+
   test('S-03.01.04 #2, #3: a cancelled booking\'s link, opened again or confirmed a second time, gets the one message that does not say which case applies, and changes nothing', async ({ driver }) => {
     const seminar = s.copyrightForTeaching;
     const link = await driver.givenBooking(accounts.priyaShah, seminar.title, uniq('e03-twice'));

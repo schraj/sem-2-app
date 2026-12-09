@@ -201,6 +201,11 @@ export class LegacyDriver implements Driver {
     await settleFromNow(this.page);
   }
 
+  async openCancellationOfNoBooking(): Promise<void> {
+    // Legacy's links carry the booking's number; the run makes far fewer bookings than this.
+    await this.openCancellation('/cancel.php?id=987654321');
+  }
+
   async readCancellation(): Promise<Cancellation> {
     return this.page.evaluate(() => {
       const form = document.querySelector('#main form');

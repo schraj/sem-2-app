@@ -187,6 +187,12 @@ export class NewDriver implements Driver {
     await settleFromNow(this.page);
   }
 
+  async openCancellationOfNoBooking(): Promise<void> {
+    // A key has the form of a real one (43 base64url characters); one drawn at random names no booking.
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    await this.openCancellation(`/bookings/${Buffer.from(bytes).toString('base64url')}/cancel`);
+  }
+
   async readCancellation(): Promise<Cancellation> {
     return this.page.evaluate(() => {
       // The page's own form (the frame's Sign out form is outside main); the question is the paragraph before it.

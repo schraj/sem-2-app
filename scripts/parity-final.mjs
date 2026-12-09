@@ -78,6 +78,20 @@ const known = new Map();
 for (const [story, crit] of rows) known.set(story, [...(known.get(story) ?? []), crit]);
 const required = rows.filter((r) => r[2] === "required").map(([story, crit, , reason]) => ({ story, crit, reason, key: `${story}#${crit}` }));
 
+// Why a criterion is held on the new side only: the rows of docs/differences.md that name it (a story named without a
+// criterion stands for all of its criteria).
+const allOf = (text) => {
+  const keys = cited(text, known);
+  for (const m of text.matchAll(/(S-\d{2}\.\d{2}\.\d{2})(?!\s*#)/g)) for (const c of known.get(m[1]) ?? []) keys.add(`${m[1]}#${c}`);
+  return keys;
+};
+const why = new Map();
+for (const line of readFileSync("docs/differences.md", "utf8").split("\n")) {
+  const cols = line.split("|").map((c) => c.trim());
+  if (!/^\d+$/.test(cols[1] ?? "")) continue;
+  for (const key of allOf(cols[4])) if (!why.has(key)) why.set(key, `differences row ${cols[1]} (${cols[3].replace(/`/g, "").split(" ")[0]})`);
+}
+
 const excepted = new Set([...readFileSync(args.exceptions, "utf8").matchAll(/^\s*-?\s*test:\s*["']?(.+?)["']?\s*$/gm)].map((m) => m[1].trim()));
 const legacy = cases(args.legacy);
 const newSide = args.new.flatMap(cases);
@@ -105,13 +119,13 @@ for (const c of newSide) {
 }
 
 const count = (lvl) => required.filter((r) => (level.get(r.key) ?? 3) === lvl).length;
-const stories = [...new Set(required.map((r) => r.story))];
-const storyRows = stories.map((s) => {
+const stories = [...new Set(required.map((r) => r.story))].filter((st) => st !== "QR");
+const storyRows = [...stories, "QR"].map((s) => {
   const mine = required.filter((r) => r.story === s);
   const lv = mine.map((r) => level.get(r.key) ?? 3);
   return { s, n: mine.length, l1: lv.filter((x) => x === 1).length, l2: lv.filter((x) => x === 2).length, l3: lv.filter((x) => x === 3).length };
 });
-const preserved = storyRows.filter((r) => r.l3 === 0);
+const preserved = storyRows.filter((r) => r.s !== "QR" && r.l3 === 0);
 const commit = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim();
 
 const out = [
@@ -136,7 +150,14 @@ const out = [
   `Stories with \`required\` criteria: ${stories.length}. Stories whose \`required\` criteria are all at level 1 or 2:`,
   `**${preserved.length}**, of which ${preserved.filter((r) => r.l2 > 0).length} rest at least in part on level 2 and ${preserved.filter((r) => r.l2 === 0).length} are shown on both applications throughout.`,
   "",
+  `Quality requirements classed \`required\` (rows "QR" below): ${storyRows.at(-1).n}, of which ${storyRows.at(-1).l1} shown on both applications, ${storyRows.at(-1).l2} held on the new side only and ${storyRows.at(-1).l3} not tested.`,
+  "",
+  "A criterion held on the new side only says why in the last column: the row of `docs/differences.md` that names it",
+  "(`one-side-only`: no page of legacy can show it; `approved-change`: the owner changed it, so legacy differs).",
+  "",
   "## The comparison (parity.py compare)",
+  "",
+  "Its \"untested\" stories are stories with no comparison spec; the levels above count every test of the run.",
   "",
   readFileSync(args.comparison, "utf8").trim().replace(/^## /m, "### "),
   "",
@@ -148,14 +169,16 @@ const out = [
   "",
   "## Every `required` criterion",
   "",
-  "| Criterion | Level | A test that holds it |",
-  "|---|---|---|",
+  "| Criterion | Level | A test that holds it | Why not on both |",
+  "|---|---|---|---|",
   ...required.map((r) => {
     const lvl = level.get(r.key) ?? 3;
-    return `| ${r.story} #${r.crit} | ${lvl === 1 ? "both" : lvl === 2 ? "new side only" : "**not tested**"} | ${(evidence.get(r.key) ?? "").replace(/\|/g, "\\|")} |`;
+    const reason = lvl === 2 ? (why.get(r.key) ?? "**no reason recorded**") : "";
+    return `| ${r.story} #${r.crit} | ${lvl === 1 ? "both" : lvl === 2 ? "new side only" : "**not tested**"} | ${(evidence.get(r.key) ?? "").replace(/\|/g, "\\|")} | ${reason} |`;
   }),
   "",
 ].join("\n");
 writeFileSync("docs/parity-final.md", out);
 console.log(`docs/parity-final.md: ${required.length} required: both ${count(1)}, new side only ${count(2)}, not tested ${count(3)}; stories preserved ${preserved.length}/${stories.length}`);
 for (const r of required) if (!level.has(r.key)) console.log(`  not tested: ${r.story} #${r.crit}: ${r.reason}`);
+for (const r of required) if (level.get(r.key) === 2 && !why.has(r.key)) console.log(`  new side only, no reason recorded: ${r.story} #${r.crit}`);
