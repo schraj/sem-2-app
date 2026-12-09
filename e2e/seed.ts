@@ -29,36 +29,38 @@
 // | specs/page-frame.spec.ts         | S-01.03.02 #1a          | Anna Berg; Copyright for Teaching  | signs in and out; opens the booking page only  |
 // | specs/page-frame.spec.ts         | S-01.03.03 #1           | Anna Berg; Copyright for Teaching  | signs in; opens the booking page only          |
 // | specs/page-frame.spec.ts         | S-01.03.04 #1           | nobody                             | reads the sign-in page                         |
-// | pending/seminar-list.spec.ts     | S-02.01.01 #1…#4        | nobody; Priya Shah                 | reads the list; signs in only                  |
-// | pending/seminar-list.spec.ts     | S-02.01.02 #1a, #2      | nobody                             | reads the list                                 |
-// | pending/seminar-list.spec.ts     | S-02.01.03 #2, #3       | Research Data Management, Presenting with Confidence, Ethics in Fieldwork | reads their places: needs the seed's counts on the first two (nobody may book them) |
-// | pending/seminar-list.spec.ts     | S-02.01.03 #2, #3       | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
-// | pending/seminar-list.spec.ts     | S-02.01.03 #1, #4a      | Li Wei × Copyright for Teaching    | books, then cancels by the mail's link (counts relative to before) |
-// | pending/booking.spec.ts          | S-02.02.01 #1a          | Anna Berg; Copyright for Teaching  | opens the booking as a visitor, then signs in and opens it; reads its places (relative) |
-// | pending/booking.spec.ts          | S-02.02.02 #1a…#5, #2   | Anna Berg; Copyright for Teaching, Open Access Publishing | opens the booking pages only (needs their seed details) |
-// | pending/booking.spec.ts          | S-02.02.03 #2, #3       | Anna Berg; Research Data Management | tries to book: closed, nothing made            |
-// | pending/booking.spec.ts          | S-02.02.04 #1a, #3      | Anna Berg × Statistics Refresher   | refused: holds a seed booking (needs it live)  |
-// | pending/booking.spec.ts          | S-02.02.04 #1a, #3      | David Mills × Statistics Refresher | books                                          |
-// | pending/booking.spec.ts          | S-02.02.04 #2           | Sarah Jones × Copyright for Teaching | books, cancels by the mail's link, books again |
-// | pending/booking.spec.ts          | S-02.02.05 #1b, #2      | Li Wei × Ethics in Fieldwork       | refused (full) on the new target; on legacy it books (B-09) and leaves it over capacity: must be the first test of the run to touch the seminar |
-// | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
-// | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Fiona Grant × Ethics in Fieldwork; Anna Berg × Ethics | refused (full; already booked): nothing made |
-// | pending/booking.spec.ts          | S-02.02.06 #5           | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
-// | pending/booking.spec.ts          | S-02.02.06 #5           | Fiona Grant × Ethics in Fieldwork  | refused (full): nothing made                   |
-// | pending/booking.spec.ts          | S-02.02.08 #2, #4       | Tom Okafor × Statistics Refresher  | books (counts relative to before)              |
-// | pending/confirmation-mail.spec.ts | S-02.03.01 #1…#3       | Priya Shah × Statistics Refresher  | books; needs to be the only mail naming the seminar while it reads |
-// | pending/confirmation-mail.spec.ts | S-02.03.01 #5          | Anna Berg × Statistics Refresher; Fiona Grant × Ethics; Helen Cho × Ethics (given) | refused: nothing made |
-// | pending/confirmation-mail.spec.ts | S-02.03.02 #1…#4       | Helen Cho × Open Access Publishing | books                                          |
-// | pending/confirmation-mail.spec.ts | S-02.03.03 #4          | Sarah Jones × Open Access Publishing | books; opens the cancel link signed out; cancels nothing |
-// | pending/cancelling.spec.ts       | S-03.01.01 #1           | Fiona Grant × Copyright for Teaching | books; cancels by the mail's link, signed out |
-// | pending/cancelling.spec.ts       | S-03.01.01 #2           | Tom Okafor × Open Access Publishing; Anna Berg | Tom books; Anna, signed in, cancels it by Tom's link |
-// | pending/cancelling.spec.ts       | S-03.01.02 #1…#3        | David Mills × Open Access Publishing | books; opens the link twice; cancels (counts relative to before) |
-// | pending/cancelling.spec.ts       | S-03.01.03 #2…#4a       | Li Wei × Open Access Publishing    | books; cancels; reads that no mail follows (counts relative) |
-// | pending/cancelling.spec.ts       | S-03.01.04 #2, #3       | Priya Shah × Copyright for Teaching | books; cancels in a second tab, confirms again in the first (counts relative) |
-// | pending/cancelling.spec.ts       | QR-13a                  | Helen Cho × Copyright for Teaching | books; cancels; follows the link again (counts relative) |
-// | pending/cancelling.spec.ts       | QR-23a                  | David Mills × Copyright for Teaching | books; cancels by the link, signed out (counts relative) |
+// | specs/seminar-list.spec.ts       | S-02.01.01 #1…#4        | nobody; Priya Shah                 | reads the list; signs in only                  |
+// | specs/seminar-list.spec.ts       | S-02.01.02 #1a, #2      | nobody                             | reads the list                                 |
+// | specs/seminar-list.spec.ts       | S-02.01.03 #2, #3       | Research Data Management, Presenting with Confidence, Ethics in Fieldwork | reads their places: needs the seed's counts on the first two (nobody may book them) |
+// | specs/seminar-list.spec.ts       | S-02.01.03 #2, #3       | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
+// | specs/seminar-list.spec.ts       | S-02.01.03 #1, #4a      | Li Wei × Copyright for Teaching    | books, then cancels by the mail's link (counts relative to before) |
+// | specs/booking.spec.ts            | S-02.02.01 #1a          | Anna Berg; Copyright for Teaching  | opens the booking as a visitor, then signs in and opens it; reads its places (relative) |
+// | specs/booking.spec.ts            | S-02.02.02 #1a…#5, #2   | Anna Berg; Copyright for Teaching, Open Access Publishing | opens the booking pages only (needs their seed details) |
+// | specs/booking.spec.ts            | S-02.02.03 #2, #3       | Anna Berg; Research Data Management | tries to book: closed, nothing made            |
+// | specs/booking.spec.ts            | S-02.02.04 #1a, #3      | Anna Berg × Statistics Refresher   | refused: holds a seed booking (needs it live)  |
+// | specs/booking.spec.ts            | S-02.02.04 #1a, #3      | David Mills × Statistics Refresher | books                                          |
+// | specs/booking.spec.ts            | S-02.02.04 #2           | Sarah Jones × Copyright for Teaching | books, cancels by the mail's link, books again |
+// | specs/booking.spec.ts            | S-02.02.05 #1b, #2      | Li Wei × Ethics in Fieldwork       | refused (full) on the new target; on legacy it books (B-09) and leaves it over capacity: must be the first test of the run to touch the seminar |
+// | specs/booking.spec.ts            | S-02.02.05 #1a, #3      | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
+// | specs/booking.spec.ts            | S-02.02.05 #1a, #3      | Fiona Grant × Ethics in Fieldwork; Anna Berg × Ethics | refused (full; already booked): nothing made |
+// | specs/booking.spec.ts            | S-02.02.06 #5           | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
+// | specs/booking.spec.ts            | S-02.02.06 #5           | Fiona Grant × Ethics in Fieldwork  | refused (full): nothing made                   |
+// | specs/booking.spec.ts            | S-02.02.08 #2, #4       | Tom Okafor × Statistics Refresher  | books (counts relative to before)              |
+// | specs/confirmation-mail.spec.ts  | S-02.03.01 #1…#3       | Priya Shah × Statistics Refresher  | books; needs to be the only mail naming the seminar while it reads |
+// | specs/confirmation-mail.spec.ts  | S-02.03.01 #5          | Anna Berg × Statistics Refresher; Fiona Grant × Ethics; Helen Cho × Ethics (given) | refused: nothing made |
+// | specs/confirmation-mail.spec.ts  | S-02.03.02 #1…#4       | Helen Cho × Open Access Publishing | books                                          |
+// | specs/confirmation-mail.spec.ts  | S-02.03.03 #4          | Sarah Jones × Open Access Publishing | books; opens the cancel link signed out; cancels nothing |
+// | specs/cancelling.spec.ts         | S-03.01.01 #1           | Fiona Grant × Copyright for Teaching | books; cancels by the mail's link, signed out |
+// | specs/cancelling.spec.ts         | S-03.01.01 #2           | Tom Okafor × Open Access Publishing; Anna Berg | Tom books; Anna, signed in, cancels it by Tom's link |
+// | specs/cancelling.spec.ts         | S-03.01.02 #1…#3        | David Mills × Open Access Publishing | books; opens the link twice; cancels (counts relative to before) |
+// | specs/cancelling.spec.ts         | S-03.01.03 #2…#4a       | Li Wei × Open Access Publishing    | books; cancels; reads that no mail follows (counts relative) |
+// | specs/cancelling.spec.ts         | S-03.01.04 #2, #3       | Priya Shah × Copyright for Teaching | books; cancels in a second tab, confirms again in the first (counts relative) |
+// | specs/cancelling.spec.ts         | QR-13a                  | Helen Cho × Copyright for Teaching | books; cancels; follows the link again (counts relative) |
+// | specs/cancelling.spec.ts         | QR-23a                  | David Mills × Copyright for Teaching | books; cancels by the link, signed out (counts relative) |
 // | checks/pages.ts (after the suite, new target only) | booking, full | Fiona Grant × Ethics in Fieldwork | refused (full): nothing made |
 // | checks/pages.ts (after the suite, new target only) | booking, booked | Anna Berg × Copyright for Teaching, Open Access Publishing | books (one each check); the suite no longer reads them |
+// | checks/pages.ts (after the suite, new target only) | cancel, question | Jamal Reid × Statistics Refresher, Open Access Publishing | books (one each check) and opens the link: the booking stays live |
+// | checks/pages.ts (after the suite, new target only) | cancel, cancelled; cancel, not found | Jamal Reid × Copyright for Teaching | books and cancels by the mail's link (each check, each state); not found opens the cancelled link again |
 //
 // Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by four tests. The B-09 test in
 // booking.spec.ts (S-02.02.05 #1b, #2) runs before all of them: its file sorts before every other file that uses the

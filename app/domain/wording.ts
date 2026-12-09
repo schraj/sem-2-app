@@ -49,9 +49,6 @@ export const signUpFor = (title: string) => `Sign up for ${title}`;
 /** The name of the list's column of booking links, which shows no heading (as legacy's, `index.php:21`). */
 export const BOOKING_COLUMN = "Booking";
 
-/** A cancel link that names no booking, or one already cancelled or removed (S-03.01.04 #1); also legacy's old cancel address (DR-13). */
-export const BOOKING_NOT_FOUND = "This booking could not be found, or it has already been cancelled.";
-
 /** Every page while the database cannot be reached (S-04.05.01 #1a, QR-11). */
 export const DATABASE_NOT_AVAILABLE = "Database not available. Please try again later.";
 export const NOT_AVAILABLE_TITLE = "Not available";
@@ -100,3 +97,28 @@ export const BACK_TO_LIST = "Back to the list";
 
 /** The line saying when and where a seminar takes place (S-02.02.02 #1a, #1b): "<full date> at <time>, <room>". */
 export const whenAndWhere = (date: string, time: string, room: string) => `${date} at ${time}, ${room}`;
+
+/** The cancel page's heading, whatever the link comes to (S-03.01.02 #4, legacy's `cancel.php:20`). */
+export const CANCEL_HEADING = "Cancel a place";
+
+/**
+ * The question the cancel link asks of a booking that can be cancelled (S-03.01.02 #1, #2): the name copied onto the
+ * booking, the seminar's title, its date in full and its start time as stored.
+ */
+export const cancelQuestion = (name: string, title: string, date: string, startTime: string) =>
+  `Cancel the place for ${name} at ${title} on ${date} at ${startTime}?`;
+
+/** The control that cancels (S-03.01.02 #3). */
+export const CANCEL_BUTTON = "Yes, cancel my place";
+
+/** A booking cancelled (S-03.01.03 #2). */
+export const cancelledMessage = (title: string) => `Your place at ${title} has been cancelled. Thank you for letting us know.`;
+
+/**
+ * A cancel link that names no booking, or a booking already cancelled or of a removed seminar (S-03.01.04 #1, #2): one
+ * message, which does not say which case applied (S-03.01.04 #3). Also legacy's old cancel address (DR-13).
+ */
+export const BOOKING_NOT_FOUND = "This booking could not be found, or it has already been cancelled.";
+
+/** Cancelling refused from the day after the seminar's date (approved change, #12; docs/differences.md row 1). */
+export const SEMINAR_TAKEN_PLACE = "This seminar has already taken place, so the place can no longer be cancelled.";
