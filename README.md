@@ -34,7 +34,12 @@ Mail the application sends appears in Mailpit at http://localhost:8025.
 with the password `bergen22`. The others are in `db/test-seed.ts`.
 
 **A copy that is not a test copy** gets the settings with `npm run db:reference-data` instead of the test seed, and
-no accounts: the team creates them in the database (see `docs/system-design.md` §6.4). Leave `APP_ENV` unset there.
+no accounts: the team creates them in the database. Leave `APP_ENV` unset there.
+
+**The team's work in the database.** Creating accounts, resetting passwords, adding, changing and removing seminars,
+reading who has booked and changing the settings have no page: the team runs the statements in
+[`docs/team-guide.md`](docs/team-guide.md) with `psql`, as the owner role. `npm run db:setup` gives that role the right
+to turn statement logging off for its session, which the guide's first block does.
 
 ### Settings
 

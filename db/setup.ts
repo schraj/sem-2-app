@@ -41,6 +41,12 @@ for (const url of [owner, app]) {
     console.log(`role ${role} created`);
   }
 }
+// The team's statements run as the owner and begin by turning statement logging off for their session, so that a
+// password typed into one never reaches the server's log (docs/team-guide.md, DR-08). Only a superuser may set these
+// parameters unless it grants the right (PostgreSQL 15 or later); granting again changes nothing.
+await client.query(
+  `GRANT SET ON PARAMETER log_statement, log_min_duration_statement, log_min_error_statement TO ${ident(decodeURIComponent(owner.username))}`,
+);
 // DB_FRESH=1 drops the database first, for a test copy (ci/start-app.sh): only with APP_ENV=test.
 if (process.env.DB_FRESH === "1") {
   if (process.env.APP_ENV !== "test") {

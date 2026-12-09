@@ -1,0 +1,342 @@
+import { randomBytes } from "node:crypto";
+import { sql } from "kysely";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Database } from "../../app/db/index.ts";
+import { shortDate, todayAt } from "../../app/domain/dates.ts";
+import { bookedMailSent, footerLine, PAGE_TITLES, pageTitle, signedInAs } from "../../app/domain/wording.ts";
+import { Browser } from "./client.ts";
+import { emptyDatabase, ownerDb } from "./db.ts";
+import { startServer, type RunningServer } from "./server.ts";
+import { guideBlocks, guideStatement, TeamSession } from "./team-guide.ts";
+
+// The team's guide (docs/team-guide.md, docs/system-design.md §6.4): each statement is read from the guide and run word
+// for word as the database's owner, in a session begun with the guide's own start block, and the result is then read
+// as a person would: through the pages of the built server, through the mail catcher (Mailpit), or, for what only the
+// team reads, through the guide's own queries.
+
+let owner: Database;
+let team: TeamSession;
+let server: RunningServer;
+
+/** A name no other test or run uses, with this work item's prefix. */
+const unique = (what: string) => `sem-2-w8-${what}-${randomBytes(4).toString("hex")}`;
+const newAddress = () => `${unique("p")}@example.org`;
+
+/** The site's today (the server reads the real clock), and a date `days` after it. */
+const inDays = (days: number) => todayAt(Temporal.Now.instant(), "Europe/London").add({ days });
+
+/** The cells of the list's row whose title is `title`, or null when the list has no such row. */
+async function listRow(title: string): Promise<string[] | null> {
+  const html = (await new Browser(server.url).get("/")).html;
+  for (const row of html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)) {
+    const cells = [...row[1]!.matchAll(/<td>([\s\S]*?)<\/td>/g)].map((c) => c[1]!.replace(/<[^>]+>/g, ""));
+    if (cells[2] === title) return cells.slice(0, 5);
+  }
+  return null;
+}
+
+/** The messages the page shows (the shared message component). */
+const messageText = (html: string) => [...html.matchAll(/data-message-text="">([^<]*)</g)].map((m) => m[1]!.replaceAll("&#x27;", "'"));
+
+/** Signs in through the sign-in page; the browser, and who the frame then says is signed in. */
+async function signedIn(address: string, password: string): Promise<{ browser: Browser; who: string | null }> {
+  const browser = new Browser(server.url);
+  await browser.signIn(address, password);
+  return { browser, who: await browser.whoIsSignedIn() };
+}
+
+/** Books the seminar through its page as a signed-in browser; the messages the page then shows. */
+async function bookThroughPage(browser: Browser, seminar: number, dietary = ""): Promise<string[]> {
+  await browser.open(`/seminars/${seminar}/book`);
+  const reply = await browser.post(`/seminars/${seminar}/book`, { dietary });
+  return messageText(reply.html);
+}
+
+/** Creates an account with the guide's statement; its address and name. */
+async function createAccount(password: string, more: { name?: string; department?: string } = {}) {
+  const account = { email: newAddress(), name: more.name ?? unique("name"), department: more.department ?? "" };
+  await team.run("Create an account", { ...account, password });
+  return account;
+}
+
+/** Adds a seminar with the guide's statement, ten days from today unless told otherwise; its number and title. */
+async function addSeminar(values: Partial<Record<"title" | "date" | "start_time" | "room" | "capacity" | "description", string>> = {}) {
+  const title = values.title ?? unique("seminar");
+  const r = await team.run("Add a seminar", {
+    date: inDays(10).toString(),
+    start_time: "10:00",
+    room: "Room 1",
+    capacity: "",
+    description: "",
+    ...values,
+    title,
+  });
+  return { number: Number(r.rows[0]!.number), title };
+}
+
+// ---- The mail catcher ----
+
+const MAIL_API = (process.env.NEW_MAIL_URL ?? "http://localhost:8025").replace(/\/+$/, "");
+
+/** The subjects of the mails sent to exactly this address. */
+async function mailsTo(address: string): Promise<string[]> {
+  const res = await fetch(`${MAIL_API}/api/v1/search?query=${encodeURIComponent(`to:"${address}"`)}&limit=50`);
+  const found = (await res.json()) as { messages: { Subject: string; To: { Address: string }[] }[] };
+  return found.messages.filter((m) => m.To.some((t) => t.Address === address)).map((m) => m.Subject);
+}
+
+/** Waits until the address has `n` mails (up to five seconds); then returns its mails. */
+async function untilMails(address: string, n: number): Promise<string[]> {
+  const until = Date.now() + 5000;
+  for (;;) {
+    const mails = await mailsTo(address);
+    if (mails.length >= n || Date.now() >= until) return mails;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
+/** Long enough for a mail the server had sent to reach the catcher. */
+const settle = () => new Promise((r) => setTimeout(r, 2000));
+
+beforeAll(async () => {
+  owner = ownerDb();
+  await emptyDatabase(owner);
+  team = await TeamSession.start();
+  // The lockouts here make a few dozen wrong sign-ins from one client: the per-client limit (A12) is not under test.
+  server = await startServer({ CLIENT_MAX_FAILURES: "100" });
+});
+afterAll(async () => {
+  await server?.stop();
+  await team?.end();
+  await owner?.destroy();
+});
+
+const DR08_HASH = "crypt(encode(digest(:'password', 'sha256'), 'hex'), gen_salt('bf', 12))";
+
+describe("the team's guide, each statement run word for word as the owner (AC1)", () => {
+  it("DR-08: the guide's session start turns statement logging off for the team's session, as the owner role", async () => {
+    // TeamSession.start has run the block; a new session shows it as the owner role sees it.
+    const session = await TeamSession.start();
+    try {
+      expect(await session.show("log_statement")).toBe("none");
+      expect(await session.show("log_min_duration_statement")).toBe("-1");
+      expect(await session.show("log_min_error_statement")).toBe("panic");
+      expect(await session.show("TimeZone")).toBe("Europe/London");
+    } finally {
+      await session.end();
+    }
+  });
+
+  it("DR-08: the guide's create and reset statements store the password with the one statement DR-08 gives", () => {
+    expect(guideStatement("Create an account")).toContain(DR08_HASH);
+    expect(guideStatement("Reset a password")).toContain(DR08_HASH);
+    for (const [heading, block] of guideBlocks()) {
+      if (heading === "Create an account" || heading === "Reset a password") continue;
+      expect(block, heading).not.toMatch(/password/);
+    }
+  });
+
+  it("A3: DR-08: S-04.01.01 #1a, #2, #4: an account created by the guide's statement is active with no wrong passwords, signs in, and its name is shown and copied onto a booking", async () => {
+    const account = await createAccount("sem-2-w8 first password", { department: "Finance" });
+    const stored = await owner.selectFrom("accounts").selectAll().where("email", "=", account.email).executeTakeFirstOrThrow();
+    expect(stored).toMatchObject({ name: account.name, department: "Finance", active: true, failed_logins: 0, last_failed_at: null });
+    expect(stored.password_hash).toMatch(/^\$2a\$12\$/);
+
+    const { browser, who } = await signedIn(account.email, "sem-2-w8 first password");
+    expect(who).toBe(signedInAs(account.name));
+    const seminar = await addSeminar();
+    expect(await bookThroughPage(browser, seminar.number)).toEqual([bookedMailSent(account.email)]);
+    const booked = await team.run("See who has booked a seminar", { seminar: String(seminar.number) });
+    expect(booked.rows).toMatchObject([{ name: account.name, email: account.email, cancelled_at: null }]);
+  });
+
+  it("S-04.01.01 #2: a department left empty is stored as none", async () => {
+    const account = await createAccount("sem-2-w8 password");
+    const stored = await owner.selectFrom("accounts").select("department").where("email", "=", account.email).executeTakeFirstOrThrow();
+    expect(stored.department).toBeNull();
+  });
+
+  it("DR-04: an address typed with capitals or spaces at either end is refused, and so is a second account with the same address", async () => {
+    const values = { name: "Someone", department: "", password: "sem-2-w8 password" };
+    await expect(team.run("Create an account", { ...values, email: `Upper-${newAddress()}` })).rejects.toThrow(/accounts_email_normalised/);
+    await expect(team.run("Create an account", { ...values, email: ` ${newAddress()}` })).rejects.toThrow(/accounts_email_normalised/);
+    const account = await createAccount("sem-2-w8 password");
+    await expect(team.run("Create an account", { ...values, email: account.email })).rejects.toThrow(/accounts_email_unique/);
+  });
+
+  it("A8: S-04.01.05 #1a, #2: a password reset by the guide's statement applies at the next sign-in, and a browser already signed in stays signed in", async () => {
+    const account = await createAccount("sem-2-w8 old password");
+    const before = await signedIn(account.email, "sem-2-w8 old password");
+    expect(before.who).toBe(signedInAs(account.name));
+
+    const r = await team.run("Reset a password", { email: account.email, password: "sem-2-w8 new password" });
+    expect(r.rowCount).toBe(1);
+
+    expect(await before.browser.whoIsSignedIn()).toBe(signedInAs(account.name));
+    expect((await signedIn(account.email, "sem-2-w8 old password")).who).toBeNull();
+    expect((await signedIn(account.email, "sem-2-w8 new password")).who).toBe(signedInAs(account.name));
+  });
+
+  it("A3: S-04.01.03 #1, #2: an account marked inactive by the guide's statement is stored inactive, and still signs in and books", async () => {
+    const account = await createAccount("sem-2-w8 password");
+    const r = await team.run("Mark an account inactive", { email: account.email });
+    expect(r.rowCount).toBe(1);
+    const stored = await owner.selectFrom("accounts").select("active").where("email", "=", account.email).executeTakeFirstOrThrow();
+    expect(stored.active).toBe(false);
+
+    const { browser, who } = await signedIn(account.email, "sem-2-w8 password");
+    expect(who).toBe(signedInAs(account.name));
+    const seminar = await addSeminar();
+    expect(await bookThroughPage(browser, seminar.number)).toEqual([bookedMailSent(account.email)]);
+  });
+
+  it("A3: S-04.01.04 #2: the guide's unlock lets a locked-out account in at once", async () => {
+    const account = await createAccount("sem-2-w8 password");
+    for (let i = 0; i < 5; i++) expect((await signedIn(account.email, "wrong")).who).toBeNull();
+    // Locked: the right password is refused too.
+    expect((await signedIn(account.email, "sem-2-w8 password")).who).toBeNull();
+
+    const r = await team.run("Unlock an account", { email: account.email });
+    expect(r.rowCount).toBe(1);
+    expect((await signedIn(account.email, "sem-2-w8 password")).who).toBe(signedInAs(account.name));
+  });
+
+  it("S-04.02.01 #1a, #2: a seminar added by the guide's statement shows on the next page load, with 20 places when none is given", async () => {
+    const date = inDays(12);
+    const plain = await addSeminar({ date: date.toString(), start_time: "13:30", room: "Arts Tower 4.12" });
+    expect(await listRow(plain.title)).toEqual([shortDate(date), "13:30", plain.title, "Arts Tower 4.12", "20 left"]);
+    const stored = await owner.selectFrom("seminars").select(["capacity", "description"]).where("id", "=", plain.number).executeTakeFirstOrThrow();
+    expect(stored).toEqual({ capacity: 20, description: null });
+
+    const small = await addSeminar({ capacity: "4", description: "Bring a case from your own work." });
+    expect((await listRow(small.title))?.[4]).toBe("4 left");
+    const page = await new Browser(server.url).get(`/seminars/${small.number}/book`);
+    // The booking page needs a sign-in; the description shows there once signed in.
+    expect(page.status).toBe(303);
+    const account = await createAccount("sem-2-w8 password");
+    const { browser } = await signedIn(account.email, "sem-2-w8 password");
+    expect((await browser.get(`/seminars/${small.number}/book`)).html).toContain("Bring a case from your own work.");
+  });
+
+  it("S-04.02.02 #1a: a change made by the guide's statement shows on the next page load, and what is left empty is kept", async () => {
+    const seminar = await addSeminar({ start_time: "09:30", room: "Room 1" });
+    const keep = { title: "", date: "", start_time: "", room: "", capacity: "", description: "" };
+    const r = await team.run("Change a seminar", { ...keep, seminar: String(seminar.number), room: "Main Hall Room 2", capacity: "16" });
+    expect(r.rowCount).toBe(1);
+    expect(await listRow(seminar.title)).toEqual([shortDate(inDays(10)), "09:30", seminar.title, "Main Hall Room 2", "16 left"]);
+
+    const newTitle = unique("renamed");
+    const date = inDays(20);
+    await team.run("Change a seminar", { ...keep, seminar: String(seminar.number), title: newTitle, date: date.toString(), start_time: "15:00" });
+    expect(await listRow(seminar.title)).toBeNull();
+    expect(await listRow(newTitle)).toEqual([shortDate(date), "15:00", newTitle, "Main Hall Room 2", "16 left"]);
+  });
+
+  it("A7: S-04.02.02 #1a, #3a: a removed seminar is not listed and its bookings are kept", async () => {
+    const seminar = await addSeminar();
+    const account = await createAccount("sem-2-w8 password");
+    const { browser } = await signedIn(account.email, "sem-2-w8 password");
+    expect(await bookThroughPage(browser, seminar.number, "Vegan")).toEqual([bookedMailSent(account.email)]);
+    expect(await listRow(seminar.title)).not.toBeNull();
+
+    const r = await team.run("Remove a seminar", { seminar: String(seminar.number) });
+    expect(r.rowCount).toBe(1);
+    expect(await listRow(seminar.title)).toBeNull();
+    const booking = await browser.get(`/seminars/${seminar.number}/book`);
+    expect([booking.status, booking.location]).toEqual([302, "/"]);
+
+    const kept = await team.run("See who has booked a seminar", { seminar: String(seminar.number) });
+    expect(kept.rows).toMatchObject([{ name: account.name, email: account.email, dietary: "Vegan", cancelled_at: null }]);
+    const listed = await team.run("List the seminars");
+    expect(listed.rows.find((s) => s.number === seminar.number)).toMatchObject({ title: seminar.title, places_taken: 1 });
+    expect(listed.rows.find((s) => s.number === seminar.number)?.removed_at).toBeInstanceOf(Date);
+  });
+
+  it("S-04.02.03 #1a, #3: the guide's bookings query gives who booked with their dietary needs, and the cancelled bookings with their moments", async () => {
+    const seminar = await addSeminar();
+    const people = [await createAccount("sem-2-w8 password"), await createAccount("sem-2-w8 password")];
+    for (const [i, person] of people.entries()) {
+      const { browser } = await signedIn(person.email, "sem-2-w8 password");
+      await bookThroughPage(browser, seminar.number, ["No nuts please", "Gluten free"][i]);
+    }
+    // Set-up only: no page cancels yet in this build, so the first booking is cancelled as the cancel page would.
+    const cancelledAt = new Date("2026-12-01T10:15:00Z");
+    await owner
+      .updateTable("bookings")
+      .set({ cancelled_at: cancelledAt })
+      .where("seminar_id", "=", seminar.number)
+      .where("account_id", "=", (eb) => eb.selectFrom("accounts").select("id").where("email", "=", people[0]!.email))
+      .execute();
+
+    const r = await team.run("See who has booked a seminar", { seminar: String(seminar.number) });
+    expect(r.rows.map((b) => [b.name, b.email, b.dietary, b.cancelled_at])).toEqual([
+      [people[1]!.name, people[1]!.email, "Gluten free", null],
+      [people[0]!.name, people[0]!.email, "No nuts please", cancelledAt],
+    ]);
+    expect(r.rows.every((b) => b.booked_at instanceof Date)).toBe(true);
+  });
+
+  it("A2: S-04.03.01 #1: a setting changed by the guide's statement shows on the next page load", async () => {
+    const siteName = unique("site");
+    const contact = newAddress();
+    try {
+      expect((await team.run("Change a setting", { setting: "site_name", value: siteName })).rowCount).toBe(1);
+      expect((await team.run("Change a setting", { setting: "contact_email", value: contact })).rowCount).toBe(1);
+      const page = (await new Browser(server.url).get("/")).html;
+      expect(page).toContain(`<title>${pageTitle(PAGE_TITLES.list, siteName)}</title>`);
+      expect(page).toContain(`<strong>${siteName}</strong>`);
+      expect(page).toContain(footerLine(contact));
+      const settings = await team.run("See the settings");
+      expect(settings.rows).toContainEqual({ name: "site_name", value: siteName });
+    } finally {
+      await team.run("Change a setting", { setting: "site_name", value: "Staff Development Seminars" });
+      await team.run("Change a setting", { setting: "contact_email", value: "staffdev@example.org" });
+    }
+  });
+});
+
+describe("what the team's statements do not do (AC2)", () => {
+  it("A6: S-04.01.04 #4a: no mail is sent on a lockout or on the guide's unlock", async () => {
+    const account = await createAccount("sem-2-w8 password");
+    const { browser } = await signedIn(account.email, "sem-2-w8 password");
+    const seminar = await addSeminar();
+    await bookThroughPage(browser, seminar.number);
+    // The confirmation shows that mail to this address reaches the catcher and is found.
+    expect(await untilMails(account.email, 1)).toEqual([`Your place at: ${seminar.title}`]);
+
+    for (let i = 0; i < 6; i++) await signedIn(account.email, "wrong");
+    await team.run("Unlock an account", { email: account.email });
+    expect((await signedIn(account.email, "sem-2-w8 password")).who).toBe(signedInAs(account.name));
+    await settle();
+    expect(await mailsTo(account.email)).toEqual([`Your place at: ${seminar.title}`]);
+  });
+
+  it("A6: S-04.02.02 #2: no mail is sent when the guide's statements change or remove a seminar", async () => {
+    const seminar = await addSeminar();
+    const people = [await createAccount("sem-2-w8 password"), await createAccount("sem-2-w8 password")];
+    for (const person of people) {
+      const { browser } = await signedIn(person.email, "sem-2-w8 password");
+      await bookThroughPage(browser, seminar.number);
+      expect(await untilMails(person.email, 1)).toEqual([`Your place at: ${seminar.title}`]);
+    }
+
+    const keep = { title: "", date: "", start_time: "", room: "", capacity: "", description: "" };
+    await team.run("Change a seminar", { ...keep, seminar: String(seminar.number), room: "Another room", date: inDays(11).toString() });
+    await team.run("Remove a seminar", { seminar: String(seminar.number) });
+    await settle();
+    for (const person of people) expect(await mailsTo(person.email), person.email).toEqual([`Your place at: ${seminar.title}`]);
+  });
+
+  it("A7: S-04.01.03 #3a, S-04.02.02 #3a: no statement in the guide deletes or empties a record, and a seminar or account with bookings cannot be deleted", async () => {
+    const blocks = guideBlocks();
+    expect(blocks.size).toBeGreaterThanOrEqual(12);
+    for (const [heading, block] of blocks) expect(block, heading).not.toMatch(/\b(DELETE|TRUNCATE|DROP)\b/i);
+
+    const seminar = await addSeminar();
+    const account = await createAccount("sem-2-w8 password");
+    const { browser } = await signedIn(account.email, "sem-2-w8 password");
+    await bookThroughPage(browser, seminar.number);
+    await expect(sql`DELETE FROM seminars WHERE id = ${seminar.number}`.execute(owner)).rejects.toThrow(/foreign key/);
+    await expect(sql`DELETE FROM accounts WHERE email = ${account.email}`.execute(owner)).rejects.toThrow(/foreign key/);
+  });
+});
