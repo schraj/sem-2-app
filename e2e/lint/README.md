@@ -10,15 +10,15 @@ and expects nothing.
 
 | Id | Rule | Where |
 |---|---|---|
-| E2E-1 | No retries: no `retries` other than 0, no `toPass`, no `expect.poll` | every suite file and the Playwright configs |
+| E2E-1 | No retries: no `retries` other than 0, no `toPass`, no `.poll`; no `--retries` flag in `package.json` or a workflow (a unit test) | every suite file and the Playwright configs |
 | E2E-2 | No request interception (`route`, `unroute`, `routeFromHAR`, `routeWebSocket`) | every suite file |
-| E2E-3 | Only setup actions (`given…`) name a test-only route (`/__test/`); readers read what a user would | drivers |
-| E2E-4 | Naming: a describe is `[<story id>] <title>`; a test is `<story id> #<criterion>: …` or `QR-<n>: …` | specs |
-| E2E-5 | No fixed waits (`waitForTimeout`), except the one shared quiet window in `settle.ts` | every suite file |
-| E2E-6 | Drivers never assert (`expect`) | drivers |
-| E2E-7 | Specs use only the driver: no `page`, `context`, `request` or `browser` | specs |
-| E2E-8 | A spec never branches on the target (`project`) | specs |
-| E2E-9 | No `test.skip`, `test.fixme`, `test.only` or `test.fail` in the suite | specs |
+| E2E-3 | A string naming a test-only route (`__test`), written whole, as a template or as a sum of strings, appears only inside a function named `given…` (method, class field, function or variable) | drivers |
+| E2E-4 | Naming: a describe (plain, serial or parallel) is `[<story id>] <title>`; a test is `<story id> #<criterion>: …` or `QR-<n>: …` | specs |
+| E2E-5 | No fixed waits: no `waitForTimeout`, `setTimeout`, `setInterval` or `timers` import, except the one shared quiet window in `settle.ts` | every suite file |
+| E2E-6 | Drivers never assert: no `expect` (imported, called or as a member) and no `assert` import | drivers |
+| E2E-7 | Specs use only the driver: no `page`, `context`, `request` or `browser`; fixtures taken by name with no rest element; imports from the suite's fixtures only (types apart) | specs |
+| E2E-8 | A spec never branches on the target: no `project` (member or destructured), no `process` | specs |
+| E2E-9 | No `skip`, `fixme`, `only` or `fail`, on `test`, `test.describe`, `testInfo` or `test.info()` | specs |
 
 ## Checked by review (stage 9.3), not by this lint
 
@@ -28,3 +28,21 @@ and expects nothing.
 - A test creates what it asserts on and reads back only its own data (the `sem-2-` prefix from `uniq()`).
 - A driver reads a page in one call, and waits for the page rather than the clock, with a bound.
 - Driver methods are named for what the user is doing, not for a screen.
+- A spec reads no target's settings and does not branch on the driver it was given (`driver.constructor.name`).
+- The smoke set is tagged as specs are written: ` @smoke` at the end of the title of sign-in, and of one read and one
+  write per area.
+- A test that only one target can run carries `@legacy-only` or `@new-only` and has an entry in
+  `e2e/parity-exceptions.yaml`, approved by the reviewer.
+- Nothing global to the application is changed by a test (a clock, a setting every page reads); a file that must is
+  marked serial, with its reason in a comment.
+- No credentials in a spec: passwords come from the targets' accounts and the environment.
+- A spec names no selector and no address; those are the driver's.
+- A reader returns trimmed domain data (text, numbers, lists), never an element or a locator.
+- Drivers prefer accessible locators (role and name, label) where the page offers them.
+
+## Deliberate evasions this lint does not chase
+
+A lint stops the variants an honest author would write. These need intent and are left to review: computed member
+access (`page['route']`, `expect['poll']`, `x['toPass']`, `page['waitForTimeout']`); a quoted `'retries'` key; a
+destructured `route`; casts that reach past the driver (`(driver as any).page`); a test-only route spelled through
+variables or computed at run time.
