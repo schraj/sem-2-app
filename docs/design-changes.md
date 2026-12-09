@@ -101,3 +101,4 @@ lines below; the reviewer, not the author, gives the class.
 - **Why, and who found it:** the owner's answer on #163 (decision 1, an approved change, `docs/differences.md` row 29),
   on Q-01 (#2) and the closing review's review-claude-08 (#157).
 - **Sections changed:** A3, A8, §2 (the requirements table), §5 (the data model), the assumptions list
+- **Reviewer's class:** `stronger` (PR #165 review 6271220011)

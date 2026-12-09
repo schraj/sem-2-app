@@ -20,3 +20,4 @@ exceptions:
     kind: approved-change
     difference: docs/differences.md row 29 (the owner's decision on #163, decision 1)
     reason: "Legacy's sign-in does not read the active mark (login.php:12-37), so an inactive account signs in and books. The owner decided that an inactive account is refused at sign-in and its sessions end at their next request; the spec asserts the decided behaviour, which legacy does not have."
+    approval: https://github.com/schraj/sem-2-app/pull/165#pullrequestreview-6271220011
