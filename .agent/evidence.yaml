@@ -1,18 +1,31 @@
-contract: sem2-z22
+contract: sem2-7qq
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/sign-in.test.ts::A3: QR-01: S-01.01.04 #2: with SIGNIN_MAX_FAILURES 3, two wrong passwords do not lock and the third does"
-  - test: "test/integration/sign-in.test.ts::A3: QR-01: S-01.01.04 #2: with SIGNIN_LOCK_MINUTES 7, the account is locked until 7 minutes after the last wrong password"
+  - test: "test/integration/server.test.ts::a post that says it is longer than 1 MiB is refused with 413 without waiting for its body"
+  - test: "test/integration/server.test.ts::a post that does not say its length is refused with 411"
+  - test: "test/integration/server.test.ts::a post of exactly 1 MiB is judged as any other post"
   - note: >-
-      Both failed first on the reviewer's mutants of app/routes/sign-in.tsx, built and run locally: lockMinutes 1
-      failed the second; maxFailures + 1 failed both. Before these, every lockout test called the service with its own
-      figures (finding #143).
+      Reproduced first: one unauthenticated 200 MB post to /sign-in raised the server's resident memory from about
+      115 MB to about 850 MB, where it stayed. Both refusal tests then failed (no answer within 5 seconds).
 - id: AC2
   evidence:
-  - test: "test/integration/client-limit.test.ts::A12: QR-14: with CLIENT_MAX_FAILURES 2 and CLIENT_WINDOW_MINUTES 7, the third attempt is refused and the window ends 7 minutes after the first"
-  - note: Failed first on the mutant windowSeconds = clientWindowMinutes × 6 in app/services/index.ts (finding #152).
+  - test: "test/integration/cancelling.test.ts::A5: QR-13: two confirmations that meet while the booking is held: one cancels, the other then finds nothing to cancel"
+  - note: With the lock removed in app/services/cancelling.ts, it failed in five runs out of five; the second confirmation hit the database's refusal of a second cancellation, an error page for the person.
 - id: AC3
   evidence:
-  - test: "test/integration/booking.test.ts::A19: QR-02: S-02.02.03 #1, #4: with BOOKING_CLOSE_HOUR 10, a seminar tomorrow is closed at 10:00 today; with 11 it is still open"
-  - note: Failed first with 17 written in place of the configured hour in app/routes/book.tsx, and again in app/services/bookings.ts.
+  - test: "test/unit/config.test.ts::A14: QR-16b: APP_ENV=test is refused on a site address that only looks like this machine's"
+  - note: Failed first on the widened check of the finding (a host starting 127. or ending .localhost); the application's check already refused each address.
+- id: AC4
+  evidence:
+  - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 0: a request that came through a proxy makes the server warn once that the setting is 0"
+  - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 1: no warning about the setting"
+- id: AC5
+  evidence:
+  - test: "test/unit/config.test.ts::A14: QR-16b: the example settings do not switch on test mode"
+  - note: README.md, "Run it on your machine", "Settings" and "Test it". The NEW_MAIL_URL line follows the reviewer's reproduction (12 mail tests failing on moved ports).
+- id: AC6
+  evidence:
+  - test: "test/unit/playwright-only.test.ts::playwright.config.ts: forbidOnly is on when CI is set"
+  - test: "test/unit/playwright-only.test.ts::playwright.checks.config.ts: forbidOnly is on when CI is set"
+  - note: By hand, with CI set, a spec using test['only'] stops the run ("item focused with '.only' is not allowed due to the 'forbidOnly' option").

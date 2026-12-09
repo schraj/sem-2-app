@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ConfigError, readConfig } from "../../app/config.ts";
 
@@ -71,6 +72,35 @@ describe("A19: the configuration is checked at start", () => {
       expect(readConfig({ ...valid, APP_ENV: "test", SITE_URL: site }).testMode).toBe(true);
     }
     expect(readConfig({ ...valid, APP_ENV: "production" }).testMode).toBe(false);
+  });
+
+  // Review finding #154: names that only look like this machine are not loopback addresses, and test mode is refused on
+  // each of them.
+  it("A14: QR-16b: APP_ENV=test is refused on a site address that only looks like this machine's", () => {
+    for (const site of [
+      "http://127.evil.example",
+      "http://127.0.0.1.evil.example",
+      "http://evil.localhost",
+      "http://localhost.evil.example",
+      "http://0.0.0.0:3000",
+      "http://[::]:3000",
+      "http://128.0.0.1",
+    ]) {
+      expect(problems({ ...valid, APP_ENV: "test", SITE_URL: site }), site).toHaveLength(1);
+    }
+  });
+
+  // Review finding #156 (review-claude-09): the README says to copy .env.example to .env; a copy must not switch the
+  // test-only routes on (QR-16: no unsafe default unless overridden).
+  it("A14: QR-16b: the example settings do not switch on test mode", () => {
+    const example = Object.fromEntries(
+      readFileSync(".env.example", "utf8")
+        .split("\n")
+        .filter((l) => /^[A-Z_]+=/.test(l))
+        .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+    );
+    expect(example.APP_ENV).toBeUndefined();
+    expect(readConfig({ ...example, SESSION_SECRET: "x".repeat(32) }).testMode).toBe(false);
   });
 
   it("A19: the proxy setting is a hop count; trusting every proxy is refused", () => {

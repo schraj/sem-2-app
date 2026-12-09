@@ -1,38 +1,64 @@
-item: sem2-z22
-title: "The configured lockout, per-client and closing-hour figures are tested through the running server"
+item: sem2-7qq
+title: "Fix round: the lower-severity findings that are cheap"
 tier: light
 tier_reason: >-
-  Review findings #143 (high) and #152 (medium), one class of fault: a figure the organisation sets in the
-  configuration reaches its rule only through the running server (the sign-in page, the services made at start, the
-  booking page and its action), and every test of the rule gave it the figures itself, so a change to the wiring
-  passed every test. Tests only: test/integration/sign-in.test.ts, client-limit.test.ts and booking.test.ts start the
-  server with figures other than the defaults. No application code changes.
-stories: [S-01.01.04, S-02.02.03]
-design: [A3, A12, A19]
+  The closing reviews' medium and low findings that meet the brief's four tests of a cheap fix: one contained change
+  each, touching no design statement, commitment, decision record or gate; nothing a user sees and no parity result
+  changes; about fifteen minutes with its test; a test or check showed the fault first. Touches server.ts (a bound on
+  a post's body; one log warning), the two Playwright configs (forbidOnly in CI), .env.example and the README, and
+  tests. Findings #146, #151, #154, #145, #156 (review-claude-09), #155 (adversarial-claude-06), and the reviewer's
+  neighbouring route on #144 (a focused Playwright test).
+stories: []
+design: [A5, A12, A14]
 criteria:
   - id: AC1
     text: >-
-      A3: QR-01: the sign-in page locks an account after the configured number of wrong passwords, not the default,
-      and keeps it locked for the configured minutes after the last one.
+      #146: a post that says it is longer than 1 MiB is refused with 413, and one that does not say its length with
+      411, without its body being read; a post up to 1 MiB is judged as before.
     tests:
       - kind: integration
-        plan: >-
-          Server started with SIGNIN_MAX_FAILURES 3 and SIGNIN_LOCK_MINUTES 7; failed first on the reviewer's two
-          mutants of app/routes/sign-in.tsx (lockMinutes 1; maxFailures + 1).
+        plan: test/integration/server.test.ts sends the headers and a few bytes; failed first (no answer in 5 s, the server waited for the body). A 200 MB post had raised the server's memory from about 115 MB to 850 MB.
     evidence: [test]
   - id: AC2
     text: >-
-      A12: QR-14: the per-client limit uses the configured number of failures and the configured window, in minutes.
+      #151: A5: QR-13: two confirmations that meet at the booking's row lock cancel it once; the other finds nothing
+      to cancel.
     tests:
       - kind: integration
-        plan: Server started with CLIENT_MAX_FAILURES 2 and CLIENT_WINDOW_MINUTES 7; failed first on the mutant × 6 in app/services/index.ts.
+        plan: The row is held while two confirmations start and let go once both wait (pg_locks); failed first, five runs in five, with the lock removed.
     evidence: [test]
   - id: AC3
     text: >-
-      A19: QR-02: the booking page and its action close at the configured hour on the day before, not at 17:00.
+      #154: A14: test mode is refused on a site address that only looks like this machine's (127.evil.example,
+      evil.localhost, 0.0.0.0, …).
+    tests:
+      - kind: unit
+        plan: test/unit/config.test.ts; failed first on the widened check the finding describes.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      #145: A12: with TRUST_PROXY 0, the first request that came through a proxy makes the server warn once in its
+      log; the README says to set TRUST_PROXY behind a proxy and why.
     tests:
       - kind: integration
-        plan: Servers started with BOOKING_CLOSE_HOUR 10 and 11 in a zone where it is 10:xx; failed first on 17 written into book.tsx, and into bookings.ts.
+        plan: test/integration/client-limit.test.ts reads the server's output; failed first (no warning).
     evidence: [test]
+  - id: AC5
+    text: >-
+      #156 (review-claude-09): A14: QR-16b: a copy of .env.example does not switch on test mode; the README gives
+      APP_ENV=test to the test seed alone. #155 (adversarial-claude-06): the README says the integration tests read
+      Mailpit at NEW_MAIL_URL.
+    tests:
+      - kind: unit
+        plan: test/unit/config.test.ts reads .env.example; failed first (APP_ENV=test).
+    evidence: [test, note]
+  - id: AC6
+    text: >-
+      #144, the reviewer's neighbouring route: in CI both Playwright runs refuse a focused test instead of running it
+      alone.
+    tests:
+      - kind: unit
+        plan: test/unit/playwright-only.test.ts loads each config with CI set; failed first (forbidOnly undefined). By hand, a spec with test['only'] fails the run under CI.
+    evidence: [test, note]
 out_of_scope:
-  - Figures already tested through the server (TRUST_PROXY, SMTP_REQUIRE_TLS and SMTP_REQUIRE_AUTH, APP_ENV, SITE_URL for links, cookies and the return address).
+  - The findings listed on their issues as not cheap (a gate, a design statement or a decision record would change).

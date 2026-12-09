@@ -1,3 +1,4 @@
+import { request as httpRequest } from "node:http";
 import { createServer } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "../../app/db/index.ts";
@@ -105,5 +106,42 @@ describe("A19: the server starts only on a complete, well-formed configuration",
     const r = await serverRefuses({ APP_ENV: "test", SITE_URL: "https://seminars.example.org" });
     expect(r.code).toBe(1);
     expect(r.output).toContain("APP_ENV=test is refused");
+  });
+});
+
+// Review finding #146: a post's body was read whole, whatever its size, before anything judged the request. A post must
+// say its length, and one longer than the limit is answered at once, without its body being read.
+describe("a post's body is bounded before it is read", () => {
+  /** Sends the headers and the first bytes of a post, never the rest, and resolves with the answer's status. */
+  function postWithoutFinishing(path: string, headers: Record<string, string | number>): Promise<number> {
+    return new Promise((resolve, reject) => {
+      const url = new URL(path, server.url);
+      const req = httpRequest({ hostname: url.hostname, port: url.port, path: url.pathname, method: "POST", headers }, (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+        req.destroy();
+      });
+      req.on("error", (e) => (e.message.includes("socket hang up") ? undefined : reject(e)));
+      req.setTimeout(5_000, () => reject(new Error("no answer within 5 seconds: the server waited for the body")));
+      req.write("email=a%40example.org&password=");
+    });
+  }
+
+  it("a post that says it is longer than 1 MiB is refused with 413 without waiting for its body", async () => {
+    const status = await postWithoutFinishing("/sign-in", { "Content-Type": "application/x-www-form-urlencoded", "Content-Length": 1024 * 1024 + 1 });
+    expect(status).toBe(413);
+  });
+
+  it("a post that does not say its length is refused with 411", async () => {
+    const status = await postWithoutFinishing("/sign-in", { "Content-Type": "application/x-www-form-urlencoded", "Transfer-Encoding": "chunked" });
+    expect(status).toBe(411);
+  });
+
+  it("a post of exactly 1 MiB is judged as any other post", async () => {
+    const body = "email=a%40example.org&password=" + "x".repeat(1024 * 1024 - 31);
+    expect(body.length).toBe(1024 * 1024);
+    const r = await fetch(`${server.url}/sign-in`, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: server.url }, redirect: "manual" });
+    expect(r.status).not.toBe(413);
+    expect(r.status).not.toBe(411);
   });
 });

@@ -21,7 +21,7 @@ cp .env.example .env                 # then set SESSION_SECRET (the file says ho
 docker compose up -d --wait          # PostgreSQL on port 5432, Mailpit on 1025 (mail) and 8025 (web)
 npm run db:setup                     # the two database roles and the database
 npm run db:migrate                   # the schema
-npm run db:test-seed                 # sample people, seminars and bookings (test copies only; also adds the settings)
+APP_ENV=test npm run db:test-seed    # sample people, seminars and bookings (test copies only; also adds the settings)
 npm run build
 npm start                            # http://localhost:3000
 ```
@@ -53,7 +53,12 @@ server never logs the text of its statements, which hold passwords; the guide's 
 
 The server reads environment variables (`.env` locally) and refuses to start when one is missing or malformed;
 `.env.example` lists them, and `docs/system-design.md` §6.3 says what each means. `APP_ENV=test` switches on the
-test-only routes and the test seed, and is refused unless `SITE_URL` is a loopback address.
+test-only routes and the test seed, and is refused unless `SITE_URL` is a loopback address; `.env.example` leaves it
+unset, and the commands above give it to the test seed alone.
+
+**Behind a reverse proxy,** set `TRUST_PROXY` to the number of proxies in front of the server. Left at 0, every person
+has the proxy's address, so twenty wrong passwords from anyone stop everyone signing in for the window; the server
+warns once in its log when a request arrives through a proxy while it is 0.
 
 ## Test it
 
@@ -65,7 +70,9 @@ npm run build && npm run test:integration   # against the database in .env (it m
 npm test                             # the unit, integration and route-rendering tests (not typecheck or lint)
 ```
 
-The unit tests take about a second; the integration tests about a minute and a half, as does `npm test`.
+The unit tests take about a second; the integration tests about a minute and a half, as does `npm test`. The
+integration tests read the mail they check from Mailpit's web address, `http://localhost:8025` unless `NEW_MAIL_URL`
+says otherwise: if you moved the Compose ports, run them with `NEW_MAIL_URL=http://localhost:8026`.
 
 The end-to-end suite runs the built server, as CI does:
 
