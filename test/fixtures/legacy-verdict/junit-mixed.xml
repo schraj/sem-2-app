@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="a.spec.ts">
+    <testcase name="[S-1] Story › passes" classname="a.spec.ts"></testcase>
+    <testcase name="[S-1] Story › fails as a legacy bug" classname="a.spec.ts"><failure message="expected"/></testcase>
+    <testcase name="[S-1] Story › fails as an approved change" classname="a.spec.ts"><failure message="expected"/></testcase>
+    <testcase name="[S-1] Story › fails, excused only as legacy-only" classname="a.spec.ts"><failure message="x"/></testcase>
+    <testcase name="[S-1] Story › fails with no exception" classname="a.spec.ts"><failure message="x"/></testcase>
+  </testsuite>
+</testsuites>

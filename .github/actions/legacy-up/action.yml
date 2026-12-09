@@ -1,0 +1,17 @@
+name: legacy up
+description: Builds, seeds and starts the legacy application and its mail catcher on this runner (schraj/seminars-legacy-env).
+outputs:
+  base-url:
+    description: The legacy application.
+    value: ${{ steps.env.outputs.base-url }}
+  mail-url:
+    description: The legacy mail catcher (Mailpit).
+    value: ${{ steps.env.outputs.mail-url }}
+runs:
+  using: composite
+  steps:
+    - id: env
+      uses: schraj/seminars-legacy-env@v1
+      with:
+        # The legacy code this project analyses: the copy at the commit the requirements cite.
+        legacy-ref: cd6344d90891c11e9aa7c3d4e1a80ed7cc62a61c

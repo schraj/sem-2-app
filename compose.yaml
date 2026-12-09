@@ -1,0 +1,17 @@
+# Local development: PostgreSQL 17 and Mailpit (a mail catcher). See README.md.
+#   docker compose up -d        (or docker-compose up -d)
+# The ports can be moved with PG_PORT, MAIL_SMTP_PORT and MAIL_WEB_PORT when the defaults are taken.
+name: seminars-dev
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${PG_SUPERUSER_PASSWORD:-dev-only-superuser}
+    ports: ["${PG_PORT:-5432}:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  mail:
+    image: axllent/mailpit:v1.29
+    ports: ["${MAIL_SMTP_PORT:-1025}:1025", "${MAIL_WEB_PORT:-8025}:8025"]

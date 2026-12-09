@@ -1,0 +1,13 @@
+exceptions:
+  - test: "a.spec.ts :: [S-1] Story › fails as a legacy bug"
+    kind: legacy-bug
+    difference: B-1
+    reason: fixture
+  - test: "a.spec.ts :: [S-1] Story › fails as an approved change"
+    kind: approved-change
+    difference: Q-1
+    reason: fixture
+  - test: "a.spec.ts :: [S-1] Story › fails, excused only as legacy-only"
+    kind: legacy-only
+    difference: X-1
+    reason: fixture

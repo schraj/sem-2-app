@@ -1,0 +1,23 @@
+{
+  "baseline": "legacy",
+  "targets": {
+    "legacy": {
+      "baseURL": "http://localhost:8480",
+      "baseURLEnv": "LEGACY_BASE_URL",
+      "mailURL": "http://localhost:8481",
+      "mailURLEnv": "LEGACY_MAIL_URL",
+      "driver": "legacy",
+      "reset": "${LEGACY_RESET_CMD:?set LEGACY_RESET_CMD to the command that restores the legacy seed}",
+      "accounts": { "Member of staff": { "username": "anna.berg@example.org", "passwordEnv": "STAFF_PASSWORD" } }
+    },
+    "new": {
+      "baseURL": "http://localhost:3000",
+      "baseURLEnv": "NEW_BASE_URL",
+      "mailURL": "http://localhost:8025",
+      "mailURLEnv": "NEW_MAIL_URL",
+      "driver": "new",
+      "reset": "npm run -s db:test-seed",
+      "accounts": { "Member of staff": { "username": "anna.berg@example.org", "passwordEnv": "STAFF_PASSWORD" } }
+    }
+  }
+}
