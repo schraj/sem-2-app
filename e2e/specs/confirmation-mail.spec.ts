@@ -6,7 +6,7 @@ import { test, expect, accounts, seminarFacts, fullDate, uniq } from '../fixture
 const s = seminarFacts;
 
 test.describe('[S-02.03.01] A confirmation mail is sent for each booking', () => {
-  test("S-02.03.01 #1, #2, #3, S-04.03.02 #1: a booking sends exactly one mail, to the account's address only, from the configured sender, with the seminar in the subject", async ({ driver }) => {
+  test("S-02.03.01 #1, #2, #3, S-04.03.02 #2: a booking sends exactly one mail, to the account's address only, from the configured sender, with the seminar in the subject", async ({ driver }) => {
     const seminar = s.statisticsRefresher.title;
     const { address, password } = accounts.priyaShah;
     await driver.signIn(address, password);

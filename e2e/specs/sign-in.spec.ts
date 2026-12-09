@@ -67,7 +67,7 @@ test.describe('[S-01.01.03] Told when sign-in is refused', () => {
 });
 
 test.describe('[S-01.01.04] Locked out after five wrong passwords', () => {
-  test('S-01.01.04 #2: after five wrong passwords even the right password is refused', async ({ driver }) => {
+  test('S-01.01.04 #2: after five wrong passwords even the right password is refused: the per-account limit of QR-14a', async ({ driver }) => {
     const { address, password } = accounts.marekNowak;
     for (let i = 1; i <= 5; i++) await driver.signIn(address, `${password}-${i}`);
     await driver.signIn(address, password);
@@ -77,7 +77,7 @@ test.describe('[S-01.01.04] Locked out after five wrong passwords', () => {
 });
 
 test.describe('[S-01.01.07] An account marked inactive can still sign in', () => {
-  test('S-01.01.07 #2, #3: an account marked inactive signs in and books a place like any other', async ({ driver }) => {
+  test('S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive signs in and books a place like any other', async ({ driver }) => {
     const { address, password, name } = accounts.ruthEvans;
     await driver.signIn(address, password);
     expect((await driver.readPageFrame()).signedIn).toBe(`Signed in as ${name}`);
