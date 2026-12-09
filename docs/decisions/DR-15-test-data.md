@@ -1,6 +1,7 @@
 # DR-15 Test data: a seed that mirrors legacy's, and test-only routes switched off by default
 
-- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782); replaced by
+  [DR-17](DR-17-test-data-as-built.md) at the operator's request on #163 (decision 5).
 - **Commitment:** yes (the operator approves it)
 
 ## Decision
@@ -255,3 +256,4 @@ put a seminar over its capacity, which no page does (B-09). The guard, the summa
 - Revised after the reviewer's attack (docs/design-attack.md, F5).
 - Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).
 - Appendix 3 added: the one test-only route as built (`docs/design-changes.md`, entry 3).
+- Status line: replaced by DR-17 (`docs/design-changes.md`, entry 5).

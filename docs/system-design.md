@@ -84,7 +84,7 @@ them. **Commitment** marks the decisions the operator approves (§18); the rest 
 | 4 | [DR-07](decisions/DR-07-cancel-link.md) | The cancel link carries a 256-bit random key, stored hashed | high once mails are sent | low | yes |
 | 5 | [DR-03](decisions/DR-03-database-access.md) | Kysely and its migrator | high | low | no |
 | 6 | [DR-02](decisions/DR-02-domain-rules.md) | Domain rules in `app/domain`, kept apart by lint rules | medium | low | no |
-| 7 | [DR-15](decisions/DR-15-test-data.md) | A test seed mirroring legacy's; test-only routes off by default | medium | medium | yes |
+| 7 | [DR-17](decisions/DR-17-test-data-as-built.md), replacing [DR-15](decisions/DR-15-test-data.md) | A test seed mirroring legacy's; one test-only booking route, off by default (DR-17 not reviewed by the operator) | medium | medium | yes |
 | 8 | [DR-06](decisions/DR-06-sessions.md) | Sessions in PostgreSQL | medium | low | no |
 | 9 | [DR-09](decisions/DR-09-configuration.md) | Environment variables for the server; the settings table for the team | medium | low | no |
 | 10 | [DR-12](decisions/DR-12-client-sign-in-limit.md) | Per-client limit on failed sign-ins in PostgreSQL | low | medium (the figure) | no |
@@ -223,7 +223,7 @@ every change is a `POST` form to the page's own address.
 | `/bookings/<key>/cancel` | no | the confirmation question; the not-found message; or, once the seminar's date has passed, the date-passed message | cancels (A5) | S-03.01.01–05 |
 | `/healthz` | no | `200 ok` or `503` naming the failing dependency; one probe at a time, its result reused for a few seconds (A13) | — | QR-12 |
 | `/assets/…` | no | static files from the build, the stylesheet among them under a name carrying its content hash | — | QR-26 |
-| test only: `/__test/bookings` | no | — | stores a booking of a seeded account on an offered seminar, unless the account already holds one there; no checks and no mail (the suite's way to put a seminar over its capacity, which no page does); absent unless switched on (A14) | DR-15 |
+| test only: `/__test/bookings` | no | — | stores a booking of a seeded account on an offered seminar, unless the account already holds one there; no checks and no mail (the suite's way to put a seminar over its capacity, which no page does); absent unless switched on (A14) | DR-17 |
 | `/index.php`, `/login.php`, `/logout.php`, `/signup.php`, `/cancel.php` | — | as DR-13 | as DR-13 | QR-27 |
 | any other address | — | the not-found page, status 404 | — | S-01.03.06 |
 
@@ -501,7 +501,7 @@ booking account's address, only after the booking's transaction has committed; n
 only mail the application sends: nothing is sent on cancelling, on a lockout or for any change the team makes. Its text
 is produced by the domain from the stored booking, seminar and settings. Every absolute link the application writes is
 built from the configured site address, never from anything in the request. A booking stored by the test-only route (A14,
-DR-15) is setup, not a booking made by a person: no mail is sent for it. When sending fails, the failure is logged
+DR-17) is setup, not a booking made by a person: no mail is sent for it. When sending fails, the failure is logged
 and the page does not say that the mail was sent (what becomes of the booking then is `gap`, #118, and no test pins
 it). — Protects: S-02.03.01–03, S-03.01.03 #3, S-04.01.04 #4, S-04.02.02 #2, QR-16a; B-13 fixed. — Check: unit (text),
 integration (forged `Host`; a failing relay, asserting only the log and the page's words), parity (mail contents).
@@ -608,7 +608,7 @@ operator.
 | DR-04 Records kept, seminars marked removed, foreign keys | data: bookings never lost |
 | DR-07 Random cancel key, stored hashed | access: only the link's holder cancels |
 | DR-08 The team in SQL, bcrypt in the database | access, secrets (#121 open) |
-| DR-15 Seed and test routes never in production | access: nobody creates accounts through the site |
+| DR-17 Seed and the test route never in production (replaces DR-15; not reviewed by the operator) | access: nobody creates records through the site |
 | A3 Signing in | access; the required lockout and message |
 | A4 Booking | data; the required refusals, capacity and one place |
 | A5 Cancelling | access and data; the approved cancel window |
