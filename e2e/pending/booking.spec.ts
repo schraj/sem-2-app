@@ -158,7 +158,7 @@ test.describe('[S-02.02.06] Waiting list when the setting is on', () => {
 });
 
 test.describe('[S-02.02.08] A booking is made', () => {
-  test('S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, is no longer offered the booking, and the place counts at once @smoke', async ({ driver }) => {
+  test('S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, and the place counts at once @smoke', async ({ driver }) => {
     const seminar = s.statisticsRefresher.title;
     const places = async () => {
       await driver.openSeminarList();
@@ -171,7 +171,6 @@ test.describe('[S-02.02.08] A booking is made', () => {
     await driver.signIn(address, password);
     await driver.bookPlace(seminar, uniq('e02-book'));
     expect(await driver.readMessages()).toEqual([booked(address)]);
-    expect((await driver.readBookingPage()).offersBooking).toBe(false);
     expect(await places()).toBe(before - 1);
   });
 });

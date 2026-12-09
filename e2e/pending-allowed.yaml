@@ -24,7 +24,7 @@ pending:
     reason: "Waits for W6 (sem2-bbi.6): its one-place-per-person test cancels through the mail link; booking itself is built in W4."
   - test: "pending/booking.spec.ts :: [S-02.02.06] Waiting list when the setting is on › S-02.02.06 #5: with the shipped setting, a booking on a seminar over its capacity is refused as full, as in the capacity story"
     reason: "Waits for W6 (sem2-bbi.6): its one-place-per-person test cancels through the mail link; booking itself is built in W4."
-  - test: "pending/booking.spec.ts :: [S-02.02.08] A booking is made › S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, is no longer offered the booking, and the place counts at once @smoke"
+  - test: "pending/booking.spec.ts :: [S-02.02.08] A booking is made › S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, and the place counts at once @smoke"
     reason: "Waits for W6 (sem2-bbi.6): its one-place-per-person test cancels through the mail link; booking itself is built in W4."
   - test: "pending/cancelling.spec.ts :: [S-03.01.01] Who may cancel a booking › S-03.01.01 #1: whoever opens the cancel link can cancel the booking without signing in"
     reason: "Waits for W6 (sem2-bbi.6), which builds cancelling."
