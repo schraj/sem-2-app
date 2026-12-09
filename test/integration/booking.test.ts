@@ -500,15 +500,22 @@ describe("A14: the test-only route that stores bookings", () => {
     try {
       const s = await addSeminar();
       const p = await addAccount();
-      for (const method of ["POST", "GET"]) {
-        const res = await fetch(`${server.url}/__test/bookings`, {
+      // The route answers exactly as an address that names no page does.
+      const send = (path: string, method: string) =>
+        fetch(`${server.url}${path}`, {
           method,
           headers: method === "POST" ? { "Content-Type": "application/json" } : {},
           body: method === "POST" ? JSON.stringify({ seminarTitle: s.title, accountAddress: p.address }) : undefined,
           redirect: "manual",
         });
-        expect([404, 403], method).toContain(res.status);
+      for (const method of ["POST", "GET"]) {
+        const res = await send("/__test/bookings", method);
+        const nowhere = await send("/__test-no-such-route", method);
+        expect(res.status, method).toBe(nowhere.status);
+        expect(res.status, method).not.toBe(204);
+        expect(res.headers.get("Location"), method).toBe(nowhere.headers.get("Location")?.replace("/__test-no-such-route", "/__test/bookings") ?? null);
       }
+      expect((await send("/__test/bookings", "GET")).status).toBe(404);
       expect(await liveOn(s.id)).toBe(0);
       expect(server.output()).not.toContain("test-only routes");
     } finally {
