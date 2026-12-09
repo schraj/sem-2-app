@@ -1,0 +1,138 @@
+<testsuites id="" name="" tests="37" failures="1" skipped="0" errors="0" time="65.274723">
+<testsuite name="pending/booking.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="10" failures="1" skipped="0" time="15.498" errors="0">
+<testcase name="[S-02.02.01] Booking needs sign-in, and an existing seminar › S-02.02.01 #1a: a visitor who asks to book is asked to sign in and no booking is made, while a signed-in member of staff is offered the booking" classname="pending/booking.spec.ts" time="1.497">
+</testcase>
+<testcase name="[S-02.02.02] See the seminar and who is booking before booking › S-02.02.02 #1a, #3, #4, #5: before booking, the page shows the seminar, when and where, who the booking is for, the dietary field and the deadline" classname="pending/booking.spec.ts" time="0.695">
+</testcase>
+<testcase name="[S-02.02.02] See the seminar and who is booking before booking › S-02.02.02 #2: the description is shown as typed, and nothing is shown for a seminar without one" classname="pending/booking.spec.ts" time="0.956">
+</testcase>
+<testcase name="[S-02.02.03] The booking deadline › S-02.02.03 #2, #3: booking a seminar dated today is closed: the person is told so and offered no way to book" classname="pending/booking.spec.ts" time="0.753">
+</testcase>
+<testcase name="[S-02.02.04] One place per person › S-02.02.04 #1a, #3: an account that holds a place is refused a second one and no second booking is made, while another account can still book" classname="pending/booking.spec.ts" time="2.136">
+</testcase>
+<testcase name="[S-02.02.04] One place per person › S-02.02.04 #2: after cancelling, the same seminar can be booked again, which makes a new booking" classname="pending/booking.spec.ts" time="1.723">
+</testcase>
+<testcase name="[S-02.02.05] A seminar&apos;s capacity › S-02.02.05 #1b, #2: a seminar the list shows &quot;Full&quot; refuses a booking as full, and nothing is booked" classname="pending/booking.spec.ts" time="1.026">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/pending-booking--S-02-02-0-1d5c3--full-and-nothing-is-booked-legacy/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/pending-booking--S-02-02-0-1d5c3--full-and-nothing-is-booked-legacy/error-context.md]]
+
+[[ATTACHMENT|../../test-results/pending-booking--S-02-02-0-1d5c3--full-and-nothing-is-booked-legacy/trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toEqual(expected) // deep equality" type="expect.toEqual">
+<![CDATA[  [legacy] › pending/booking.spec.ts:131:3 › [S-02.02.05] A seminar's capacity › S-02.02.05 #1b, #2: a seminar the list shows "Full" refuses a booking as full, and nothing is booked 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Sorry, this seminar is full.",
+    +   "Thank you, your place is booked. A confirmation has been sent to li.wei@example.org.",
+      ]
+
+      137 |     await driver.signIn(address, password);
+      138 |     await driver.bookPlace(seminar, uniq('e02-b09'));
+    > 139 |     expect(await driver.readMessages()).toEqual([FULL]);
+          |                                         ^
+      140 |     // Nothing was booked: a second try is refused as full again, not as already booked.
+      141 |     await driver.bookPlace(seminar, uniq('e02-b09'));
+      142 |     expect(await driver.readMessages()).toEqual([FULL]);
+        at /Volumes/Jeremy SSD/arm-workspaces/sem-2-app-workspace/build-3/e2e/pending/booking.spec.ts:139:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/pending-booking--S-02-02-0-1d5c3--full-and-nothing-is-booked-legacy/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/pending-booking--S-02-02-0-1d5c3--full-and-nothing-is-booked-legacy/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/pending-booking--S-02-02-0-1d5c3--full-and-nothing-is-booked-legacy/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/pending-booking--S-02-02-0-1d5c3--full-and-nothing-is-booked-legacy/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="[S-02.02.05] A seminar&apos;s capacity › S-02.02.05 #1a, #3: on a seminar over its capacity a booking is refused as full and nothing is booked, and someone already booked on it is told that first" classname="pending/booking.spec.ts" time="3.609">
+</testcase>
+<testcase name="[S-02.02.06] Waiting list when the setting is on › S-02.02.06 #5: with the shipped setting, a booking on a seminar over its capacity is refused as full, as in the capacity story" classname="pending/booking.spec.ts" time="2.003">
+</testcase>
+<testcase name="[S-02.02.08] A booking is made › S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, and the place counts at once @smoke" classname="pending/booking.spec.ts" time="1.1">
+</testcase>
+</testsuite>
+<testsuite name="pending/cancelling.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="7" failures="0" skipped="0" time="16.723" errors="0">
+<testcase name="[S-03.01.01] Who may cancel a booking › S-03.01.01 #1: whoever opens the cancel link can cancel the booking without signing in" classname="pending/cancelling.spec.ts" time="1.491">
+</testcase>
+<testcase name="[S-03.01.01] Who may cancel a booking › S-03.01.01 #2: a member of staff signed in as someone else can cancel another person&apos;s booking" classname="pending/cancelling.spec.ts" time="1.645">
+</testcase>
+<testcase name="[S-03.01.02] Confirm before cancelling › S-03.01.02 #1, #2, #3: opening the link asks about the booking by the booked name, the full date and the start time, and cancels nothing until &quot;Yes, cancel my place&quot; is used @smoke" classname="pending/cancelling.spec.ts" time="1.743">
+</testcase>
+<testcase name="[S-03.01.03] The booking is cancelled › S-03.01.03 #2, #3, #4a: on confirming, the person is told the place is cancelled, no mail is sent, and the place stops counting at once @smoke" classname="pending/cancelling.spec.ts" time="6.599">
+</testcase>
+<testcase name="[S-03.01.04] Unknown or already cancelled booking › S-03.01.04 #2, #3: a cancelled booking&apos;s link, opened again or confirmed a second time, gets the one message that does not say which case applies, and changes nothing" classname="pending/cancelling.spec.ts" time="1.939">
+</testcase>
+<testcase name="[QR-13a] Cancelling is idempotent › QR-13a: a second cancellation of a booking already cancelled changes nothing and shows &quot;This booking could not be found, or it has already been cancelled.&quot;" classname="pending/cancelling.spec.ts" time="1.681">
+</testcase>
+<testcase name="[QR-23a] A booking&apos;s cancel link › QR-23a: whoever holds the cancel link may cancel the booking without signing in" classname="pending/cancelling.spec.ts" time="1.625">
+</testcase>
+</testsuite>
+<testsuite name="pending/confirmation-mail.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="4" failures="0" skipped="0" time="15.9" errors="0">
+<testcase name="[S-02.03.01] A confirmation mail is sent for each booking › S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account&apos;s address only, from the configured sender, with the seminar in the subject" classname="pending/confirmation-mail.spec.ts" time="0.857">
+</testcase>
+<testcase name="[S-02.03.01] A confirmation mail is sent for each booking › S-02.03.01 #5: no mail is sent when a booking is refused, as already booked or as full" classname="pending/confirmation-mail.spec.ts" time="13.038">
+</testcase>
+<testcase name="[S-02.03.02] What the confirmation mail says › S-02.03.02 #1, #2, #3, #4: the body greets the person by name, names the seminar, its full date, start time and room, gives the cancel link and closes with &quot;Staff Development&quot;" classname="pending/confirmation-mail.spec.ts" time="0.846">
+</testcase>
+<testcase name="[S-02.03.03] The cancel link in the mail › S-02.03.03 #4: following the link opens the cancellation of that booking without signing in" classname="pending/confirmation-mail.spec.ts" time="1.159">
+</testcase>
+</testsuite>
+<testsuite name="pending/seminar-list.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="4" failures="0" skipped="0" time="4.049" errors="0">
+<testcase name="[S-02.01.01] Which seminars are listed, and in what order › S-02.01.01 #1, #2, #3a, #4: every seminar from today on is listed, today&apos;s included, in date order, to visitors and members of staff alike @smoke" classname="pending/seminar-list.spec.ts" time="0.63">
+</testcase>
+<testcase name="[S-02.01.02] Details of each seminar on the list › S-02.01.02 #1a, #2: each seminar shows its date, its start time as stored, its title and its room" classname="pending/seminar-list.spec.ts" time="0.173">
+</testcase>
+<testcase name="[S-02.01.03] Places left or Full › S-02.01.03 #2, #3: the places left are the capacity less the places taken, and &quot;Full&quot; once the places taken reach the capacity or pass it" classname="pending/seminar-list.spec.ts" time="1.677">
+</testcase>
+<testcase name="[S-02.01.03] Places left or Full › S-02.01.03 #1, #4a: only bookings that are not cancelled take a place, and a cancelled booking frees its place at once" classname="pending/seminar-list.spec.ts" time="1.569">
+</testcase>
+</testsuite>
+<testsuite name="specs/frame/site-name.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="1" failures="0" skipped="0" time="0.208" errors="0">
+<testcase name="[S-01.03.01] Site name and page title › S-01.03.01 #3: with the seed data the site name is &quot;Staff Development Seminars&quot; and the list is titled &quot;Seminars - Staff Development Seminars&quot; @smoke" classname="specs/frame/site-name.spec.ts" time="0.208">
+</testcase>
+</testsuite>
+<testsuite name="specs/page-frame.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="3" failures="0" skipped="0" time="2.079" errors="0">
+<testcase name="[S-01.03.02] See who is signed in › S-01.03.02 #1a: the pages say &quot;Signed in as&quot; with the account&apos;s name, and stop saying it once signed out" classname="specs/page-frame.spec.ts" time="0.954">
+</testcase>
+<testcase name="[S-01.03.03] Contact address in the footer › S-01.03.03 #1: every page ends with the contact line and the seed&apos;s contact address" classname="specs/page-frame.spec.ts" time="0.933">
+</testcase>
+<testcase name="[S-01.03.04] Help for a forgotten password › S-01.03.04 #1: sign-in says to email the contact address about a forgotten password" classname="specs/page-frame.spec.ts" time="0.192">
+</testcase>
+</testsuite>
+<testsuite name="specs/sign-in.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="7" failures="0" skipped="0" time="8.705" errors="0">
+<testcase name="[S-01.01.01] Sign in with email address and password › S-01.01.01 #1a: the right address and password sign the member of staff in and show the seminar list @smoke" classname="specs/sign-in.spec.ts" time="0.403">
+</testcase>
+<testcase name="[S-01.01.01] Sign in with email address and password › S-01.01.01 #2, #3: the password must match exactly, and a sign-in sets the count of wrong passwords back to 0" classname="specs/sign-in.spec.ts" time="2.444">
+</testcase>
+<testcase name="[S-01.01.02] Email address matched without surrounding spaces or capitals › S-01.01.02 #1: spaces before and after the typed address are ignored" classname="specs/sign-in.spec.ts" time="0.418">
+</testcase>
+<testcase name="[S-01.01.02] Email address matched without surrounding spaces or capitals › S-01.01.02 #2: an address typed with capitals reaches the account" classname="specs/sign-in.spec.ts" time="0.385">
+</testcase>
+<testcase name="[S-01.01.03] Told when sign-in is refused › S-01.01.03 #1, #2: an unknown address, a wrong password and a locked-out account are all refused with the same message" classname="specs/sign-in.spec.ts" time="2.236">
+</testcase>
+<testcase name="[S-01.01.04] Locked out after five wrong passwords › S-01.01.04 #2: after five wrong passwords even the right password is refused" classname="specs/sign-in.spec.ts" time="1.97">
+</testcase>
+<testcase name="[S-01.01.07] An account marked inactive can still sign in › S-01.01.07 #2, #3: an account marked inactive signs in and books a place like any other" classname="specs/sign-in.spec.ts" time="0.849">
+</testcase>
+</testsuite>
+<testsuite name="specs/sign-out.spec.ts" timestamp="2026-12-09T02:38:59.922Z" hostname="legacy" tests="1" failures="0" skipped="0" time="0.971" errors="0">
+<testcase name="[S-01.02.01] Sign out › S-01.02.01 #1: after signing out no page treats the person as signed in, and booking asks for sign-in again" classname="specs/sign-out.spec.ts" time="0.971">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALREADY_BOOKED,
+  bookedMailFailed,
+  bookedMailSent,
+  CLOSED,
+  deadlineLine,
+  DIETARY_LABEL,
+  FULL,
+  whenAndWhere,
   CLIENT_LIMIT_REACHED,
   footerLine,
   forgottenPasswordLine,
@@ -14,10 +22,14 @@ import {
 
 describe("the frame's words", () => {
   it("S-01.03.01 #2: a page's title is '<page title> - <site name>'", () => {
-    expect(pageTitle("Seminars", "Staff Development Seminars")).toBe("Seminars - Staff Development Seminars");
+    expect(pageTitle("Seminars", "Staff Development Seminars")).toBe(
+      "Seminars - Staff Development Seminars",
+    );
   });
   it("S-01.03.03 #1: the footer names the contact address", () => {
-    expect(footerLine("staffdev@example.org")).toBe("Questions about a seminar? Contact staffdev@example.org");
+    expect(footerLine("staffdev@example.org")).toBe(
+      "Questions about a seminar? Contact staffdev@example.org",
+    );
   });
   it("S-01.03.03 #3: with no contact address the line ends after 'Contact'", () => {
     expect(footerLine("")).toBe("Questions about a seminar? Contact");
@@ -26,13 +38,19 @@ describe("the frame's words", () => {
 
 describe("the sign-in words", () => {
   it("S-01.01.03 #1: one refusal for every case", () => {
-    expect(SIGN_IN_REFUSED).toBe("Sorry, that email address and password do not match our records.");
+    expect(SIGN_IN_REFUSED).toBe(
+      "Sorry, that email address and password do not match our records.",
+    );
   });
   it("A12: the per-client limit's words (approved change, DR-12)", () => {
-    expect(CLIENT_LIMIT_REACHED).toBe("Too many sign-in attempts from this connection. Please try again later.");
+    expect(CLIENT_LIMIT_REACHED).toBe(
+      "Too many sign-in attempts from this connection. Please try again later.",
+    );
   });
   it("S-01.03.04 #1: the forgotten-password line names the contact address", () => {
-    expect(forgottenPasswordLine("staffdev@example.org")).toBe("Forgotten your password? Please email staffdev@example.org.");
+    expect(forgottenPasswordLine("staffdev@example.org")).toBe(
+      "Forgotten your password? Please email staffdev@example.org.",
+    );
   });
   it("S-01.03.02 #1a: the frame says who is signed in", () => {
     expect(signedInAs("Anna Berg")).toBe("Signed in as Anna Berg");
@@ -47,7 +65,13 @@ describe("the list's words", () => {
     expect(NO_SEMINARS).toBe("There are no seminars planned at the moment.");
   });
   it("S-02.01.02 #5: the columns are Date, Time, Seminar, Room and Places", () => {
-    expect(Object.values(LIST_COLUMNS)).toEqual(["Date", "Time", "Seminar", "Room", "Places"]);
+    expect(Object.values(LIST_COLUMNS)).toEqual([
+      "Date",
+      "Time",
+      "Seminar",
+      "Room",
+      "Places",
+    ]);
   });
   it("S-02.01.03 #2, #3: places are '<n> left' or 'Full'", () => {
     expect(placesWording({ full: false, left: 23 })).toBe("23 left");
@@ -55,5 +79,36 @@ describe("the list's words", () => {
   });
   it("S-01.03.01 #2: the list's title", () => {
     expect(PAGE_TITLES.list).toBe("Seminars");
+  });
+});
+
+describe("the booking words", () => {
+  it("S-02.02.04 #1a, S-02.02.05 #1a, S-02.02.03 #3: the refusals, word for word", () => {
+    expect(ALREADY_BOOKED).toBe("You already have a place on this seminar.");
+    expect(FULL).toBe("Sorry, this seminar is full.");
+    expect(CLOSED).toBe("Sign-up for this seminar has closed.");
+  });
+  it("S-02.02.08 #4: the booked message names the address the confirmation went to", () => {
+    expect(bookedMailSent("tom.okafor@example.org")).toBe(
+      "Thank you, your place is booked. A confirmation has been sent to tom.okafor@example.org.",
+    );
+  });
+  it("S-02.03.04 #2 (B-13): when the mail failed, the message does not say it was sent", () => {
+    expect(bookedMailFailed("tom.okafor@example.org")).toBe(
+      "Thank you, your place is booked. We could not send the confirmation mail to tom.okafor@example.org.",
+    );
+  });
+  it("S-02.02.02 #4, #5: the field's label, and the deadline with the configured hour and no leading zero", () => {
+    expect(DIETARY_LABEL).toBe("Dietary needs (optional)");
+    expect(deadlineLine(17)).toBe("Sign-up closes at 17:00 the day before.");
+    expect(deadlineLine(9)).toBe("Sign-up closes at 9:00 the day before.");
+  });
+  it("S-02.02.02 #1a, #1b: when and where, as one line", () => {
+    expect(
+      whenAndWhere("Tuesday 22 December 2026", "15:00", "Library Seminar Room"),
+    ).toBe("Tuesday 22 December 2026 at 15:00, Library Seminar Room");
+    expect(pageTitle(PAGE_TITLES.book, "Staff Development Seminars")).toBe(
+      "Sign up - Staff Development Seminars",
+    );
   });
 });
