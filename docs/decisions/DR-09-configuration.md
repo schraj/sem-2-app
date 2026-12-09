@@ -1,6 +1,6 @@
 # DR-09 Configuration: environment variables for the server, the settings table for the team
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** no (the builder’s choice, recorded for a newcomer)
 
 ## Decision
@@ -237,3 +237,4 @@ the team can change", and then with DR-04 C's typed row. A does not survive.
 ## Change log
 
 - Created with the design pull request.
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).

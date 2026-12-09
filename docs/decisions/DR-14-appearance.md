@@ -1,6 +1,6 @@
 # DR-14 Appearance: Pico CSS, unthemed
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** no (the builder’s choice, recorded for a newcomer)
 
 ## Decision
@@ -222,3 +222,4 @@ no blocked style attributes on the build scope's pages, plus a replacement for t
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F17).
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).

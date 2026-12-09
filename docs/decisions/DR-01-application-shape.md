@@ -1,6 +1,6 @@
 # DR-01 Application shape: React Router framework mode, server-rendered documents
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** yes (the operator approves it)
 
 ## Decision
@@ -255,3 +255,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F4, F11).
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).

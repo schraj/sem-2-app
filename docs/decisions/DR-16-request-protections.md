@@ -1,6 +1,6 @@
 # DR-16 Request protections: headers, a strict content security policy, form tokens
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** no (the builder’s choice, recorded for a newcomer)
 
 ## Decision
@@ -230,3 +230,4 @@ before the gate. A does not survive.
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F8, F10, F13, F17, F21).
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).
