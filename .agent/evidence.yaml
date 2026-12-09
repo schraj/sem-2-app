@@ -1,16 +1,30 @@
-contract: sem2-mlz
+contract: sem2-vlp
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/sign-in.test.ts::A3: S-01.01.07 #2: an account marked inactive is refused like an unknown address: no password checked against it, one check spent, its count unchanged"
-  - test: "e2e/specs/sign-in.spec.ts::S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book"
+  - test: "test/integration/sessions.test.ts::A8: S-01.01.08 #2: each request moves the session's end to its idle time from now (DR-18: 30 minutes by default)"
+  - test: "test/integration/sessions.test.ts::A8: DR-18: a request never moves a session's end past its absolute limit from sign-in (8 hours by default)"
+  - test: "test/integration/sessions.test.ts::A8: DR-18: a session past its absolute limit is ended however recently it was used"
+  - test: "test/integration/sessions.test.ts::A8: A19: DR-18: the idle time and the absolute limit are the server's configuration"
+  - test: "test/integration/sessions.test.ts::A8: S-01.01.08 #2: a browser whose session has ended signs in again and stays signed in"
   - note: >-
-      The service test failed first (the account signed in). The spec passed on the new application and failed on
-      legacy in three runs of three, as the approved-change exception in e2e/parity-exceptions.yaml expects;
-      ci/legacy-verdict.py over the whole legacy suite: "38 test(s): 36 passed, 2 failed as an approved exception expects".
+      Each of the first four failed first on the code before the change (8 hours idle, no limit, no settings). The last
+      failed first too: the request checks' cleared session cookie came after the new one, so the sign-in was undone.
 - id: AC2
   evidence:
-  - test: "test/integration/sessions.test.ts::A8: S-01.01.07 #3: a session whose account is marked inactive is ended at its next request"
+  - test: "test/unit/config.test.ts::A19: DR-18: a session's idle time and absolute limit default to 30 minutes and 8 hours, and can be set"
+  - test: "test/unit/config.test.ts::A19: DR-18: an idle time longer than the absolute limit is refused"
 - id: AC3
   evidence:
-  - test: "test/integration/team-guide.test.ts::A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive and refused at sign-in; marked active again, it signs in and books"
+  - test: "test/integration/sessions.test.ts::A10: DR-18: signing in gives the browser a new form token; a form carrying the one from before changes nothing"
+  - note: >-
+      Failed first (the token outlived sign-in). test/integration/operations.test.ts's log test posted the token from
+      before sign-in and now reads the page after sign-in first, as a browser does.
+- id: AC4
+  evidence:
+  - test: "e2e/specs/sign-in.spec.ts::S-01.01.01 #1a: the right address and password sign the member of staff in and show the seminar list @smoke"
+  - test: "e2e/specs/booking.spec.ts::S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, and the place counts at once @smoke"
+  - test: "e2e/specs/cancelling.spec.ts::S-03.01.03 #2, #3, #4a: on confirming, the person is told the place is cancelled, no mail is sent, and the place stops counting at once @smoke"
+  - note: >-
+      The whole new suite and the checks were run locally on this branch, and the backend (unit, integration, routes)
+      and frontend suites.
