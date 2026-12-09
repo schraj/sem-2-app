@@ -60,7 +60,7 @@ lines below; the reviewer, not the author, gives the class.
   account, a seminar, a booking with its confirmation mail, each carrying the spec's own name prefix". DR-10's summary:
   "a time limit of 10 seconds is set".
 - **Built now:** the first migration creates the per-client table and the store is told it exists
-  (`db/migrations/0001_schema.ts:93-100`, `app/services/client-limit.ts:34-35`). The stylesheet is served from
+  (`db/migrations/0001_schema.ts:93-100`, `app/services/client-limit.ts:33-34`). The stylesheet is served from
   `/assets/` under a hashed name (`app/root.tsx:8-10`). The cancel page also shows the date-passed message
   (`app/routes/cancel.tsx`, A5). Other addresses get the not-found page with 404 (`app/routes.ts:12`,
   `app/routes/not-found.tsx`); a request line that is not a path, or cannot be decoded, gets 400 (`server.ts`). One
@@ -71,7 +71,7 @@ lines below; the reviewer, not the author, gives the class.
   10). The document had not followed what was built; the guard on the test routes (A14, a commitment) is unchanged, and
   fewer test routes leave less to guard.
 - **Sections changed:** §5, §6.1, A6, DR-15, DR-10 (status line, appendices and change logs)
-- **Reviewer's class:** pending: the reviewer's review on this pull request
+- **Reviewer's class:** `same` (PR #139 review 6254642154)
 
 ## 4. 320e853: the document as built: §8 headers, §12 statement logging, DR-08 appendix
 
@@ -87,4 +87,4 @@ lines below; the reviewer, not the author, gives the class.
 - **Why, and who found it:** the part review's audit, by the reviewer (PR #137, comment 7540570681, items 4 and 5). Both
   add protection that the approved text did not ask for.
 - **Sections changed:** §8, §12, DR-08 (appendix and change log)
-- **Reviewer's class:** pending: the reviewer's review on this pull request
+- **Reviewer's class:** `stronger` (PR #139 review 6254642154)
