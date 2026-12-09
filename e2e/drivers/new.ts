@@ -95,6 +95,18 @@ export class NewDriver implements Driver {
     throw new Error('not built yet: cancelBooking');
   }
 
+  async confirmCancellation(): Promise<void> {
+    throw new Error('not built yet: confirmCancellation');
+  }
+
+  async cancelBookingInAnotherTab(): Promise<void> {
+    throw new Error('not built yet: cancelBookingInAnotherTab');
+  }
+
+  async readAnyMail(): Promise<Mail[]> {
+    throw new Error('not built yet: readAnyMail');
+  }
+
   async givenSeminarOverCapacity(): Promise<void> {
     throw new Error('not built yet: givenSeminarOverCapacity');
   }

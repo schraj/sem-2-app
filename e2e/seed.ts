@@ -46,12 +46,22 @@
 // | pending/confirmation-mail.spec.ts | S-02.03.01 #5          | Anna Berg × Statistics Refresher; Fiona Grant × Ethics; Helen Cho × Ethics (given) | refused: nothing made |
 // | pending/confirmation-mail.spec.ts | S-02.03.02 #1…#4       | Helen Cho × Open Access Publishing | books                                          |
 // | pending/confirmation-mail.spec.ts | S-02.03.03 #4          | Sarah Jones × Open Access Publishing | books; opens the cancel link signed out; cancels nothing |
+// | pending/cancelling.spec.ts       | S-03.01.01 #1           | Fiona Grant × Copyright for Teaching | books; cancels by the mail's link, signed out |
+// | pending/cancelling.spec.ts       | S-03.01.01 #2           | Tom Okafor × Open Access Publishing; Anna Berg | Tom books; Anna, signed in, cancels it by Tom's link |
+// | pending/cancelling.spec.ts       | S-03.01.02 #1…#3        | David Mills × Open Access Publishing | books; opens the link twice; cancels (counts relative to before) |
+// | pending/cancelling.spec.ts       | S-03.01.03 #2…#4a       | Li Wei × Open Access Publishing    | books; cancels; reads that no mail follows (counts relative) |
+// | pending/cancelling.spec.ts       | S-03.01.04 #2, #3       | Priya Shah × Copyright for Teaching | books; cancels in a second tab, confirms again in the first (counts relative) |
+// | pending/cancelling.spec.ts       | QR-13                   | Helen Cho × Copyright for Teaching | books; cancels; follows the link again (counts relative) |
+// | pending/cancelling.spec.ts       | QR-23                   | David Mills × Copyright for Teaching | books; cancels by the link, signed out (counts relative) |
 //
 // Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by three tests. The first in a run
 // books Helen Cho's place (legacy takes one booking more than the capacity, docs/differences.md row 5); the later ones
 // are refused and leave it so. Ethics in Fieldwork then has 5 live bookings for the rest of the run: nobody may cancel
 // one, and nobody may book it but Helen Cho through that given. Anna Berg's seed bookings on Statistics Refresher and
-// Ethics in Fieldwork must stay live. No test types a wrong password in E-02.
+// Ethics in Fieldwork must stay live. No test types a wrong password in E-02 or E-03.
+//
+// Cancelling (E-03): every test cancels only the booking it made itself, by the link of its own confirmation mail,
+// and reads places relative to before; it books only seminars 7 or 30 days ahead and never cancels a seed booking.
 //
 // "Signs in only" changes nothing another test can see, so those accounts may be shared by tests that also only sign
 // in or read. An account marked "only this test" must not be used anywhere else; "LOCKED all run" accounts cannot

@@ -67,6 +67,8 @@ export type Cancellation = {
   question: string;
   /** Whether the page offers a control that cancels the booking. */
   offersCancel: boolean;
+  /** The name of the control that cancels the booking, as shown; '' when there is none. */
+  cancelControl: string;
 };
 
 /**
@@ -119,6 +121,21 @@ export interface Driver {
    * cancel, nothing is submitted: the page is left to say why.
    */
   cancelBooking(cancelLink: string): Promise<void>;
+  /**
+   * Confirms the cancellation the page now shown offers, as a person would who opened the link earlier and confirms
+   * only now. When the page offers no way to cancel, nothing is submitted.
+   */
+  confirmCancellation(): Promise<void>;
+  /**
+   * Follows a cancel link in another tab of the same browser, confirms the cancellation there and closes that tab;
+   * the page shown in this tab stays as it was.
+   */
+  cancelBookingInAnotherTab(cancelLink: string): Promise<void>;
+  /**
+   * Every mail that arrived after this driver's last booking or cancelling began, to anyone and whatever it names,
+   * oldest first. Waits for the first one with a bound, and returns [] when none has come.
+   */
+  readAnyMail(): Promise<Mail[]>;
   /**
    * Setup: makes sure the seminar has more bookings that are not cancelled than it has places, by booking one for this
    * account when it has not. The account must hold no seed booking on the seminar; it ends signed out.

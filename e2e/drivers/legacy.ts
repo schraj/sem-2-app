@@ -198,9 +198,11 @@ export class LegacyDriver implements Driver {
     return this.page.evaluate(() => {
       const form = document.querySelector('#main form');
       const question = form?.previousElementSibling;
+      const submit = form?.querySelector<HTMLInputElement>('[type=submit]');
       return {
         question: question?.tagName === 'P' ? (question.textContent ?? '').replace(/\s+/g, ' ').trim() : '',
-        offersCancel: !!form?.querySelector('[type=submit]'),
+        offersCancel: !!submit,
+        cancelControl: (submit?.value ?? '').trim(),
       };
     });
   }
@@ -208,10 +210,35 @@ export class LegacyDriver implements Driver {
   async cancelBooking(cancelLink: string): Promise<void> {
     await this.markMail();
     await this.openCancellation(cancelLink);
+    await this.confirmCancellation();
+  }
+
+  async confirmCancellation(): Promise<void> {
     const confirm = this.page.getByRole('button', { name: 'Yes, cancel my place', exact: true });
     if ((await confirm.count()) === 0) return;
     await confirm.click();
     await settleFromNow(this.page);
+  }
+
+  async cancelBookingInAnotherTab(cancelLink: string): Promise<void> {
+    await this.markMail();
+    const tab = await this.page.context().newPage();
+    try {
+      await tab.goto(cancelLink);
+      await settleFromNow(tab);
+      const confirm = tab.getByRole('button', { name: 'Yes, cancel my place', exact: true });
+      if ((await confirm.count()) === 0) return;
+      await confirm.click();
+      await settleFromNow(tab);
+    } finally {
+      await tab.close();
+    }
+  }
+
+  async readAnyMail(): Promise<Mail[]> {
+    if (!this.mailbox || !this.mailMark) throw new Error('setup: readAnyMail: no booking or cancelling has been started');
+    // Every mail names the empty text, so nothing is filtered out.
+    return this.mailbox.find(this.mailMark, '', () => settleFromNow(this.page));
   }
 
   /**
