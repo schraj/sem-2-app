@@ -4,8 +4,9 @@ A rewrite of the legacy staff development seminar booking site in TypeScript: Re
 PostgreSQL for data. Members of staff sign in, see the coming seminars, book a place and get a confirmation
 mail with a link to cancel.
 
-The application is being built feature by feature; `docs/system-design.md` says what it will be, and
-`docs/requirements.html` what it must do.
+All of the legacy site's work is built: signing in and out, the seminar list, booking a place with its confirmation
+mail, and cancelling by the mail's link. `docs/system-design.md` says how it is made, `docs/requirements.html` what it
+must do, and `docs/differences.md` where it deliberately differs from legacy.
 
 ## What you need
 
@@ -26,7 +27,14 @@ npm start                            # http://localhost:3000
 ```
 
 If a port is taken, move it: `PG_PORT=55432 MAIL_SMTP_PORT=1026 MAIL_WEB_PORT=8026 docker compose up -d --wait`, and change
-the same ports in `.env` (`DATABASE_URL`, `OWNER_DATABASE_URL`, `ADMIN_DATABASE_URL`, `SMTP_PORT`).
+the same ports in `.env` (`DATABASE_URL`, `OWNER_DATABASE_URL`, `ADMIN_DATABASE_URL`, `SMTP_PORT`). If port 3000 is
+taken, set `PORT` and `SITE_URL` in `.env` together (for example `PORT=3010` and `SITE_URL=http://localhost:3010`).
+When its port is taken the server stops at once with `"msg":"cannot listen"` and `EADDRINUSE`; whatever then answers on
+that port is another program, not this one.
+
+The Compose project is named `seminars-dev`, whatever the directory: a second copy on the same machine shares its
+containers and volumes unless it is started with its own name (`docker compose -p <another-name> up -d --wait`, and the
+same `-p` for `down`).
 
 Mail the application sends appears in Mailpit at http://localhost:8025.
 
@@ -54,8 +62,10 @@ npm run typecheck
 npm run lint
 npm run test:unit                    # the domain, the configuration, the lint rules
 npm run build && npm run test:integration   # against the database in .env (it makes its own <name>_test database)
-npm test                             # all of the above sets, including the route-rendering tests
+npm test                             # the unit, integration and route-rendering tests (not typecheck or lint)
 ```
+
+The unit tests take about a second; the integration tests about a minute and a half, as does `npm test`.
 
 The end-to-end suite runs the built server, as CI does:
 
@@ -66,9 +76,15 @@ APP_PORT=3001 PG_HOSTPORT=localhost:5432 \
   OWNER_PASSWORD=dev-only-owner APP_PASSWORD=dev-only-app APP_PIDFILE=/tmp/app.pids \
   ci/start-app.sh                    # a fresh database, the test seed, the server on port 3001
 NEW_BASE_URL=http://localhost:3001 STAFF_PASSWORD=bergen22 npm run e2e
-NEW_BASE_URL=http://localhost:3001 npm run e2e:checks    # accessibility, stylesheets and headers of every page
+NEW_BASE_URL=http://localhost:3001 STAFF_PASSWORD=bergen22 npm run e2e:checks   # accessibility, stylesheets, headers, keyboard
 kill "$(cat /tmp/app.pids)"          # stop the server it started
 ```
+
+The suite takes about a minute and a half and the checks about half a minute. Run the checks after the suite, on the
+same server. Both change the data, so before running them again stop the server and start `ci/start-app.sh` again: it
+makes a fresh database each time. If you moved the Compose ports, give `ci/start-app.sh` the database's port
+(`PG_HOSTPORT=localhost:55432` and the same port in `ADMIN_DATABASE_URL`) and the mail port (`SMTP_PORT=1026`), and
+give the suite Mailpit's web address (`NEW_MAIL_URL=http://localhost:8026`).
 
 The same suite runs against the legacy application (`npm run e2e:legacy`, with `LEGACY_BASE_URL` pointing at a
 running copy): every `required` behaviour is shown on both. See `e2e/` and `docs/system-design.md` §10.
