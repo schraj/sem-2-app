@@ -11,7 +11,9 @@ export const CONCURRENT_CHECKS = 4;
 
 /**
  * A bcrypt hash of cost 12 of a password nobody types, checked when there is no account's hash to check (an unknown
- * address, a locked account), so that every refusal costs one check and takes as long as a wrong password.
+ * address, a locked account), so that every refusal costs one check and takes as long as a wrong password. Its cost
+ * is the one the team's statement uses (docs/team-guide.md, DR-08); an account stored with a higher cost would make a
+ * wrong password on it slower than these refusals, so the team keeps to that statement.
  */
 const STAND_IN_HASH = "$2a$12$ivg1J0LL5IHXSx8ky3lBaun.uSU0s28i8bUDxgaHSjidu4ohyd/em";
 

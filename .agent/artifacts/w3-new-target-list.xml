@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="1.502049">
+<testsuite name="pending/seminar-list.spec.ts" timestamp="2026-12-09T02:04:12.245Z" hostname="new" tests="2" failures="0" skipped="0" time="1.182" errors="0">
+<testcase name="[S-02.01.01] Which seminars are listed, and in what order › S-02.01.01 #1, #2, #3a, #4: every seminar from today on is listed, today&apos;s included, in date order, to visitors and members of staff alike @smoke" classname="pending/seminar-list.spec.ts" time="0.974">
+</testcase>
+<testcase name="[S-02.01.02] Details of each seminar on the list › S-02.01.02 #1a, #2: each seminar shows its date, its start time as stored, its title and its room" classname="pending/seminar-list.spec.ts" time="0.208">
+</testcase>
+</testsuite>
+</testsuites>

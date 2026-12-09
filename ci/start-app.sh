@@ -9,6 +9,7 @@
 #   ADMIN_DATABASE_URL  a superuser's address on that server (creates the roles and the database)
 #   OWNER_PASSWORD, APP_PASSWORD  the two roles' passwords (any value on a throwaway server)
 #   SMTP_HOST, SMTP_PORT  the mail catcher; localhost:1025
+#   CLIENT_MAX_FAILURES  the per-client sign-in limit for the suite; 1000 (see below)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,6 +26,10 @@ export OWNER_DATABASE_URL="postgres://seminars_owner:${OWNER_PASSWORD}@${PG_HOST
 export DATABASE_URL="postgres://seminars_app:${APP_PASSWORD}@${PG_HOSTPORT}/${DB_NAME}"
 export SESSION_SECRET="${SESSION_SECRET:-$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))")}"
 export SMTP_HOST="${SMTP_HOST:-localhost}" SMTP_PORT="${SMTP_PORT:-1025}"
+# The suite types wrong passwords on purpose, all from this one client (the running total is in e2e/seed.ts), so the
+# per-client sign-in limit (A12, DR-12) is raised for the suite's application; the limit itself is held by integration
+# tests. Production keeps the configured figure.
+export CLIENT_MAX_FAILURES="${CLIENT_MAX_FAILURES:-1000}"
 # The test mail catcher offers neither encryption nor sign-in.
 export SMTP_REQUIRE_TLS=off SMTP_REQUIRE_AUTH=off
 

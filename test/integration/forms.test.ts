@@ -177,6 +177,11 @@ describe("A9: the return address", () => {
     expect(r.status).toBe(303);
     expect(r.location).toBe("/");
   });
+  it("A9: QR-22: an address on another site, with a path this site also has, lands on the list", async () => {
+    const r = await new Browser(server.url).signIn(ANNA, "bergen22", "https://example.com/seminars/3/book");
+    expect(r.status).toBe(303);
+    expect(r.location).toBe("/");
+  });
 
   it("A9: S-01.01.06 #2: after signing in the person lands on the return page, path and query", async () => {
     const r = await new Browser(server.url).signIn(ANNA, "bergen22", "/sign-in?x=1&y=2");
