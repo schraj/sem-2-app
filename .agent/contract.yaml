@@ -1,111 +1,63 @@
-item: sem2-bbi.1
-title: "W1 Sign in and sign out: sessions, the sign-in rule with its lockout, pages that need an account, form tokens"
-tier: full
+item: sem2-bbi.3
+title: "W3 The seminar list: which seminars, in what order, their details, places left or Full"
+tier: standard
 tier_reason: >-
-  Access control and stored data: the sign-in rule over accounts and their counters (A3), server-side sessions and
-  their cookie (A8), the one check that sends a person without a session to sign in and the return-address rule (A9),
-  and the form token checked on every post (A10). Touches app/domain (sign-in judgement, return address, typed-text
-  rule), app/services (accounts, sessions, form tokens), app/routes (sign-in, sign-out), app/ui (frame), the React
-  Router middleware and server.ts, and the new target's driver. No migration (the tables exist since 0001).
-stories: [S-01.01.01, S-01.01.02, S-01.01.03, S-01.01.04, S-01.01.06, S-01.01.07, S-01.01.08, S-01.01.09, S-01.02.01, S-01.03.02, S-01.03.04]
-design: [A1, A2, A3, A8, A9, A10, A15, A17, A21, A22]
-design_approval: "#122"
+  A read-only page open to everyone (no account, no form, nothing stored): the list's loader and service, the shared
+  domain rules for "offered", places left and the date's short form (A1, A16), and the page. Touches app/domain (places,
+  dates, wording), app/services (seminars), app/routes/list.tsx, and the new target's driver (reading the list). No
+  migration.
+stories: [S-02.01.01, S-02.01.02, S-02.01.03, S-01.03.01, S-01.03.03, S-01.03.05]
+design: [A1, A2, A7, A16, A17, A21]
 criteria:
   - id: AC1
     text: >-
-      A3: the right address and password of an account that is not locked out sign the person in and send them to the
-      list (or the return page); the address is matched after A22's trimming and lower-casing; the password must match
-      every character; a success sets the count of wrong passwords to 0 and records the sign-in moment; the active mark
-      is not read (S-01.01.01 #1a, #2, #3; S-01.01.02 #1, #2; S-01.01.07 #2, #3; QR-08a).
+      The list shows every offered seminar dated today or later, today taken in the time zone of the timezone setting
+      (Europe/London when missing or not a zone), a seminar dated today all day long; ordered by date, then by title
+      compared by character code; the same to visitors and signed-in people; "There are no seminars planned at the
+      moment." when there is none; a removed seminar is not listed (S-02.01.01 #1, #2, #3a, #3b, #4, #5; A2, A7).
     tests:
       - kind: unit
-        plan: The sign-in judgement and the typed-text rule in app/domain over plain values.
+        plan: Today in a zone at the day's edges (23:30 UTC in summer, the clock-change days); the order rule.
       - kind: integration
-        plan: The sign-in service against PostgreSQL - the fields set, an inactive account, "1e3" against "1000".
+        plan: The list service against PostgreSQL - yesterday absent, today present, removed absent, the order, an empty list.
       - kind: e2e
-        plan: >-
-          The pending sign-in specs run on the new target locally (JUnit artifact); the file moves into e2e/specs with W5,
-          because its inactive-account test books a place (#127, pending-allowed.yaml).
+        plan: The new target runs pending/seminar-list.spec.ts's list tests locally; the file moves with W6.
     evidence: [test]
   - id: AC2
     text: >-
-      A3 lockout: an unknown address, a wrong password and a locked account are refused with the one message, each at
-      the cost of one password check; the fifth wrong password within the window locks the account for the configured
-      minutes, during which the right password is refused unchecked; a wrong password older than the window starts the
-      count again at 1 (S-01.01.03 #1, #2; S-01.01.04 #2; QR-01; B-02 fixed).
+      Each seminar shows its date in the short form written by the one date writer ("Tue 8 Dec 2026", fixed English
+      names), its start time as stored, its title and its room, as text never as markup; columns Date, Time, Seminar,
+      Room, Places; each offers a way on to booking it; the description is not shown (S-02.01.02 #1a, #1b, #2, #3, #4,
+      #5, #6; A16, A21).
     tests:
       - kind: unit
-        plan: The judgement at the window's edges (14:59 and 15:00 after the last wrong password), restart after the window.
-      - kind: integration
-        plan: Simultaneous wrong passwords on one account - the count equals the attempts and none past the limit is checked.
-      - kind: e2e
-        plan: The lockout tests of e2e/pending/sign-in.spec.ts on the new target locally (artifact); compared from W5.
+        plan: The date writer's short form; no platform locale formatting (the lint).
+      - kind: unit
+        plan: Route rendering of the list - columns, text not markup, a link per seminar, no description; the loader returns only what the page shows.
     evidence: [test]
   - id: AC3
     text: >-
-      A8: the session identifier is 256 random bits kept in the database; its cookie is HttpOnly, SameSite=Lax, Secure
-      when SITE_URL is https; sign-in issues a new identifier and removes the old session; sign-out (a form) removes
-      the session and leads to the list offering "Sign in"; a session whose account no longer exists is ended; a session
-      expires after its idle time (S-01.01.08 #3; S-01.02.01 #1, #2, #5; QR-21; B-06, B-19 fixed).
+      Places: the places taken are the bookings not cancelled; the list shows "<n> left" while fewer than the capacity
+      are taken and "Full" at the capacity or above, never a negative number; one domain rule decides it, the one the
+      booking page will use; "Full" is said in words with its meaning, not by colour alone (S-02.01.03 #1-#4; S-01.03.05;
+      A1, A17; B-09's list half).
     tests:
+      - kind: unit
+        plan: The places rule at capacity - 1, capacity, capacity + 1, capacity 0.
       - kind: integration
-        plan: Cookie attributes on http and https site addresses; identifier changes at sign-in; row gone after sign-out; a removed account's session ends; an expired row is not honoured.
-      - kind: e2e
-        plan: e2e/pending/sign-out.spec.ts moves with W4 (it opens the booking page); held here by integration tests.
+        plan: Cancelled bookings do not count; a seminar over capacity shows Full.
     evidence: [test]
   - id: AC4
     text: >-
-      A9: a request to a page that needs an account, without a session, is sent to sign-in with its path and query as
-      the return address, before any other work; after sign-in the person lands there; a return address is followed only
-      when it resolves to this site's origin, otherwise the list (S-01.01.06 #1, #2, #3; QR-22; B-01 fixed).
+      The frame on the list: the site name at the top linking to the list, the page title "Seminars - <site name>", the
+      contact line at the end; missing settings show as empty text without an error; the list passes the accessibility
+      scan and the stylesheet check (S-01.03.01 #1a, #2, #3, #4; S-01.03.03 #1, #3; QR-24, QR-26).
     tests:
+      - kind: e2e
+        plan: e2e/specs/frame/site-name.spec.ts on both targets; e2e/checks over the list with seminars, and with none.
       - kind: unit
-        plan: The return-address rule over absolute, protocol-relative, backslash and encoded addresses.
-      - kind: integration
-        plan: The declared list of pages that need an account is applied to every request; next=https://example.com/ lands on the list.
+        plan: Route rendering with missing settings.
     evidence: [test]
-  - id: AC5
-    text: >-
-      A10: every form post carries a token matched in constant time with a signed token cookie, checked in one place for
-      every post; a missing or wrong token changes nothing and shows the page again with a fresh token; a post from
-      another origin is refused; no GET changes a stored record; sign-out is a form, not a link (QR-20; B-07 fixed).
-    tests:
-      - kind: integration
-        plan: Over every route of the route list that has an action - a post without its token changes nothing; a foreign Origin is refused; GET /sign-out changes nothing.
-    evidence: [test]
-  - id: AC6
-    text: >-
-      The frame and the sign-in page: every page shows "Signed in as <name>" with a Sign out button, or a "Sign in" link
-      to sign-in with no return address; sign-in shows "Forgotten your password? Please email <contact address>.";
-      nothing offers to create an account or reset a password (S-01.03.02 #1a, #2, #3; S-01.03.04 #1, #3a).
-    tests:
-      - kind: e2e
-        plan: >-
-          The page-frame forgotten-password test on the new target locally (artifact); the file moves with W4 (it reads
-          the frame on the booking page); the route-rendering tests of the frame.
-      - kind: integration
-        plan: The route list holds no account-creation or password route.
-    evidence: [test]
-  - id: AC7
-    text: >-
-      Regression and floor: the sign-in and frame pages pass the accessibility scan and the stylesheet/headers check
-      (added to e2e/checks/pages.ts); every response still carries the headers of A11; the data addresses still answer
-      not found; the existing smoke spec still passes.
-    tests:
-      - kind: e2e
-        plan: e2e/checks over the new pages; the site-name smoke spec.
-      - kind: integration
-        plan: test/integration/server.test.ts headers over the new routes.
-    evidence: [test]
-rollback: >-
-  Revert the pull request. No migration is added and no stored record changes shape; sessions created by this version
-  are rows in the existing sessions table, which the previous version ignores; the counters on accounts are the
-  columns legacy already kept.
-data_checks:
-  - After sign-in, accounts.last_login_at is set and failed_logins is 0 for that account; no other account changes.
-  - A sessions row exists only for signed-in people; sign-out removes it; nothing is deleted from accounts.
 out_of_scope:
-  - The per-client limit (A12, QR-14b, S-01.01.05) - W2.
-  - The seminar list's content and the booking page - W3, W4.
-  - Moving spec files into e2e/specs - every pending file needs booking, mail or cancelling on the new side (#127), so
-    W1 moves none; it implements the new driver's signing-in methods and runs the pending tests that need nothing more.
+  - The booking page the list links to (W4); the list's link goes to its address.
+  - Moving pending/seminar-list.spec.ts into e2e/specs - its places tests book and cancel (W6).

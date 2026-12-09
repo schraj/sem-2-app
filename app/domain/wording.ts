@@ -1,6 +1,8 @@
 // The words the requirements fix (docs/system-design.md §6.1), kept in one place (A1). Wording a requirement fixes is
 // `required`: change it only with the owner's decision.
 
+import type { Places } from "./places.ts";
+
 /** The browser title of a page: "<page title> - <site name>" (S-01.03.01 #2). */
 export const pageTitle = (page: string, siteName: string) => `${page} - ${siteName}`;
 
@@ -25,3 +27,21 @@ export const signedInAs = (name: string) => `Signed in as ${name}`;
 
 /** The words that say what kind of message a message is, so that colour is never the only signal (QR-25, A17). */
 export const MESSAGE_KINDS = { error: "Error:", success: "Success:" } as const;
+
+/** The list's heading (legacy's, `index.php:15`). */
+export const LIST_HEADING = "Upcoming seminars";
+
+/** The list when no seminar is dated today or later (S-02.01.01 #5). */
+export const NO_SEMINARS = "There are no seminars planned at the moment.";
+
+/** The list's column headings (S-02.01.02 #5). */
+export const LIST_COLUMNS = { date: "Date", time: "Time", title: "Seminar", room: "Room", places: "Places" } as const;
+
+/** What the list says about a seminar's places (S-02.01.03 #2, #3): "<n> left", or "Full". */
+export const placesWording = (p: Places): string => (p.full ? "Full" : `${p.left} left`);
+
+/** The list's way on to booking a seminar: the visible words, and the name that says which seminar (QR-24). */
+export const SIGN_UP_LINK = "Sign up";
+export const signUpFor = (title: string) => `Sign up for ${title}`;
+/** The name of the list's column of booking links, which shows no heading (as legacy's, `index.php:21`). */
+export const BOOKING_COLUMN = "Booking";

@@ -6,7 +6,7 @@ import { Frame } from "../../app/ui/Frame.tsx";
 const render = (siteName: string, contactEmail: string, signedInName: string | null = null) =>
   renderToStaticMarkup(
     <Frame siteName={siteName} contactEmail={contactEmail} signedInName={signedInName} formToken="the-token">
-      <List />
+      <List loaderData={{ seminars: [] }} />
     </Frame>,
   );
 

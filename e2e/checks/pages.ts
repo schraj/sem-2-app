@@ -14,6 +14,9 @@ export type ScannedPage = {
 };
 
 export const pages: ScannedPage[] = [
+  // The list with seminars (the seed's). Its other state, no seminars, cannot be reached here: the seed always has
+  // seminars to come, and no test-only route removes them; its markup (a heading and a paragraph) is rendered by
+  // test/routes/list.test.tsx.
   { name: 'seminar list', path: '/' },
   { name: 'sign-in', path: '/sign-in' },
   {

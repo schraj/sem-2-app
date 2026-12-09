@@ -97,7 +97,23 @@ export class NewDriver implements Driver {
   }
 
   async readSeminarList(): Promise<ListedSeminar[]> {
-    throw new Error('not built yet: readSeminarList');
+    const rows = await this.page.evaluate(() => {
+      const text = (e: Element | undefined) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const table = document.querySelector('main table');
+      if (!table) return [];
+      const headings = Array.from(table.querySelectorAll('thead th')).map((th) => text(th));
+      const column = (name: string) => headings.indexOf(name);
+      return Array.from(table.querySelectorAll('tbody tr'))
+        .map((tr) => Array.from(tr.querySelectorAll('td')))
+        .map((cells) => ({
+          date: text(cells[column('Date')]),
+          time: text(cells[column('Time')]),
+          title: text(cells[column('Seminar')]),
+          room: text(cells[column('Room')]),
+          places: text(cells[column('Places')]),
+        }));
+    });
+    return rows.map((row) => ({ ...row, date: plainDate(row.date) }));
   }
 
   async readBookingPage(): Promise<BookingPage> {
@@ -139,4 +155,19 @@ export class NewDriver implements Driver {
   async givenBooking(): Promise<string> {
     throw new Error('not built yet: givenBooking');
   }
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Parses a date as this application's list writes it ("Tue 8 Dec 2026") into a plain date ("2026-12-08"). The weekday
+ * is not checked: the reading keeps the date's value only. Returns the text unchanged when it is not in that form.
+ */
+function plainDate(shown: string): string {
+  const parts = /^[A-Za-z]{3} (\d{1,2}) ([A-Za-z]{3}) (\d{4})$/.exec(shown);
+  if (!parts) return shown;
+  const [, day = '', name = '', year = ''] = parts;
+  const month = MONTHS.indexOf(name);
+  if (month < 0) return shown;
+  return `${year}-${String(month + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
 }
