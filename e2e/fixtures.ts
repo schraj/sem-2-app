@@ -28,6 +28,8 @@ export const test = base.extend<{ driver: Driver; outsideHostCheck: void }>({
   },
 });
 export { expect };
+// The seed both targets restore (e2e/seed.ts): specs name accounts and seminars only through these.
+export { accounts, seminars, seminarFacts, isoDate, fullDate, type SeedAccount, type SeedSeminar } from './seed';
 
 let n = 0;
 /**
