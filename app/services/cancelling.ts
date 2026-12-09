@@ -1,7 +1,6 @@
 import type { Database } from "../db/index.ts";
-import { cancellableFrom, judgeCancelling } from "../domain/cancelling.ts";
+import { judgeCancelling } from "../domain/cancelling.ts";
 import { cancelKeyHash } from "./bookings.ts";
-import { offered } from "./seminars.ts";
 
 /** What the cancel page shows of a booking it can cancel (S-03.01.02 #1, #2): nothing more (A21). */
 export type CancellableBooking = {
@@ -19,15 +18,13 @@ export type CancelView = { kind: "not-found" } | { kind: "date-passed" } | { kin
 /** What came of confirming. */
 export type CancelOutcome = { kind: "not-found" } | { kind: "date-passed" } | { kind: "cancelled"; title: string };
 
-/**
- * Reads the booking a cancel link names, by the SHA-256 of the key in the link (DR-07): the key itself is compared with
- * nothing, so a malformed key is simply one that names no booking. Changes nothing (A5, A10).
- */
-export async function cancelView(db: Database, key: string, now: Temporal.Instant, zoneSetting: string): Promise<CancelView> {
-  const row = await db
+/** The booking a cancel link names, with what the rules and the page need of it; read under a lock when cancelling. */
+async function bookingByKey(db: Database, key: string, lock: boolean) {
+  const query = db
     .selectFrom("bookings")
     .innerJoin("seminars", "seminars.id", "bookings.seminar_id")
     .select([
+      "bookings.id",
       "bookings.name",
       "bookings.cancelled_at",
       "seminars.title",
@@ -35,54 +32,37 @@ export async function cancelView(db: Database, key: string, now: Temporal.Instan
       "seminars.start_time",
       "seminars.removed_at",
     ])
-    .where("bookings.cancel_key_hash", "=", cancelKeyHash(key))
-    .executeTakeFirst();
-  const seminarDate = row ? Temporal.PlainDate.from(row.seminar_date) : null;
-  const judgement = judgeCancelling(
-    row && seminarDate ? { cancelled: row.cancelled_at !== null, seminarRemoved: row.removed_at !== null, seminarDate } : null,
-    now,
-    zoneSetting,
-  );
-  if (judgement !== "cancellable") return { kind: judgement };
-  return { kind: "cancellable", booking: { name: row!.name, title: row!.title, date: seminarDate!, startTime: row!.start_time ?? "" } };
+    .where("bookings.cancel_key_hash", "=", cancelKeyHash(key));
+  const row = await (lock ? query.forUpdate() : query).executeTakeFirst();
+  if (!row) return null;
+  const seminarDate = Temporal.PlainDate.from(row.seminar_date);
+  return { row, seminarDate, facts: { cancelled: row.cancelled_at !== null, seminarRemoved: row.removed_at !== null, seminarDate } };
 }
 
 /**
- * Cancels the booking a cancel link names (A5, QR-13), at the request's moment (A2). One conditional statement sets
- * the cancellation moment only while the booking is live, its seminar offered (A7) and the site's date not later than
- * the seminar's (the window of app/domain/cancelling.ts), so of two simultaneous confirmations one cancels and the other
- * finds nothing to cancel. Nothing else changes and no mail is sent (S-03.01.03 #3). When nothing was cancelled, the
- * link is read again to say why.
+ * Reads the booking a cancel link names, by the SHA-256 of the key in the link (DR-07): the key itself is compared with
+ * nothing, so a malformed key is simply one that names no booking. Changes nothing (A5, A10).
  */
-export async function cancelBooking(
-  db: Database,
-  key: string,
-  now: Temporal.Instant,
-  zoneSetting: string,
-  again = true,
-): Promise<CancelOutcome> {
-  const hash = cancelKeyHash(key);
-  const done = await db
-    .updateTable("bookings")
-    .set({ cancelled_at: now.toString() })
-    .where("cancel_key_hash", "=", hash)
-    .where("cancelled_at", "is", null)
-    .where("seminar_id", "in", (eb) =>
-      eb
-        .selectFrom("seminars")
-        .select("seminars.id")
-        .where(offered)
-        .where("seminars.seminar_date", ">=", cancellableFrom(now, zoneSetting).toString()),
-    )
-    .returning("seminar_id")
-    .executeTakeFirst();
-  if (done) {
-    const seminar = await db.selectFrom("seminars").select("title").where("id", "=", done.seminar_id).executeTakeFirstOrThrow();
-    return { kind: "cancelled", title: seminar.title };
-  }
-  const view = await cancelView(db, key, now, zoneSetting);
-  if (view.kind !== "cancellable") return { kind: view.kind };
-  // Live, offered and within the window, yet not cancelled above: the statement and this read disagree only when the
-  // booking or its seminar changed between them (the team's work), which one more attempt settles.
-  return again ? cancelBooking(db, key, now, zoneSetting, false) : { kind: "not-found" };
+export async function cancelView(db: Database, key: string, now: Temporal.Instant, zoneSetting: string): Promise<CancelView> {
+  const found = await bookingByKey(db, key, false);
+  const judgement = judgeCancelling(found?.facts ?? null, now, zoneSetting);
+  if (judgement !== "cancellable") return { kind: judgement };
+  const { row, seminarDate } = found!;
+  return { kind: "cancellable", booking: { name: row.name, title: row.title, date: seminarDate, startTime: row.start_time ?? "" } };
+}
+
+/**
+ * Cancels the booking a cancel link names (A5, QR-13), at the request's moment (A2), as booking does (DR-05): in one
+ * transaction the booking and its seminar are read under a lock, the domain's rule judges them (A1), and only a booking
+ * it finds cancellable gets its cancellation moment. Of two simultaneous confirmations the second waits for the lock and
+ * then finds the booking cancelled. Nothing else changes and no mail is sent (S-03.01.03 #3).
+ */
+export async function cancelBooking(db: Database, key: string, now: Temporal.Instant, zoneSetting: string): Promise<CancelOutcome> {
+  return db.transaction().execute(async (trx): Promise<CancelOutcome> => {
+    const found = await bookingByKey(trx, key, true);
+    const judgement = judgeCancelling(found?.facts ?? null, now, zoneSetting);
+    if (judgement !== "cancellable") return { kind: judgement };
+    await trx.updateTable("bookings").set({ cancelled_at: now.toString() }).where("id", "=", found!.row.id).execute();
+    return { kind: "cancelled", title: found!.row.title };
+  });
 }

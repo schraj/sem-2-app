@@ -13,6 +13,7 @@ import {
 } from './driver';
 import { Mailbox, type MailMark } from './mail';
 import { settleFromNow } from './settle';
+import { plainDate } from './shown-date';
 
 /** The legacy application (PHP pages). */
 export class LegacyDriver implements Driver {
@@ -296,19 +297,3 @@ export class LegacyDriver implements Driver {
   }
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
-  'November', 'December'];
-
-/**
- * Parses a date as legacy writes it, short ("Tue 8 Dec 2026") or in full ("Tuesday 8 December 2026"), into a plain
- * date ("2026-12-08"). The weekday is not checked: the reading keeps the date's value only. Returns the text unchanged
- * when it is not a date in either form.
- */
-function plainDate(shown: string): string {
-  const parts = /^[A-Za-z]+ (\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(shown);
-  if (!parts) return shown;
-  const [, day = '', name = '', year = ''] = parts;
-  const month = MONTHS.findIndex((m) => name === m || name === m.slice(0, 3));
-  if (month < 0) return shown;
-  return `${year}-${String(month + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
-}

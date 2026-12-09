@@ -4,7 +4,7 @@
 import { fullDate } from "./dates.ts";
 
 /** The path of a booking's cancel link (DR-07): the key from the mail, never a booking number (B-10). */
-export const cancelPath = (key: string) => `/bookings/${key}/cancel`;
+const cancelPath = (key: string) => `/bookings/${key}/cancel`;
 
 /**
  * The cancel link: the configured site address (scheme, host and port: it has no path, DR-09) followed by the

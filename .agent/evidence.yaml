@@ -1,0 +1,38 @@
+contract: sem2-0jm
+criteria:
+- id: AC1
+  evidence:
+  - test: "test/integration/cancelling.test.ts::A1: A5: S-03.01.03 #1, #2, S-03.01.05 #1: confirming on the seminar's own date sets the cancellation moment once and changes nothing else"
+  - test: "test/integration/cancelling.test.ts::A5: QR-13: simultaneous confirmations of one booking cancel it once; the others find nothing to cancel"
+  - test: "test/integration/cancelling.test.ts::A5: QR-13: simultaneous confirmations through the page: one says cancelled, the others not found"
+  - note: >-
+      Bite: with the date rule in app/domain/cancelling.ts changed to close cancelling on the seminar's own date, the
+      first test fails; before this change it passed either way, because the update's own condition repeated the rule.
+      The refusals (unknown, already cancelled, removed, date passed) are the parameterised A5 test in the same file,
+      which the gate cannot cite by its base name; it ran and passed in reports/backend.xml.
+- id: AC2
+  evidence:
+  - test: "test/integration/seminar-list.test.ts::A2: QR-06: DR-09: a timezone setting that names no zone is logged once as a warning, and Europe/London is used"
+- id: AC3
+  evidence:
+  - test: "test/integration/operations.test.ts::A15: a request line that names a whole address instead of a path answers 400, and is not logged as an error"
+  - note: The test failed first with a 500 and an error line in the log, before the guard in server.ts was added.
+- id: AC4
+  evidence:
+  - test: "test/unit/booking.test.ts::QR-23: DR-07: each booking's cancel key is 256 random bits, and no two keys are alike"
+  - note: Bite shown by making the key 16 bytes; the test failed.
+- id: AC5
+  evidence:
+  - test: "e2e/specs/confirmation-mail.spec.ts::S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account's address only, from the configured sender, with the seminar in the subject"
+  - test: "e2e/specs/confirmation-mail.spec.ts::S-02.03.01 #5: no mail is sent when a booking is refused, as already booked or as full"
+  - test: "e2e/specs/booking.spec.ts::S-02.02.06 #5: with the shipped setting, a booking on a seminar over its capacity is refused as full, as in the capacity story"
+  - artifact: .agent/artifacts/legacy-proof-run1.xml
+  - artifact: .agent/artifacts/legacy-proof-run2.xml
+  - artifact: .agent/artifacts/legacy-proof-run3.xml
+  - note: >-
+      The whole legacy suite ran three times with the changed specs and drivers: 36 passed each time; the one failure
+      is B-09, which its approved exception expects.
+- id: AC6
+  evidence:
+  - test: "test/integration/server.test.ts::A11: A17: a page sends no script"
+  - note: The whole new-target suite (37 tests) and the checks (29) passed on a fresh database with these changes.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bookingCloses, bookingOpen, dietaryText, DIETARY_LIMIT, judgeBooking } from "../../app/domain/booking.ts";
 import { places } from "../../app/domain/places.ts";
+import { newCancelKey } from "../../app/services/bookings.ts";
 
 // The booking rules (A1, A2, A4) at their edges, with the moment given and the server's own zone never consulted.
 
@@ -94,5 +95,15 @@ describe("A22: the dietary text", () => {
     }
     const mixed = "a".repeat(199) + "🥦🥦";
     expect(dietaryText(mixed)).toBe("a".repeat(199) + "🥦");
+  });
+});
+
+describe("QR-23: a cancel key cannot be derived from another", () => {
+  it("QR-23: DR-07: each booking's cancel key is 256 random bits, and no two keys are alike", () => {
+    const keys = Array.from({ length: 1000 }, () => newCancelKey());
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const key of keys) expect(Buffer.from(key, "base64url")).toHaveLength(32);
+    // No key shares its first 8 bytes with another: nothing in one tells the next.
+    expect(new Set(keys.map((k) => Buffer.from(k, "base64url").subarray(0, 8).toString("hex"))).size).toBe(keys.length);
   });
 });

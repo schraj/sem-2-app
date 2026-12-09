@@ -77,6 +77,13 @@ app.use(
   }),
 );
 
+// A request line names a path. One that names a whole address ("GET http://host/ HTTP/1.1") or "*" is refused here,
+// before React Router, which cannot build a request from it and would answer with an error and an error log line (A15).
+app.use((req, res, next) => {
+  if (req.url.startsWith("/")) return next();
+  res.status(400).type("text/plain").send("Bad request");
+});
+
 // The framework's data addresses serve client navigation, which pages without script never use: closed (A21).
 app.use((req, res, next) => {
   if (req.path.endsWith(".data") || req.path === "/__manifest") {

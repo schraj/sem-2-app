@@ -5,7 +5,7 @@ import { createCookie } from "react-router";
 // signed cookie. A post is accepted only when the two match. Nothing is stored on the server.
 
 /** The cookie that holds the browser's form token. */
-export const FORM_TOKEN_COOKIE = "form_token";
+const FORM_TOKEN_COOKIE = "form_token";
 
 export type FormTokens = {
   /** The token the request's cookie holds, or null when there is none or its signature does not hold. */

@@ -1,4 +1,5 @@
 import { data, redirect } from "react-router";
+import { titleMeta } from "../ui/page-meta.ts";
 import type { Route } from "./+types/book";
 import { requestContext, servicesContext } from "../context.ts";
 import { bookingOpen } from "../domain/booking.ts";
@@ -16,7 +17,6 @@ import {
   DIETARY_LABEL,
   FULL,
   PAGE_TITLES,
-  pageTitle,
   whenAndWhere,
 } from "../domain/wording.ts";
 import { bookAndConfirm, offeredSeminar } from "../services/bookings.ts";
@@ -26,10 +26,7 @@ import { PostForm } from "../ui/PostForm.tsx";
 // Booking a place (S-02.02, S-02.03). The page needs an account (PAGES_NEEDING_ACCOUNT, A9); the request middleware
 // has checked the session and the form token before the loader or the action runs.
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const root = matches.find((m) => m?.id === "root")?.loaderData as { siteName: string } | undefined;
-  return [{ title: pageTitle(PAGE_TITLES.book, root?.siteName ?? "") }];
-};
+export const meta: Route.MetaFunction = ({ matches }) => titleMeta(matches, PAGE_TITLES.book);
 
 const LARGEST_ID = 2_147_483_647;
 
