@@ -1,6 +1,7 @@
 # System design: Staff Development Seminars (rewrite)
 
-- **Status:** proposed for the design gate; not yet approved.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782); every change since is
+  logged in `docs/design-changes.md`.
 - **True at:** requirements as published on 2026-12-08 and `docs/criteria-classes.tsv` at commit `5c005a2`; legacy at
   `cd6344d`.
 - **How to read it:** §1–§2 say what the design is for; §3 lists the decisions with their records; §4–§10 describe the
@@ -178,7 +179,7 @@ erDiagram
 ```
 
 Also: `sessions (id text PK, data jsonb, expires_at timestamptz)` (DR-06) and the per-client limit's table, created by
-rate-limiter-flexible's PostgreSQL store under a name the migration fixes (DR-12).
+the first migration; rate-limiter-flexible's PostgreSQL store is told that the table exists and does not create it (DR-12).
 
 Constraints and why:
 
@@ -219,11 +220,15 @@ every change is a `POST` form to the page's own address.
 | `/sign-in?next=<path>` | no | the sign-in form, the forgotten-password line | signs in; to `next` if it is a path of this application, else `/` (A9) | S-01.01.01–07, S-01.03.04 |
 | `/sign-out` | — | redirects to `/` | ends the session, then `/` | S-01.02.01 |
 | `/seminars/<number>/book` | yes | the seminar and the booking form, or why booking is closed | books (A4) and sends the mail (A6) | S-02.02.01–08, S-02.03 |
-| `/bookings/<key>/cancel` | no | the confirmation question, or the not-found message | cancels (A5) | S-03.01.01–05 |
+| `/bookings/<key>/cancel` | no | the confirmation question; the not-found message; or, once the seminar's date has passed, the date-passed message | cancels (A5) | S-03.01.01–05 |
 | `/healthz` | no | `200 ok` or `503` naming the failing dependency; one probe at a time, its result reused for a few seconds (A13) | — | QR-12 |
-| `/assets/…`, `/pico.min.css` | no | static files from the build | — | QR-26 |
-| test only: `/__test/accounts`, `/__test/seminars`, `/__test/bookings` | no | — | create test data; absent unless switched on (A14) | DR-15 |
+| `/assets/…` | no | static files from the build, the stylesheet among them under a name carrying its content hash | — | QR-26 |
+| test only: `/__test/bookings` | no | — | stores a booking of a seeded account on an offered seminar, unless the account already holds one there; no checks and no mail (the suite's way to put a seminar over its capacity, which no page does); absent unless switched on (A14) | DR-15 |
 | `/index.php`, `/login.php`, `/logout.php`, `/signup.php`, `/cancel.php` | — | as DR-13 | as DR-13 | QR-27 |
+| any other address | — | the not-found page, status 404 | — | S-01.03.06 |
+
+A request whose address is not a path of this site (an absolute address or `*` on the request line) or cannot be
+decoded answers 400 "Bad request" before any page is reached (A15).
 
 A seminar number that does not name an offered seminar sends the booking page to `/` (as legacy, `signup.php:7-9`).
 The page title is "<page> - <site name>" (S-01.03.01). Every page carries the frame: the site name linking to the list,
@@ -495,7 +500,8 @@ Check: unit (the window), integration, parity.
 booking account's address, only after the booking's transaction has committed; none for a refused booking. It is the
 only mail the application sends: nothing is sent on cancelling, on a lockout or for any change the team makes. Its text
 is produced by the domain from the stored booking, seminar and settings. Every absolute link the application writes is
-built from the configured site address, never from anything in the request. When sending fails, the failure is logged
+built from the configured site address, never from anything in the request. A booking stored by the test-only route (A14,
+DR-15) is setup, not a booking made by a person: no mail is sent for it. When sending fails, the failure is logged
 and the page does not say that the mail was sent (what becomes of the booking then is `gap`, #118, and no test pins
 it). — Protects: S-02.03.01–03, S-03.01.03 #3, S-04.01.04 #4, S-04.02.02 #2, QR-16a; B-13 fixed. — Check: unit (text),
 integration (forged `Host`; a failing relay, asserting only the log and the page's words), parity (mail contents).

@@ -230,7 +230,15 @@ explicitly switched off, the B-13 test asserting only the truthful-message part,
 `docs/differences.md`. A and C do not survive. C would become a candidate only after #118 is approved, and then only
 with an idempotent send.
 
+## Appendix 3: as built
+
+The summary's "time limit of 10 seconds" is set on each step of the relay conversation: connecting, the greeting, and
+each wait for the relay to answer (`app/services/mail.ts`). A relay that answers slowly at every step can hold the
+booking request longer than 10 seconds in all. An overall limit was not added: the page could then say "not sent" for
+a mail the relay accepted, against the truthful page (B-13).
+
 ## Change log
 
 - Created with the design pull request.
 - Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).
+- Appendix 3 added: the time limit applies per step (`docs/design-changes.md`, entry 3).

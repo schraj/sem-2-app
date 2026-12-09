@@ -241,8 +241,17 @@ side their cancel keys are random (DR-07 B), so the spec cannot know them unless
 test reworded. B, only together with A's seed and with the production guard adopted (and stated as a commitment). C,
 only together with A's seed, with the stage-7 wording addressed in the decision and QR-16b's test reworded.
 
+## Appendix 3: as built
+
+The summary names routes for an account, a seminar and a booking with its confirmation mail, each with the spec's
+prefix. Only one route was needed and only it is built: `/__test/bookings` (`app/test-routes.ts`), which stores a
+booking of a seeded account on an offered seminar, with no checks and no mail (`app/services/test-data.ts`). Every
+comparison spec on the new side uses the shared seed and its own allocated rows (`e2e/seed.ts`); the route exists to
+put a seminar over its capacity, which no page does (B-09). The guard, the summary's commitment, is as approved (A14).
+
 ## Change log
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F5).
 - Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).
+- Appendix 3 added: the one test-only route as built (`docs/design-changes.md`, entry 3).
