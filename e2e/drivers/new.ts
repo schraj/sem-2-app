@@ -110,4 +110,8 @@ export class NewDriver implements Driver {
   async givenSeminarOverCapacity(): Promise<void> {
     throw new Error('not built yet: givenSeminarOverCapacity');
   }
+
+  async givenBooking(): Promise<string> {
+    throw new Error('not built yet: givenBooking');
+  }
 }

@@ -133,7 +133,7 @@ export class LegacyDriver implements Driver {
   }
 
   async readSeminarList(): Promise<ListedSeminar[]> {
-    return this.page.evaluate(() => {
+    const rows = await this.page.evaluate(() => {
       const text = (e: Element | undefined) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
       const table = document.querySelector('#main table');
       if (!table) return [];
@@ -150,10 +150,11 @@ export class LegacyDriver implements Driver {
           places: text(cells[column('Places')]),
         }));
     });
+    return rows.map((row) => ({ ...row, date: plainDate(row.date) }));
   }
 
   async readBookingPage(): Promise<BookingPage> {
-    return this.page.evaluate(() => {
+    const { when, ...shown } = await this.page.evaluate(() => {
       const text = (e: Element | null | undefined) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
       const main = document.querySelector('#main');
       const heading = main?.querySelector('h1');
@@ -182,6 +183,11 @@ export class LegacyDriver implements Driver {
         offersBooking: !!form?.querySelector('[type=submit]'),
       };
     });
+    // The line "<date> at <start time>, <room>": its parts, the date as a plain date.
+    const parts = /^(.+?) at (\S+), (.+)$/.exec(when);
+    return parts
+      ? { ...shown, date: plainDate(parts[1] ?? ''), time: parts[2] ?? '', room: parts[3] ?? '' }
+      : { ...shown, date: when, time: '', room: '' };
   }
 
   async readMail(seminarTitle: string, recipient?: string): Promise<Mail[]> {
@@ -243,10 +249,17 @@ export class LegacyDriver implements Driver {
 
   /**
    * Legacy takes one booking more than a seminar's capacity (docs/differences.md row 5, B-09): on a seminar that is
-   * exactly full the booking is accepted, and on one already over its capacity it is refused. Either way the seminar
-   * ends with more bookings than places.
+   * exactly full the booking is accepted, and on one already over its capacity it is refused as full. The list must show
+   * the seminar "Full" first (at least as many bookings as places); then the account's booking must be made (one more
+   * than the places), refused as full (already more), or refused because the account already holds a place. The account
+   * holds no seed booking on it, so that place was made by an earlier call of this given, which checked "Full" too, and
+   * the seminar stays over its capacity as long as nobody cancels a booking on it (the allocation table in
+   * e2e/seed.ts). Anything else throws `setup: …`.
    */
   async givenSeminarOverCapacity(seminarTitle: string, account: SeedAccount): Promise<void> {
+    await this.openSeminarList();
+    const places = (await this.readSeminarList()).find((row) => row.title === seminarTitle)?.places;
+    if (places !== 'Full') throw new Error(`setup: "${seminarTitle}" is not full (the list shows "${places ?? 'nothing'}")`);
     await this.signIn(account.address, account.password);
     if ((await this.readPageFrame()).signedIn === '') throw new Error(`setup: ${account.address} could not sign in`);
     try {
@@ -258,9 +271,44 @@ export class LegacyDriver implements Driver {
     if ((await submit.count()) === 0) throw new Error(`setup: "${seminarTitle}" offers ${account.address} no booking`);
     await submit.click();
     await settleFromNow(this.page);
-    // Booked (a confirmation) or refused (an error, the seminar already over its capacity): either is the state wanted.
-    const answered = await this.page.locator('#main p.ok, #main p.error').count();
-    if (answered === 0) throw new Error(`setup: booking "${seminarTitle}" for ${account.address} got no answer`);
+    const answer = await this.readMessages();
+    const booked = answer.length === 1 && (answer[0] ?? '').startsWith('Thank you, your place is booked.');
+    const refused = answer.length === 1 && ['Sorry, this seminar is full.', 'You already have a place on this seminar.'].includes(answer[0] ?? '');
+    if (!booked && !refused) {
+      throw new Error(`setup: booking "${seminarTitle}" for ${account.address} did not leave it over capacity: ${JSON.stringify(answer)}`);
+    }
     await this.signOut();
   }
+
+  async givenBooking(account: SeedAccount, seminarTitle: string, dietaryNeeds: string): Promise<string> {
+    await this.signIn(account.address, account.password);
+    if ((await this.readPageFrame()).signedIn === '') throw new Error(`setup: ${account.address} could not sign in`);
+    try {
+      await this.bookPlace(seminarTitle, dietaryNeeds);
+    } catch (e) {
+      throw new Error(`setup: ${(e as Error).message}`, { cause: e });
+    }
+    const links = (await this.readMail(seminarTitle, account.address)).map((mail) => mail.link);
+    if (links.length !== 1 || !links[0]) {
+      throw new Error(`setup: booking "${seminarTitle}" for ${account.address} did not bring one mail with a cancel link (${links.length} mails)`);
+    }
+    return links[0];
+  }
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+  'November', 'December'];
+
+/**
+ * Parses a date as legacy writes it, short ("Tue 8 Dec 2026") or in full ("Tuesday 8 December 2026"), into a plain
+ * date ("2026-12-08"). The weekday is not checked: the reading keeps the date's value only. Returns the text unchanged
+ * when it is not a date in either form.
+ */
+function plainDate(shown: string): string {
+  const parts = /^[A-Za-z]+ (\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(shown);
+  if (!parts) return shown;
+  const [, day = '', name = '', year = ''] = parts;
+  const month = MONTHS.findIndex((m) => name === m || name === m.slice(0, 3));
+  if (month < 0) return shown;
+  return `${year}-${String(month + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
 }

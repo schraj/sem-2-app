@@ -1,5 +1,5 @@
 import type { Driver } from '../drivers/driver';
-import { test, expect, accounts, seminarFacts, fullDate, uniq, type SeedAccount, type SeedSeminar } from '../fixtures';
+import { test, expect, accounts, seminarFacts, fullDate, uniq, type SeedSeminar } from '../fixtures';
 
 // F-03.01 Cancel by the link in the mail. The accounts and seminars each test uses are in e2e/seed.ts.
 //
@@ -17,7 +17,7 @@ const placesLeft = (places: string | undefined) => Number(/^(\d+) left$/.exec(pl
 test.describe('[S-03.01.01] Who may cancel a booking', () => {
   test('S-03.01.01 #1: whoever opens the cancel link can cancel the booking without signing in', async ({ driver }) => {
     const seminar = s.copyrightForTeaching.title;
-    const link = await bookAndReadLink(driver, accounts.fionaGrant, seminar, 'e03-anyone');
+    const link = await driver.givenBooking(accounts.fionaGrant, seminar, uniq('e03-anyone'));
     await driver.signOut();
 
     await driver.openCancellation(link);
@@ -29,7 +29,7 @@ test.describe('[S-03.01.01] Who may cancel a booking', () => {
 
   test('S-03.01.01 #2: a member of staff signed in as someone else can cancel another person\'s booking', async ({ driver }) => {
     const seminar = s.openAccessPublishing.title;
-    const link = await bookAndReadLink(driver, accounts.tomOkafor, seminar, 'e03-other');
+    const link = await driver.givenBooking(accounts.tomOkafor, seminar, uniq('e03-other'));
     await driver.signOut();
 
     await driver.loginAs('Member of staff');
@@ -43,7 +43,7 @@ test.describe('[S-03.01.02] Confirm before cancelling', () => {
   test('S-03.01.02 #1, #2, #3: opening the link asks about the booking by the booked name, the full date and the start time, and cancels nothing until "Yes, cancel my place" is used @smoke', async ({ driver }) => {
     const seminar = s.openAccessPublishing;
     const person = accounts.davidMills;
-    const link = await bookAndReadLink(driver, person, seminar.title, 'e03-confirm');
+    const link = await driver.givenBooking(person, seminar.title, uniq('e03-confirm'));
     const before = await places(driver, seminar);
 
     await driver.openCancellation(link);
@@ -68,7 +68,7 @@ test.describe('[S-03.01.02] Confirm before cancelling', () => {
 test.describe('[S-03.01.03] The booking is cancelled', () => {
   test('S-03.01.03 #2, #3, #4a: on confirming, the person is told the place is cancelled, no mail is sent, and the place stops counting at once @smoke', async ({ driver }) => {
     const seminar = s.openAccessPublishing;
-    const link = await bookAndReadLink(driver, accounts.liWei, seminar.title, 'e03-cancel');
+    const link = await driver.givenBooking(accounts.liWei, seminar.title, uniq('e03-cancel'));
     const before = await places(driver, seminar);
 
     await driver.cancelBooking(link);
@@ -81,7 +81,7 @@ test.describe('[S-03.01.03] The booking is cancelled', () => {
 test.describe('[S-03.01.04] Unknown or already cancelled booking', () => {
   test('S-03.01.04 #2, #3: a cancelled booking\'s link, opened again or confirmed a second time, gets the one message that does not say which case applies, and changes nothing', async ({ driver }) => {
     const seminar = s.copyrightForTeaching;
-    const link = await bookAndReadLink(driver, accounts.priyaShah, seminar.title, 'e03-twice');
+    const link = await driver.givenBooking(accounts.priyaShah, seminar.title, uniq('e03-twice'));
     const before = await places(driver, seminar);
 
     // Confirming a second time: the link was opened here while the booking was live, then cancelled in another tab.
@@ -101,10 +101,10 @@ test.describe('[S-03.01.04] Unknown or already cancelled booking', () => {
   });
 });
 
-test.describe('[QR-13] Cancelling is idempotent', () => {
-  test('QR-13: a second cancellation of a booking already cancelled changes nothing and shows "This booking could not be found, or it has already been cancelled."', async ({ driver }) => {
+test.describe('[QR-13a] Cancelling is idempotent', () => {
+  test('QR-13a: a second cancellation of a booking already cancelled changes nothing and shows "This booking could not be found, or it has already been cancelled."', async ({ driver }) => {
     const seminar = s.copyrightForTeaching;
-    const link = await bookAndReadLink(driver, accounts.helenCho, seminar.title, 'e03-qr13');
+    const link = await driver.givenBooking(accounts.helenCho, seminar.title, uniq('e03-qr13'));
     const before = await places(driver, seminar);
 
     await driver.cancelBooking(link);
@@ -118,10 +118,10 @@ test.describe('[QR-13] Cancelling is idempotent', () => {
   });
 });
 
-test.describe('[QR-23] A booking\'s cancel link', () => {
-  test('QR-23: whoever holds the cancel link may cancel the booking without signing in', async ({ driver }) => {
+test.describe('[QR-23a] A booking\'s cancel link', () => {
+  test('QR-23a: whoever holds the cancel link may cancel the booking without signing in', async ({ driver }) => {
     const seminar = s.copyrightForTeaching;
-    const link = await bookAndReadLink(driver, accounts.davidMills, seminar.title, 'e03-qr23');
+    const link = await driver.givenBooking(accounts.davidMills, seminar.title, uniq('e03-qr23'));
     const before = await places(driver, seminar);
     await driver.signOut();
 
@@ -132,16 +132,6 @@ test.describe('[QR-23] A booking\'s cancel link', () => {
     expect(await places(driver, seminar)).toBe(before + 1);
   });
 });
-
-/** Signs in as the person, books a place on the seminar and returns the cancel link of the mail that confirms it. */
-async function bookAndReadLink(driver: Driver, person: SeedAccount, seminar: string, prefix: string): Promise<string> {
-  await driver.signIn(person.address, person.password);
-  await driver.bookPlace(seminar, uniq(prefix));
-  const links = (await driver.readMail(seminar, person.address)).map((mail) => mail.link);
-  expect(links, 'one confirmation mail for the booking').toHaveLength(1);
-  expect(links[0], 'the cancel link in the confirmation mail').toBeTruthy();
-  return links[0] ?? '';
-}
 
 /** The places left on the seminar, as the list shows them now. */
 async function places(driver: Driver, seminar: SeedSeminar): Promise<number> {

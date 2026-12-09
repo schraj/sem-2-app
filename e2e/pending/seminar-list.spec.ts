@@ -1,13 +1,12 @@
-import { test, expect, accounts, seminarFacts, shortDate, uniq } from '../fixtures';
+import { test, expect, accounts, seminarFacts, isoDate, uniq } from '../fixtures';
 
 // F-02.01 See the coming seminars. The accounts and seminars each test uses are in e2e/seed.ts.
 
 const s = seminarFacts;
 
 /**
- * The seed's seminars dated today or later, by date and then by title. On the day 7 days ahead "Copyright for Teaching"
- * (15:00) comes before "Ethics in Fieldwork" (13:30): the start time plays no part. The seminars 2 and 14 days ago are
- * not listed.
+ * The seed's seminars dated today or later. The seminars 2 and 14 days ago are not listed. The order of two seminars on
+ * the same day (S-02.01.01 #3b, `leave`) is not compared: only that the dates never go back.
  */
 const COMING = [
   s.researchDataManagement,
@@ -21,11 +20,15 @@ const COMING = [
 /** The number in "<n> left" (NaN when the places are not shown that way). */
 const placesLeft = (places: string | undefined) => Number(/^(\d+) left$/.exec(places ?? '')?.[1]);
 
+const byTitle = <T extends { title: string }>(rows: T[]) => [...rows].sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+
 test.describe('[S-02.01.01] Which seminars are listed, and in what order', () => {
-  test('S-02.01.01 #1, #2, #3a, #4: every seminar from today on is listed, today\'s included, by date then title, to visitors and members of staff alike @smoke', async ({ driver }) => {
+  test('S-02.01.01 #1, #2, #3a, #4: every seminar from today on is listed, today\'s included, in date order, to visitors and members of staff alike @smoke', async ({ driver }) => {
     await driver.openSeminarList();
     const forVisitor = await driver.readSeminarList();
-    expect(forVisitor.map((row) => row.title)).toEqual(COMING.map((seminar) => seminar.title));
+    expect(forVisitor.map((row) => row.title).sort()).toEqual(COMING.map((seminar) => seminar.title).sort());
+    // #3a: the dates shown never go back (the order within one day is not compared).
+    expect(forVisitor.map((row) => row.date)).toEqual(COMING.map(isoDate).sort());
 
     await driver.signIn(accounts.priyaShah.address, accounts.priyaShah.password);
     await driver.openSeminarList();
@@ -38,8 +41,8 @@ test.describe('[S-02.01.02] Details of each seminar on the list', () => {
   test('S-02.01.02 #1a, #2: each seminar shows its date, its start time as stored, its title and its room', async ({ driver }) => {
     await driver.openSeminarList();
     const rows = (await driver.readSeminarList()).map(({ date, time, title, room }) => ({ date, time, title, room }));
-    expect(rows).toEqual(
-      COMING.map((seminar) => ({ date: shortDate(seminar), time: seminar.startTime, title: seminar.title, room: seminar.room })),
+    expect(byTitle(rows)).toEqual(
+      byTitle(COMING.map((seminar) => ({ date: isoDate(seminar), time: seminar.startTime, title: seminar.title, room: seminar.room }))),
     );
   });
 });

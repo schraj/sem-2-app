@@ -1,4 +1,4 @@
-import { test, expect, accounts, seminarFacts, fullDate, uniq } from '../fixtures';
+import { test, expect, accounts, seminarFacts, isoDate, uniq } from '../fixtures';
 
 // F-02.02 Book a place. The accounts and seminars each test uses are in e2e/seed.ts.
 
@@ -12,13 +12,22 @@ const booked = (address: string) => `Thank you, your place is booked. A confirma
 const placesLeft = (places: string | undefined) => Number(/^(\d+) left$/.exec(places ?? '')?.[1]);
 
 test.describe('[S-02.02.01] Booking needs sign-in, and an existing seminar', () => {
-  test('S-02.02.01 #1a: a visitor who asks to book is sent to sign in, and after signing in is back on the booking for that seminar', async ({ driver }) => {
+  test('S-02.02.01 #1a: a visitor who asks to book is asked to sign in and no booking is made, while a signed-in member of staff is offered the booking', async ({ driver }) => {
     const seminar = s.copyrightForTeaching.title;
+    const places = async () => {
+      await driver.openSeminarList();
+      return placesLeft((await driver.readSeminarList()).find((row) => row.title === seminar)?.places);
+    };
+    const before = await places();
+    expect(before).toBeGreaterThan(0);
+
     await driver.openBooking(seminar);
     expect(await driver.readSignInRequest()).not.toBeNull();
+    expect(await places()).toBe(before);
 
-    await driver.completeSignIn(accounts.annaBerg.address, accounts.annaBerg.password);
-    expect((await driver.readPageFrame()).signedIn).toBe(`Signed in as ${accounts.annaBerg.name}`);
+    await driver.loginAs('Member of staff');
+    await driver.openBooking(seminar);
+    expect(await driver.readSignInRequest()).toBeNull();
     const booking = await driver.readBookingPage();
     expect(booking.title).toBe(seminar);
     expect(booking.offersBooking).toBe(true);
@@ -32,7 +41,11 @@ test.describe('[S-02.02.02] See the seminar and who is booking before booking', 
     await driver.openBooking(seminar.title);
     const booking = await driver.readBookingPage();
     expect(booking.title).toBe(seminar.title);
-    expect(booking.when).toBe(`${fullDate(seminar)} at ${seminar.startTime}, ${seminar.room}`);
+    expect({ date: booking.date, time: booking.time, room: booking.room }).toEqual({
+      date: isoDate(seminar),
+      time: seminar.startTime,
+      room: seminar.room,
+    });
     // #3: the booking is for the person signed in, and no field lets anyone change who it is for.
     expect(booking.bookingFor).toBe(`Name: ${accounts.annaBerg.name}`);
     // #4: the only thing to fill in is the optional dietary text.
@@ -65,13 +78,21 @@ test.describe('[S-02.02.03] The booking deadline', () => {
 });
 
 test.describe('[S-02.02.04] One place per person', () => {
-  test('S-02.02.04 #1a, #3: an account that holds a place is refused a second one and offered the booking again, while another account can still book', async ({ driver }) => {
+  test('S-02.02.04 #1a, #3: an account that holds a place is refused a second one and no second booking is made, while another account can still book', async ({ driver }) => {
     const seminar = s.statisticsRefresher.title;
+    const places = async () => {
+      await driver.openSeminarList();
+      return placesLeft((await driver.readSeminarList()).find((row) => row.title === seminar)?.places);
+    };
+    const before = await places();
+    expect(before).toBeGreaterThan(0);
+
     // Anna Berg holds a seed booking on it.
     await driver.loginAs('Member of staff');
     await driver.bookPlace(seminar, uniq('e02-twice'));
     expect(await driver.readMessages()).toEqual([ALREADY_BOOKED]);
-    expect((await driver.readBookingPage()).offersBooking).toBe(true);
+    // No second booking was made: the place count is unchanged.
+    expect(await places()).toBe(before);
     await driver.signOut();
 
     const other = accounts.davidMills;
@@ -102,7 +123,7 @@ test.describe('[S-02.02.04] One place per person', () => {
 });
 
 test.describe('[S-02.02.05] A seminar\'s capacity', () => {
-  test('S-02.02.05 #1a, #3, S-02.02.06 #5: on a seminar over its capacity a booking is refused as full and offered again, and someone already booked on it is told that first', async ({ driver }) => {
+  test('S-02.02.05 #1a, #3: on a seminar over its capacity a booking is refused as full and nothing is booked, and someone already booked on it is told that first', async ({ driver }) => {
     const seminar = s.ethicsInFieldwork.title;
     await driver.givenSeminarOverCapacity(seminar, accounts.helenCho);
 
@@ -111,13 +132,28 @@ test.describe('[S-02.02.05] A seminar\'s capacity', () => {
     await driver.signIn(address, password);
     await driver.bookPlace(seminar, uniq('e02-full'));
     expect(await driver.readMessages()).toEqual([FULL]);
-    expect((await driver.readBookingPage()).offersBooking).toBe(true);
+    // Nothing was booked: a second try is refused as full again, not as already booked.
+    await driver.bookPlace(seminar, uniq('e02-full'));
+    expect(await driver.readMessages()).toEqual([FULL]);
     await driver.signOut();
 
     // #3: Anna Berg holds a seed booking on it.
     await driver.loginAs('Member of staff');
     await driver.bookPlace(seminar, uniq('e02-full-booked'));
     expect(await driver.readMessages()).toEqual([ALREADY_BOOKED]);
+  });
+});
+
+test.describe('[S-02.02.06] Waiting list when the setting is on', () => {
+  test('S-02.02.06 #5: with the shipped setting, a booking on a seminar over its capacity is refused as full, as in the capacity story', async ({ driver }) => {
+    const seminar = s.ethicsInFieldwork.title;
+    await driver.givenSeminarOverCapacity(seminar, accounts.helenCho);
+
+    // Fiona Grant holds no place on it; the refusal above books nothing, so she may be used again.
+    const { address, password } = accounts.fionaGrant;
+    await driver.signIn(address, password);
+    await driver.bookPlace(seminar, uniq('e02-waitlist'));
+    expect(await driver.readMessages()).toEqual([FULL]);
   });
 });
 

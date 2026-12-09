@@ -32,8 +32,12 @@ export type SignInRequest = {
   forgottenPasswordHelp: string;
 };
 
-/** One seminar as the list of coming seminars shows it (S-02.01.02, S-02.01.03), each value as shown. */
+/** One seminar as the list of coming seminars shows it (S-02.01.02, S-02.01.03), each value as shown but the date. */
 export type ListedSeminar = {
+  /**
+   * The date the list shows, parsed from the target's display format into a plain date ("2026-12-22"); the text as
+   * shown when it cannot be parsed.
+   */
   date: string;
   /** The start time. */
   time: string;
@@ -47,8 +51,15 @@ export type ListedSeminar = {
 export type BookingPage = {
   /** The seminar's title. */
   title: string;
-  /** The line saying when and where it takes place, as shown. */
-  when: string;
+  /**
+   * The date the page says it takes place, parsed from the target's display format into a plain date ("2026-12-22");
+   * the text as shown when it cannot be parsed.
+   */
+  date: string;
+  /** The start time, as shown. */
+  time: string;
+  /** The room, as shown. */
+  room: string;
   /** The seminar's description, with its line breaks as "\n"; '' when the page shows none. */
   description: string;
   /** The line naming who the booking is for, as shown; '' when the page offers no booking. */
@@ -141,6 +152,11 @@ export interface Driver {
    * account when it has not. The account must hold no seed booking on the seminar; it ends signed out.
    */
   givenSeminarOverCapacity(seminarTitle: string, account: SeedAccount): Promise<void>;
+  /**
+   * Setup: signs in as the account, books a place on the seminar with these dietary needs, and returns the cancel link
+   * of the one mail that confirms it. Throws `setup: …` when no such mail comes. The account ends signed in.
+   */
+  givenBooking(account: SeedAccount, seminarTitle: string, dietaryNeeds: string): Promise<string>;
 }
 
 export type DriverClass = new (page: Page, target: TargetInfo) => Driver;

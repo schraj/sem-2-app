@@ -10,8 +10,9 @@
 // closed. Seminars 7, 14 and 30 days ahead are always open. "Ethics in Fieldwork" has capacity 4 and 4 live bookings.
 //
 // Wrong passwords: the new application also limits failed sign-ins per client (docs/differences.md row 4: 20 in 15
-// minutes from one address). Every wrong password in the whole run counts against that one limit, so type as few as a
-// test needs and count them in the table. Total so far: 18.
+// minutes from one address in production). Every wrong password in the whole run counts against that one limit. The
+// decision: W2 raises the new application's CLIENT_MAX_FAILURES for the suite's environment only, and the production
+// figure stays 20. Still type as few as a test needs and count them in the table. Total so far: 18.
 //
 // | File (e2e/…)                     | Test                    | Account / seminar                  | Use                                           |
 // |----------------------------------|-------------------------|------------------------------------|-----------------------------------------------|
@@ -33,7 +34,7 @@
 // | pending/seminar-list.spec.ts     | S-02.01.03 #2, #3       | Research Data Management, Presenting with Confidence, Ethics in Fieldwork | reads their places: needs the seed's counts on the first two (nobody may book them) |
 // | pending/seminar-list.spec.ts     | S-02.01.03 #2, #3       | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
 // | pending/seminar-list.spec.ts     | S-02.01.03 #1, #4a      | Li Wei × Copyright for Teaching    | books, then cancels by the mail's link (counts relative to before) |
-// | pending/booking.spec.ts          | S-02.02.01 #1a          | Anna Berg; Copyright for Teaching  | signs in; opens the booking page only          |
+// | pending/booking.spec.ts          | S-02.02.01 #1a          | Anna Berg; Copyright for Teaching  | opens the booking as a visitor, then signs in and opens it; reads its places (relative) |
 // | pending/booking.spec.ts          | S-02.02.02 #1a…#5, #2   | Anna Berg; Copyright for Teaching, Open Access Publishing | opens the booking pages only (needs their seed details) |
 // | pending/booking.spec.ts          | S-02.02.03 #2, #3       | Anna Berg; Research Data Management | tries to book: closed, nothing made            |
 // | pending/booking.spec.ts          | S-02.02.04 #1a, #3      | Anna Berg × Statistics Refresher   | refused: holds a seed booking (needs it live)  |
@@ -41,6 +42,8 @@
 // | pending/booking.spec.ts          | S-02.02.04 #2           | Sarah Jones × Copyright for Teaching | books, cancels by the mail's link, books again |
 // | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
 // | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Fiona Grant × Ethics in Fieldwork; Anna Berg × Ethics | refused (full; already booked): nothing made |
+// | pending/booking.spec.ts          | S-02.02.06 #5           | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
+// | pending/booking.spec.ts          | S-02.02.06 #5           | Fiona Grant × Ethics in Fieldwork  | refused (full): nothing made                   |
 // | pending/booking.spec.ts          | S-02.02.08 #2, #4       | Tom Okafor × Statistics Refresher  | books (counts relative to before)              |
 // | pending/confirmation-mail.spec.ts | S-02.03.01 #1…#3       | Priya Shah × Statistics Refresher  | books; needs to be the only mail naming the seminar while it reads |
 // | pending/confirmation-mail.spec.ts | S-02.03.01 #5          | Anna Berg × Statistics Refresher; Fiona Grant × Ethics; Helen Cho × Ethics (given) | refused: nothing made |
@@ -51,10 +54,10 @@
 // | pending/cancelling.spec.ts       | S-03.01.02 #1…#3        | David Mills × Open Access Publishing | books; opens the link twice; cancels (counts relative to before) |
 // | pending/cancelling.spec.ts       | S-03.01.03 #2…#4a       | Li Wei × Open Access Publishing    | books; cancels; reads that no mail follows (counts relative) |
 // | pending/cancelling.spec.ts       | S-03.01.04 #2, #3       | Priya Shah × Copyright for Teaching | books; cancels in a second tab, confirms again in the first (counts relative) |
-// | pending/cancelling.spec.ts       | QR-13                   | Helen Cho × Copyright for Teaching | books; cancels; follows the link again (counts relative) |
-// | pending/cancelling.spec.ts       | QR-23                   | David Mills × Copyright for Teaching | books; cancels by the link, signed out (counts relative) |
+// | pending/cancelling.spec.ts       | QR-13a                  | Helen Cho × Copyright for Teaching | books; cancels; follows the link again (counts relative) |
+// | pending/cancelling.spec.ts       | QR-23a                  | David Mills × Copyright for Teaching | books; cancels by the link, signed out (counts relative) |
 //
-// Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by three tests. The first in a run
+// Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by four tests. The first in a run
 // books Helen Cho's place (legacy takes one booking more than the capacity, docs/differences.md row 5); the later ones
 // are refused and leave it so. Ethics in Fieldwork then has 5 live bookings for the rest of the run: nobody may cancel
 // one, and nobody may book it but Helen Cho through that given. Anna Berg's seed bookings on Statistics Refresher and
@@ -170,18 +173,14 @@ function dayFromToday(days: number): Date {
   return new Date(Date.UTC(y, m - 1, d + days));
 }
 
-/**
- * A seminar's date as the requirements write it on the list (S-02.01.02 #1a): abbreviated weekday, day of the month
- * without a leading zero, abbreviated month and year ("Tue 8 Dec 2026").
- */
-export function shortDate(s: SeedSeminar): string {
-  const day = dayFromToday(s.daysFromToday);
-  return `${DAYS[day.getUTCDay()]?.slice(0, 3)} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]?.slice(0, 3)} ${day.getUTCFullYear()}`;
+/** A seminar's date as a plain date ("2026-12-22"), as the drivers' readers return a date a page shows. */
+export function isoDate(s: SeedSeminar): string {
+  return dayFromToday(s.daysFromToday).toISOString().slice(0, 10);
 }
 
 /**
- * A seminar's date written in full, as the requirements write it on the booking page and in the mail (S-02.02.02 #1a,
- * S-02.03.02 #2): weekday, day, month name and year ("Tuesday 22 December 2026").
+ * A seminar's date written in full, where a required criterion fixes the wording: the mail (S-02.03.02 #2) and the
+ * cancel question (S-03.01.02 #1): weekday, day, month name and year ("Tuesday 22 December 2026").
  */
 export function fullDate(s: SeedSeminar): string {
   const day = dayFromToday(s.daysFromToday);
