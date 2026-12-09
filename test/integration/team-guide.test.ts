@@ -217,7 +217,7 @@ describe("the team's session (AC1)", () => {
 });
 
 describe("the team's guide, each statement run word for word as the owner (AC1)", () => {
-  it("A3: DR-08: S-04.01.01 #1a, #2, #4: an account created by the guide's statement is active with no wrong passwords, signs in, and its name is shown and copied onto a booking", async () => {
+  it("A3: DR-08: S-04.01.01 #1a, #2, #4, S-04.01.02 #1a: an account created by the guide's statement is active with no wrong passwords, signs in, and its name is shown and copied onto a booking", async () => {
     const account = await createAccount("sem-2-w8 first password", { department: "Finance" });
     const stored = await owner.selectFrom("accounts").selectAll().where("email", "=", account.email).executeTakeFirstOrThrow();
     expect(stored).toMatchObject({ name: account.name, department: "Finance", active: true, failed_logins: 0, last_failed_at: null });
@@ -272,7 +272,7 @@ describe("the team's guide, each statement run word for word as the owner (AC1)"
     expect((await signedIn(account.email, "sem-2-w8 new password")).who).toBe(signedInAs(account.name));
   });
 
-  it("A3: S-04.01.03 #1, #2: an account marked inactive by the guide's statement is stored inactive, and still signs in and books", async () => {
+  it("A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive, and still signs in and books", async () => {
     const account = await createAccount("sem-2-w8 password");
     const r = await team.run("Mark an account inactive", { email: account.email });
     expect(r.rowCount).toBe(1);

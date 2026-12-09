@@ -221,7 +221,7 @@ describe("A21: the booking page's loader", () => {
     expect(JSON.stringify(data)).not.toMatch(/Secret dietary|Person/);
   });
 
-  it("A2: QR-02: QR-06: S-02.02.03 #1: the loader says closed from 17:00 on the day before, in the site's zone", async () => {
+  it("A2: QR-02: QR-06: S-02.02.03 #1, S-04.03.03 #1: the loader says closed from 17:00 on the day before, in the site's zone", async () => {
     const s = await addSeminar({ seminar_date: "2026-12-09" });
     // 12:00 UTC on 8 December is before 17:00 in London: open; in Tokyo it is 21:00: closed.
     expect((await runLoader(String(s.id), { id: 1, name: "A" })).open).toBe(true);
@@ -254,7 +254,7 @@ describe("the booking page and its mail, through the server", () => {
     await server?.stop();
   });
 
-  it("A6: S-02.03.01 #1, #2, #3, #4, S-02.03.02 #1-#4, S-02.02.08 #4: one plain-text mail to the account, from mail_from, with the body and a cancel link whose key's hash is stored", async () => {
+  it("A6: S-02.03.01 #1, #2, #3, #4, S-02.03.02 #1-#4, S-02.02.08 #4, S-04.03.02 #1: one plain-text mail to the account, from mail_from, with the body and a cancel link whose key's hash is stored", async () => {
     const s = await addSeminar({ seminar_date: "2027-03-04", start_time: "13:30", room: "Arts Tower 4.12" });
     const p = await addAccount("Helen Cho");
     const { reply } = await bookThroughPage(server, p.address, s.id, "No nuts");
@@ -330,7 +330,7 @@ describe("the booking page and its mail, through the server", () => {
     expect([...subjectHeader].every((c) => c.charCodeAt(0) < 128)).toBe(true);
   });
 
-  it("A6: QR-16a, S-02.03.03 #1a: a forged Host or X-Forwarded-Host does not reach the link", async () => {
+  it("A6: QR-16a, S-02.03.03 #1a, S-04.03.05 #3: a forged Host or X-Forwarded-Host does not reach the link", async () => {
     const s = await addSeminar();
     const p = await addAccount();
     const b = new Browser(server.url);

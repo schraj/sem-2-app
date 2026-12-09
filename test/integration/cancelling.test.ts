@@ -183,7 +183,7 @@ describe("A5: confirming", () => {
     expect(await liveOn(s.id)).toBe(0);
   });
 
-  it("A5: S-03.01.03 #4a, S-02.01.03 #4a, S-02.02.04 #2: the place stops counting at once: the list shows it free, and the person can book again", async () => {
+  it("A5: S-03.01.03 #4a, #5, S-02.01.03 #4a, S-02.02.04 #2: the place stops counting at once: the list shows it free, and the person can book again", async () => {
     const s = await addSeminar({ capacity: 2 });
     const person = await addAccount();
     const booking = await addBooking(s.id, person);
