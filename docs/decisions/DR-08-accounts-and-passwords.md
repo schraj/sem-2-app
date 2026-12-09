@@ -1,6 +1,6 @@
 # DR-08 The team keeps managing accounts in the database; PostgreSQL hashes passwords
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** yes (the operator approves it)
 
 ## Decision
@@ -238,3 +238,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F2, F6, F7).
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).

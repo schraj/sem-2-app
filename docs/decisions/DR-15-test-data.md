@@ -1,6 +1,6 @@
 # DR-15 Test data: a seed that mirrors legacy's, and test-only routes switched off by default
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** yes (the operator approves it)
 
 ## Decision
@@ -245,3 +245,4 @@ only together with A's seed, with the stage-7 wording addressed in the decision 
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F5).
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).

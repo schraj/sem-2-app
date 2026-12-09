@@ -1,6 +1,6 @@
 # DR-07 The cancel link carries a random key
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** yes (the operator approves it)
 
 ## Decision
@@ -236,3 +236,4 @@ stylesheet request send a `Referer` holding the key to this server only; stateme
 
 - Created with the design pull request.
 - Note on the appendix added after the consistency review (the referrer policy chosen in DR-16).
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).

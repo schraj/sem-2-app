@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="a.spec.ts">
+    <testcase name="[S-1] Story › passes" classname="a.spec.ts"></testcase>
+    <testcase name="[S-1] Story › fails as a legacy bug" classname="a.spec.ts"><failure message="expected"/></testcase>
+  </testsuite>
+</testsuites>

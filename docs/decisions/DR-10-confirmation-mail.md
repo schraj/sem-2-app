@@ -1,6 +1,6 @@
 # DR-10 The confirmation mail is sent by SMTP after the booking is stored
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** no (the builder’s choice, recorded for a newcomer)
 
 ## Decision
@@ -233,3 +233,4 @@ with an idempotent send.
 ## Change log
 
 - Created with the design pull request.
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).

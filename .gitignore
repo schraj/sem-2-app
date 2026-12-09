@@ -12,3 +12,4 @@ playwright-report/
 .react-router/
 *.log
 .DS_Store
+__pycache__/

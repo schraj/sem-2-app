@@ -1,0 +1,69 @@
+contract: sem2-a3s
+criteria:
+  - id: AC1
+    evidence:
+      - test: 'e2e/specs/frame/site-name.spec.ts::S-01.03.01 #3: with the seed data the site name is "Staff Development Seminars" and the list is titled "Seminars - Staff Development Seminars" @smoke'
+      - note: Proven on legacy three times before the pull request (local runs 2026-12-09 00:2x UTC, each 1 passed); the legacy job runs it on every pull request.
+  - id: AC2
+    evidence:
+      - test: "test/routes/frame.test.tsx::S-01.03.01 #1a: the site name is at the top, as a link to the seminar list"
+      - test: "test/routes/frame.test.tsx::S-01.03.03 #1, #2: the page ends with the contact line, the address as text and not a link"
+      - test: "test/routes/frame.test.tsx::S-01.03.01 #4, S-01.03.03 #3: missing settings are shown as empty text, without an error"
+      - test: "test/routes/frame.test.tsx::A17: the frame is header, main and footer, the structure the stylesheet expects (DR-14)"
+      - test: "test/unit/wording.test.ts::S-01.03.03 #3: with no contact address the line ends after 'Contact'"
+  - id: AC3
+    evidence:
+      - test: "test/integration/server.test.ts::A2: S-01.03.01 #3, S-04.03.01 #1: the site name and contact address are read for each request"
+  - id: AC4
+    evidence:
+      - test: "test/integration/server.test.ts::A11: the security headers"
+      - test: "test/integration/server.test.ts::A11: a page sends no script"
+      - test: "e2e/checks/page-requests.spec.ts::stylesheets, images and headers"
+  - id: AC5
+    evidence:
+      - test: "test/integration/server.test.ts::A21: every framework data address answers not found"
+  - id: AC6
+    evidence:
+      - test: "test/unit/config.test.ts::A19: a complete configuration is read, with the organisation's values as defaults (DR-09)"
+      - test: "test/unit/config.test.ts::A19: every missing required setting is named"
+      - test: "test/unit/config.test.ts::A20: the relay's encryption and sign-in are required unless switched off"
+      - test: "test/integration/server.test.ts::A19: a short session secret stops the server before it listens, naming the setting"
+  - id: AC7
+    evidence:
+      - test: "test/unit/test-seed-guard.test.ts::A14: refuses without APP_ENV=test"
+      - test: "test/unit/test-seed-guard.test.ts::A14: refuses a site address that is not loopback"
+      - test: "test/integration/server.test.ts::A14: APP_ENV=test with a site address that is not loopback stops the server"
+      - test: "test/integration/reference-data.test.ts::QR-17: on an empty database it creates the five settings and no account, seminar or booking"
+      - test: "test/integration/reference-data.test.ts::S-04.04.02 #1: a setting the team changed keeps its value"
+  - id: AC8
+    evidence:
+      - test: "test/integration/records-kept.test.ts::A7: the application's role cannot delete an account, a seminar or a booking"
+      - test: "test/integration/records-kept.test.ts::A7: a booking is cancelled once, and changes in no other way"
+      - test: "test/integration/records-kept.test.ts::A7: a seminar or account with bookings cannot be deleted, even by the owner (S-04.02.02 #3a)"
+  - id: AC9
+    evidence:
+      - test: "test/integration/records-kept.test.ts::A4: one live booking per person and seminar; a cancelled one does not count"
+      - test: "test/integration/records-kept.test.ts::A22: a stored address is lower-case with no trimmed character at either end"
+      - test: "test/integration/records-kept.test.ts::DR-08: only bcrypt hashes of the $2a$ form and cost 12 or more are stored"
+      - test: "test/integration/records-kept.test.ts::QR-05: the stored dietary text is at most 200 characters"
+  - id: AC10
+    evidence:
+      - test: "test/unit/lint-rules.test.ts::A1: domain code fails the lint"
+      - test: "test/unit/lint-rules.test.ts::A16: locale date writing fails the lint"
+      - test: "test/unit/lint-rules.test.ts::A1: domain code that imports other domain code and takes the moment as a parameter passes"
+  - id: AC11
+    evidence:
+      - test: "test/integration/reference-data.test.ts::DR-15: loads legacy's people, seminars around today and bookings"
+  - id: AC12
+    evidence:
+      - test: "e2e/checks/accessibility.spec.ts::accessibility"
+      - test: "e2e/checks/page-requests.spec.ts::stylesheets, images and headers"
+  - id: AC13
+    evidence:
+      - test: "test/unit/ci-gates.test.ts::runs the whole legacy suite on every pull request and push with LEGACY_EVERY_PR"
+      - test: "test/unit/ci-gates.test.ts::a scheduled run when main has not moved since the last passing one starts nothing"
+      - test: "test/unit/ci-gates.test.ts::fails on a failure with no exception, and on one excused by a kind that does not expect legacy to fail"
+      - test: "test/unit/ci-gates.test.ts::passes when every failure is one an approved exception expects"
+      - test: "test/unit/ci-gates.test.ts::fails on a report with no test"
+      - test: "test/unit/ci-gates.test.ts::fails on a report whose tests were all skipped"
+      - test: "test/unit/ci-gates.test.ts::fails on a missing report"

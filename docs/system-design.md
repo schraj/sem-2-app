@@ -274,6 +274,9 @@ line is `<SITE_URL>/bookings/<key>/cancel` (B-10, B-15). Sent by nodemailer over
 | `APP_ENV` | `test` enables the test-only routes and the test seed, and is refused unless `SITE_URL` is a loopback address; any other value or none: they are absent (A14). The test suite runs the production build with `APP_ENV=test` | unset |
 | `PORT`, `LOG_LEVEL` | | 3000, `info` |
 
+The commands in `db/` are not the server and connect as the database's owner: `OWNER_DATABASE_URL`; `npm run db:setup`
+also takes `ADMIN_DATABASE_URL`, a superuser's address, to create the roles and the database.
+
 ### 6.4 The team's work (the database)
 
 `docs/team-guide.md` gives the statements for what the team does outside the pages (S-04.01.01, S-04.01.03–05,
@@ -310,8 +313,10 @@ it in words with a role (A17, QR-25). A check fails when any stylesheet or image
 
 ## 9. Build, CI and local run
 
-- **Repository:** one npm package (Node 26, TypeScript 7). `npm run build` (`react-router build`), `npm start` (`node
-  server.js` serving the build), `npm run db:migrate`, `npm run db:reference-data`, `npm run db:test-seed`.
+- **Repository:** one npm package (Node 26, TypeScript 6.0: typescript-eslint needs the compiler's JavaScript interface,
+  which TypeScript 7 does not have; 6.0 has the same Temporal types). `npm run build` (`react-router build`), `npm start`
+  (`node server.ts`, which Node runs as written, serving the build), `npm run db:setup`, `npm run db:migrate`,
+  `npm run db:reference-data`, `npm run db:test-seed`.
 - **Local run:** `compose.yaml` starts PostgreSQL 17 and Mailpit (a mail catcher); the README gives the commands, and a
   newcomer signs in with a seeded test account (the test seed: the legacy sample people).
 - **CI** (GitHub Actions, the `ci-pipeline` skill's Node template, changed for this application): PostgreSQL and Mailpit
@@ -320,16 +325,18 @@ it in words with a role (A17, QR-25). A check fails when any stylesheet or image
   route-rendering tests; `e2e-full` shards (or the pull-request tier with `E2E_TIERS` on) start the **built** server
   with `ci/start-app.sh` (its own database per shard) and run the suite; the legacy job starts legacy with
   `schraj/seminars-legacy-env@v1` and runs the whole comparison suite on every pull request and push to `main` (run brief,
-  "Scope"); the gates are the skill's, installed unchanged. The template's change of database and mail catcher is listed
-  under "Process changes".
+  "Scope"), each shard judged by `ci/legacy-verdict.py` (a legacy failure passes only where an approved exception expects
+  it); the gates are the skill's, installed unchanged. The template's changes (database and mail catcher, the legacy job's
+  timing and verdict) are listed under "Process changes".
 - **Libraries** (the economy rule: each is named here, or it is not used): `react-router` and `@react-router/express`,
-  `express`, `react` (DR-01); `kysely`, `pg` (DR-03); `helmet` (DR-16); `rate-limiter-flexible` (DR-12); `nodemailer`
+  `@react-router/node`, `express`, `react`, `react-dom` (DR-01); `kysely`, `pg` (DR-03); `helmet` (DR-16); `rate-limiter-flexible` (DR-12); `nodemailer`
   (DR-10); `zod` (checking the configuration, DR-09); `pino` (the log, A15); `@picocss/pico` (DR-14); `bcryptjs` (checking
-  passwords, DR-08). For development and tests: `kysely-codegen` (table types, DR-03), `vitest`, `@playwright/test`,
+  passwords, DR-08). For development and tests: `@react-router/dev` and `vite` (the build, DR-01), `kysely-codegen` (table types, DR-03), `vitest`, `@playwright/test`,
   `@axe-core/playwright`, `eslint` with `typescript-eslint`. Dates use the built-in Temporal API (DR-11); `node:crypto`
   makes keys and tokens.
 - **Database roles:** an owner role runs migrations and the team's statements; the application connects as a role
-  without `DELETE` on the record tables (§5); `compose.yaml` and CI create both.
+  without `DELETE` on the record tables (§5); `npm run db:setup` creates both and the database, through a superuser's
+  address, locally and in CI alike.
 - **Migrations** run once, before the server starts (`ci/start-app.sh`, and by hand in any other environment); an
   applied migration is never edited.
 

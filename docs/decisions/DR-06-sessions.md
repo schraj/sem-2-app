@@ -1,6 +1,6 @@
 # DR-06 Sessions kept in PostgreSQL
 
-- **Status:** proposed in the design pull request; not yet reviewed by the operator.
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
 - **Commitment:** no (the builder’s choice, recorded for a newcomer)
 
 ## Decision
@@ -231,3 +231,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F8, F10, F21).
+- Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).
