@@ -210,6 +210,29 @@ describe("the list page, through the server", () => {
     expect(html).not.toContain("Secret description");
   });
 
+  it("A2: QR-06: DR-09: a timezone setting that names no zone is logged once as a warning, and Europe/London is used", async () => {
+    const before = await owner.selectFrom("settings").select("value").where("name", "=", "timezone").executeTakeFirst();
+    const from = server.output().length;
+    try {
+      await owner.updateTable("settings").set({ value: "Nowhere/Special" }).where("name", "=", "timezone").execute();
+      for (let i = 0; i < 3; i++) expect((await fetch(`${server.url}/`)).status).toBe(200);
+      const warnings = server
+        .output()
+        .slice(from)
+        .split("\n")
+        .filter((line) => line.includes('"level":40'));
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain('"timezone":"Nowhere/Special"');
+      expect(warnings[0]).toContain('"used":"Europe/London"');
+    } finally {
+      await owner.updateTable("settings").set({ value: before?.value ?? "Europe/London" }).where("name", "=", "timezone").execute();
+    }
+    // A zone the setting names is not warned about.
+    const after = server.output().length;
+    expect((await fetch(`${server.url}/`)).status).toBe(200);
+    expect(server.output().slice(after)).not.toContain('"level":40');
+  });
+
   it("S-02.01.01 #5: with no seminars the page says so", async () => {
     const html = await (await fetch(`${server.url}/`)).text();
     expect(html).toContain("<p>There are no seminars planned at the moment.</p>");

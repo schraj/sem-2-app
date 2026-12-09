@@ -6,14 +6,9 @@ export const FORM_TOKEN_FIELD = "form_token";
  * checks before any action runs. Every such form on every page is this component. Without `action` it posts to the
  * page's own address, query included.
  */
-export function PostForm({
-  formToken,
-  action,
-  children,
-  ...rest
-}: { formToken: string; action?: string; children: React.ReactNode } & Omit<React.FormHTMLAttributes<HTMLFormElement>, "method">) {
+export function PostForm({ formToken, action, children }: { formToken: string; action?: string; children: React.ReactNode }) {
   return (
-    <form method="post" action={action} {...rest}>
+    <form method="post" action={action}>
       <input type="hidden" name={FORM_TOKEN_FIELD} value={formToken} />
       {children}
     </form>

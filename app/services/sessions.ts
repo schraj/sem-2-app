@@ -9,10 +9,10 @@ import type { Database } from "../db/index.ts";
 // every request that finds it moves its end on. Expired rows are deleted whenever someone signs in.
 
 /** How long a session lasts without a request (DR-06). */
-export const SESSION_IDLE = "8 hours";
+const SESSION_IDLE = "8 hours";
 
 /** The cookie that carries the session identifier. */
-export const SESSION_COOKIE = "session";
+const SESSION_COOKIE = "session";
 
 type SessionData = { accountId: number };
 

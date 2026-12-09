@@ -24,7 +24,7 @@ export type ClientLimit = {
   giveBack(client: string): Promise<void>;
 };
 
-export const CLIENT_LIMIT_TABLE = "signin_client_limit";
+const CLIENT_LIMIT_TABLE = "signin_client_limit";
 const KEY_PREFIX = "signin";
 
 export function createClientLimit(pool: pg.Pool, figures: ClientLimitFigures, log: Logger): ClientLimit {

@@ -49,7 +49,7 @@ it.each([
 });
 
 describe("A11: pages", () => {
-  it("A11: a page sends no script", async () => {
+  it("A11: A17: a page sends no script", async () => {
     for (const page of ["/", "/sign-in"]) {
       const html = await (await fetch(`${server.url}${page}`)).text();
       expect(html, page).not.toMatch(/<script/i);

@@ -287,6 +287,37 @@ describe("the booking page and its mail, through the server", () => {
     expect(await rawMail(mail.ID)).toMatch(/^Content-Type: text\/plain; charset=utf-8/im);
   });
 
+  it("A19: QR-01: QR-02: the organisation's values come from the configuration only: rows in the settings table that name them change nothing", async () => {
+    const names = ["booking_close_hour", "BOOKING_CLOSE_HOUR", "close_hour", "closeHour", "bookingCloseHour", "signin_lock_minutes", "signin_max_failures", "lockout_minutes", "max_failed_logins", "client_window_minutes", "client_max_failures"];
+    // A site zone in which it is now between 10:00 and 11:00, so that the configured closing hour (17) and a row's
+    // (9) give different answers for a seminar tomorrow: the configuration says open, the row would say closed.
+    const utcHour = Temporal.Now.instant().toZonedDateTimeISO("UTC").hour;
+    let offset = (((10 - utcHour) % 24) + 24) % 24;
+    if (offset > 14) offset -= 24;
+    const zone = offset === 0 ? "Etc/GMT" : offset > 0 ? `Etc/GMT-${offset}` : `Etc/GMT+${-offset}`;
+    const zoneBefore = await owner.selectFrom("settings").select("value").where("name", "=", "timezone").executeTakeFirstOrThrow();
+    await owner.updateTable("settings").set({ value: zone }).where("name", "=", "timezone").execute();
+    await owner.insertInto("settings").values(names.map((name) => ({ name, value: "9" }))).execute();
+    try {
+      expect(Temporal.Now.instant().toZonedDateTimeISO(zone).hour).toBe(10);
+      // The team's snapshot holds its four settings and nothing else.
+      expect(Object.keys(await readSettings(app)).sort()).toEqual(["contactEmail", "mailFrom", "siteName", "timezone"]);
+      const s = await addSeminar({ seminar_date: todayAt(Temporal.Now.instant(), zone).add({ days: 1 }).toString() });
+      const p = await addAccount();
+      const b = new Browser(server.url);
+      await b.signIn(p.address, PASSWORD);
+      const page = await b.open(`/seminars/${s.id}/book`);
+      expect(page.html).toContain("Sign-up closes at 17:00 the day before.");
+      // The booking itself is decided by the configured hour: it is stored.
+      const reply = await b.post(`/seminars/${s.id}/book`, { dietary: "" });
+      expect(messageText(reply.html)).toEqual([bookedMailSent(p.address)]);
+      expect(await liveOn(s.id)).toBe(1);
+    } finally {
+      await owner.deleteFrom("settings").where("name", "in", names).execute();
+      await owner.updateTable("settings").set({ value: zoneBefore.value }).where("name", "=", "timezone").execute();
+    }
+  });
+
   it("A6: S-02.03.01 #4 (B-17): a subject with characters outside ASCII is encoded in the header and reads as typed", async () => {
     const word = unique("cafe");
     const s = await addSeminar({ title: `Café ☕ ${word}` });

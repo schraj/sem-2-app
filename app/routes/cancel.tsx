@@ -1,4 +1,5 @@
 import type { Route } from "./+types/cancel";
+import { titleMeta } from "../ui/page-meta.ts";
 import { requestContext, servicesContext } from "../context.ts";
 import { fullDate } from "../domain/dates.ts";
 import { LIST_PATH } from "../domain/return-address.ts";
@@ -10,7 +11,6 @@ import {
   cancelledMessage,
   cancelQuestion,
   PAGE_TITLES,
-  pageTitle,
   SEMINAR_TAKEN_PLACE,
 } from "../domain/wording.ts";
 import { cancelBooking, cancelView } from "../services/cancelling.ts";
@@ -21,10 +21,7 @@ import { PostForm } from "../ui/PostForm.tsx";
 // link may cancel (S-03.01.01 #1, #2), so it is not in PAGES_NEEDING_ACCOUNT. The key in the address is the only
 // credential (DR-07); it is passed to the service and shown nowhere.
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const root = matches.find((m) => m?.id === "root")?.loaderData as { siteName: string } | undefined;
-  return [{ title: pageTitle(PAGE_TITLES.cancel, root?.siteName ?? "") }];
-};
+export const meta: Route.MetaFunction = ({ matches }) => titleMeta(matches, PAGE_TITLES.cancel);
 
 /** What the page says: the question with its form, or one message. */
 type Shown = { kind: "question"; question: string; formToken: string } | { kind: "cancelled"; title: string } | { kind: "not-found" | "date-passed" };

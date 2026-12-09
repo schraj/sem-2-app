@@ -4,17 +4,24 @@
 /** The zone used when the `timezone` setting is missing or names no zone (A2, QR-06). */
 export const DEFAULT_ZONE = "Europe/London";
 
-/**
- * The site's time zone: the `timezone` setting when it names a zone of the time-zone database, else DEFAULT_ZONE. A
- * fixed offset ("+01:00") is not a zone's name, so it is not taken.
- */
-export function siteZone(setting: string): string {
-  if (setting === "" || /^[+\-−]/.test(setting)) return DEFAULT_ZONE;
+/** The zone a `timezone` setting names, or null when it names none: empty, a fixed offset ("+01:00"), or unknown. */
+function namedZone(setting: string): string | null {
+  if (setting === "" || /^[+\-−]/.test(setting)) return null;
   try {
     return Temporal.Instant.fromEpochMilliseconds(0).toZonedDateTimeISO(setting).timeZoneId;
   } catch {
-    return DEFAULT_ZONE;
+    return null;
   }
+}
+
+/** The site's time zone: the `timezone` setting when it names a zone of the time-zone database, else DEFAULT_ZONE. */
+export function siteZone(setting: string): string {
+  return namedZone(setting) ?? DEFAULT_ZONE;
+}
+
+/** Whether the `timezone` setting names no zone, so that DEFAULT_ZONE is used instead (DR-09: logged as a warning). */
+export function zoneFallsBack(setting: string): boolean {
+  return namedZone(setting) === null;
 }
 
 /** The calendar date at `now` in the zone the `timezone` setting names (A2). */

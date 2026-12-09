@@ -4,6 +4,7 @@ import type { BookingPage, Cancellation, Driver, ListedSeminar, Mail, PageFrame,
 import { password } from './driver';
 import { Mailbox, type MailMark } from './mail';
 import { settleFromNow } from './settle';
+import { plainDate } from './shown-date';
 
 /** The new application. */
 export class NewDriver implements Driver {
@@ -237,8 +238,7 @@ export class NewDriver implements Driver {
   /**
    * The new application never takes a booking beyond a seminar's capacity (docs/differences.md row 5, B-09), so the
    * booking is stored through the test-only route, which stores it for the account when it holds none and checks
-   * nothing else. The list must then show the seminar "Full"; the person ends signed out. Anything else throws
-   * `setup: …`.
+   * nothing else; the person ends signed out. A route that does not store it throws `setup: …`.
    */
   async givenSeminarOverCapacity(seminarTitle: string, account: SeedAccount): Promise<void> {
     const res = await this.page.request.post('/__test/bookings', {
@@ -248,9 +248,8 @@ export class NewDriver implements Driver {
     if (res.status() !== 200 && res.status() !== 201) {
       throw new Error(`setup: storing a booking on "${seminarTitle}" for ${account.address} answered ${res.status()}: ${await res.text()}`);
     }
+    // What the list shows of the seminar is the capacity story's to test (S-02.01.03), so it is not read here.
     await this.openSeminarList();
-    const places = (await this.readSeminarList()).find((row) => row.title === seminarTitle)?.places;
-    if (places !== 'Full') throw new Error(`setup: "${seminarTitle}" is not full (the list shows "${places ?? 'nothing'}")`);
     if ((await this.readPageFrame()).signedIn !== '') await this.signOut();
   }
 
@@ -271,19 +270,3 @@ export class NewDriver implements Driver {
   }
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
-  'November', 'December'];
-
-/**
- * Parses a date as this application writes it, on the list ("Tue 8 Dec 2026") or in full on the booking page ("Tuesday
- * 8 December 2026"), into a plain date ("2026-12-08"). The weekday is not checked: the reading keeps the date's value
- * only. Returns the text unchanged when it is not a date in either form.
- */
-function plainDate(shown: string): string {
-  const parts = /^[A-Za-z]+ (\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(shown);
-  if (!parts) return shown;
-  const [, day = '', name = '', year = ''] = parts;
-  const month = MONTHS.findIndex((m) => name === m || name === m.slice(0, 3));
-  if (month < 0) return shown;
-  return `${year}-${String(month + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
-}

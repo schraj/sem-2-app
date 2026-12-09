@@ -174,6 +174,9 @@ test.describe('[S-02.02.06] Waiting list when the setting is on', () => {
     await driver.signIn(address, password);
     await driver.bookPlace(seminar, uniq('e02-waitlist'));
     expect(await driver.readMessages()).toEqual([FULL]);
+    // Nothing was stored: a second try is refused as full again, not as already booked.
+    await driver.bookPlace(seminar, uniq('e02-waitlist'));
+    expect(await driver.readMessages()).toEqual([FULL]);
   });
 });
 
