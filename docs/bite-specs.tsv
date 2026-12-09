@@ -1,0 +1,80 @@
+target	what	broken	result	how
+legacy	exception B-09: specs/booking.spec.ts :: [S-02.02.05] … S-02.02.05 #1b, #2 (on legacy)	nothing broken; legacy run as it is, after reset	bites	legacy fails at booking.spec.ts:139: expected ["Sorry, this seminar is full."], received ["Thank you, your place is booked. A confirmation has been sent to li.wei@example.org."], exactly as the exception's reason says (signup.php:34 vs index.php:23)
+new	exception B-09: same test on the new app	capacity rule made legacy's: app/services/bookings.ts places(capacity, taken - 1), so the list still shows Full at the capacity but a booking is refused only above it	bites	fails at booking.spec.ts:139 with the same received message as legacy; the comparison therefore relies on the exception, and the new side holds the fixed rule
+new	S-02.02.05 #1b, #2 "nothing is booked"	a refusal as full still inserts the booking (bookings.ts: insert, then return full)	bites	booking.spec.ts:142: second try answered "You already have a place on this seminar." instead of full
+new	S-02.02.05 #1a, #3 "refused as full and nothing is booked"	same: refusal as full still stores the booking	bites	booking.spec.ts:157: second try answered "You already have a place…"
+new	S-02.02.06 #5 "refused as full"	capacity check removed from judgeBooking (app/domain/booking.ts)	bites	booking.spec.ts:176: received the booked message
+new	S-02.02.06 #5 "refused as full" (nothing booked)	a refusal as full still stores the booking	does not bite	run alone it passes: the test reads only the refusal message, and does not check that nothing was booked (its title does not claim it; the comment at line 172 relies on it)
+new	S-02.02.04 #1a, #3 "no second booking is made"	already-booked refusal still inserts a second live booking (bookings.ts; the unique index dropped in the scratch database so the insert succeeds)	bites	booking.spec.ts:95: places expected 18, received 17
+new	S-02.02.03 #2, #3 "offered no way to book"	closed branch of the booking page also renders the booking form (app/routes/book.tsx)	bites	booking.spec.ts:75: offersBooking expected false, received true
+new	S-02.02.01 #1a "no booking is made" for a visitor	middleware inserts a booking when a visitor opens the booking page, then sends them to sign in	bites	booking.spec.ts:26: places expected 30, received 29
+new	S-02.02.01 #1a "asked to sign in"	booking page taken out of PAGES_NEEDING_ACCOUNT and shown to a visitor	bites	booking.spec.ts:25: readSignInRequest returned null
+new	S-02.02.02 #2 "nothing is shown for a seminar without a description"	booking page shows "No description." when there is none	bites	booking.spec.ts:63: description expected '', received "No description."
+new	S-02.03.01 #5 "no mail when refused" (already booked)	a refused booking sends a mail naming the seminar	bites	confirmation-mail.spec.ts:27: readMail returned the mail
+new	S-02.03.01 #5 "no mail when refused" (full)	a refusal as full sends a mail naming the seminar	bites	confirmation-mail.spec.ts:36: readMail returned the mail
+new	S-02.03.01 #5 "no mail when refused" (full)	a refusal as full sends a mail that does not name the seminar (subject "Your booking", body "refused")	does not bite	passes: readMail keeps only mails naming the seminar's title, so a mail that does not name it is never seen
+new	S-03.01.03 #2, #3, #4a "no mail is sent" on cancelling	the cancel action sends a mail (subject "Cancelled", not naming the seminar)	bites	cancelling.spec.ts:76: readAnyMail returned the mail
+new	S-03.01.02 "cancels nothing until confirmed"	opening the cancel link cancels the booking, and the question is still shown	bites	cancelling.spec.ts:58: places expected 23, received 24
+new	S-03.01.02 "no message on opening the link"	the question page also shows the not-found message	bites	cancelling.spec.ts:55: readMessages expected [], received the message
+new	S-03.01.04 #2, #3 "changes nothing" (confirmed a second time)	reading an already cancelled link inserts a new live booking for the same account and seminar	bites	cancelling.spec.ts:100: places expected 30, received 29
+new	S-03.01.04 #2, #3 "offers no way to cancel" a cancelled booking	not-found page also renders a question and a "Yes, cancel my place" form	bites	cancelling.spec.ts:97: readCancellation returned the form
+new	S-03.01.04 / QR-13a "already cancelled is not cancellable"	judgeCancelling ignores the cancelled state and the update no longer requires cancelled_at is null	bites	cancelling.spec.ts:92 and :116: received "Please try again later." (the database trigger bookings_only_cancel refused the second update)
+new	QR-13a "a second cancellation changes nothing"	opening an already cancelled link (more than 250 ms after the cancellation) inserts a new live booking	bites	cancelling.spec.ts:117: places expected 30, received 29
+new	S-03.01.01 #1 "without signing in"	cancel page added to PAGES_NEEDING_ACCOUNT	bites	cancelling.spec.ts:24: readSignInRequest returned the sign-in form
+new	QR-23a "without signing in"	cancel page added to PAGES_NEEDING_ACCOUNT	bites	cancelling.spec.ts:129: readSignInRequest returned the sign-in form
+new	S-02.03.03 #4 "without signing in"	cancel page added to PAGES_NEEDING_ACCOUNT	bites	confirmation-mail.spec.ts:81: readSignInRequest returned the sign-in form
+new	S-01.02.01 #1 "no page treats the person as signed in"	sign-out action redirects without ending the session or clearing the cookie	bites	sign-out.spec.ts:10: signedIn "Signed in as Anna Berg"
+new	S-01.02.01 #1 "booking asks for sign-in again"	booking page needs no account	bites	sign-out.spec.ts:17: readSignInRequest returned null
+new	S-01.03.02 #1a "stop saying it once signed out"	sign-out does not end the session	bites	page-frame.spec.ts:20: signedIn "Signed in as Anna Berg"
+new	S-01.01.03 #1, #2 "locked-out account is refused"	lockout removed (judgeAttempt never locks)	bites	sign-in.spec.ts:64: readMessages [] (signed in)
+new	S-01.01.04 #2 "even the right password is refused"	lockout removed	bites	sign-in.spec.ts:74: readMessages [] (signed in)
+new	S-01.01.04 #2, S-01.01.03	lockout one later (failedCount > maxFailures)	bites	sign-in.spec.ts:64 and :74: signed in after five wrong passwords
+new	S-01.01.01 #2, #3 "four wrong passwords do not lock"	lockout one earlier (maxFailures - 1)	bites	sign-in.spec.ts:26: right password refused
+new	S-01.01.01 #2, #3 "a sign-in sets the count back to 0"	a right password keeps the count of wrong passwords	bites	sign-in.spec.ts:32: right password refused after one more wrong one
+new	S-01.01.01 #2, #3 "other capitals or spaces are wrong passwords"	typed password trimmed before checking	bites	sign-in.spec.ts:22: " reid1966" signed in
+new	S-02.01.01 "past seminars are not listed"	list includes seminars from three days ago	bites	seminar-list.spec.ts:29: "Spreadsheet Basics" listed
+new	S-02.01.02 #1a "the list shows only coming seminars' details"	list includes seminars from three days ago	bites	seminar-list.spec.ts:44: an extra row dated 2026-12-07
+new	S-02.01.03 #2, #3 "never a negative number"	places rule: full only when taken equals capacity, so over capacity shows "-1 left"	bites	fails, but in the given: "setup: Ethics in Fieldwork is not full (the list shows -1 left)"; triage reads it as broken, not as a regression (finding 3)
+legacy	S-02.02.01 #1a "no booking is made"	expectation inverted (line 26 .not.toBe(before))	bites	fails on line 26: legacy's count is unchanged
+legacy	S-02.02.02 #2 "nothing shown without a description"	expectation inverted (line 63)	bites	fails on line 63: legacy shows ''
+legacy	S-02.02.03 #2, #3 "offered no way to book"	expectation inverted (line 75 toBe(true))	bites	fails on line 75: offersBooking false on legacy
+legacy	S-02.02.04 #1a, #3 "no second booking"	expectation inverted (line 95)	bites	fails on line 95
+legacy	S-02.02.05 #1a, #3 "nothing is booked"	expectation inverted (line 157 expects already booked)	bites	fails on line 157: legacy refuses as full again
+legacy	S-02.02.06 #5 "refused as full"	expectation inverted (line 176)	bites	fails on line 176
+legacy	S-02.03.01 #5 "no mail when refused" (already booked)	expectation inverted (line 27 .not.toEqual([]))	bites	fails on line 27: readMail returns [] on legacy
+legacy	S-03.01.01 #1 "without signing in"	expectation inverted (line 24)	bites	fails on line 24
+legacy	S-03.01.02 "cancels nothing until confirmed"	expectation inverted (line 58)	bites	fails on line 58
+legacy	S-03.01.03 "no mail is sent"	expectation inverted (line 76)	bites	fails on line 76: readAnyMail returns [] on legacy
+legacy	S-03.01.04 #2, #3 "changes nothing"	expectation inverted (line 100)	bites	fails on line 100
+legacy	QR-13a "changes nothing"	expectation inverted (line 117)	bites	fails on line 117
+legacy	QR-23a "without signing in"	expectation inverted (line 129)	bites	fails on line 129
+legacy	S-02.03.03 #4 "without signing in"	expectation inverted (line 81)	bites	fails on line 81
+legacy	S-01.03.02 #1a "stop saying it once signed out"	expectation inverted (line 20)	bites	fails on line 20
+legacy	S-01.02.01 #1 "not signed in after signing out"	expectation inverted (line 10)	bites	fails on line 10
+legacy	S-01.01.01 #2, #3 "wrong capitals are wrong passwords"	expectation inverted (line 22)	bites	fails on line 22
+legacy	S-01.01.03 #1, #2 "locked out is refused"	expectation inverted (line 64)	bites	fails on line 64
+legacy	S-01.01.04 #2 "even the right password is refused"	expectation inverted (line 74)	bites	fails on line 74
+legacy	S-02.01.01 "past seminars are not listed"	expectation inverted (line 29)	bites	fails on line 29
+legacy	S-02.01.03 #2, #3 "Full, never negative"	expectation inverted (line 64)	bites	fails on line 64
+new	reader readPageFrame	returns a constant empty frame	bites	sign-in.spec.ts:12 (S-01.01.01 #1a): signedIn ''
+new	reader readMessages	returns []	bites	booking.spec.ts:193 (S-02.02.08): expected the booked message
+new	reader readSignInRequest	returns null	bites	booking.spec.ts:25 (S-02.02.01 #1a)
+new	reader readSeminarList	returns []	bites	seminar-list.spec.ts:29 (S-02.01.01)
+new	reader readBookingPage	returns a constant empty page	bites	booking.spec.ts:43 (S-02.02.02 #1a): title ''
+new	reader readMail	returns []	bites	confirmation-mail.spec.ts:16 (S-02.03.01 #1)
+new	reader readCancellation	returns a constant question '' with a cancel control	bites	cancelling.spec.ts:51 (S-03.01.02): question ''
+new	reader readAnyMail	returns []	does not bite	its only use is the "no mail" assertion (cancelling.spec.ts:76), which [] satisfies; shown to read mail only by the scratch runs: the app sending a mail on cancel (row above) and an added readAnyMail after givenBooking, which returned the booking mail
+new	readers readSeminarList, readBookingPage (date)	the app writes the wrong weekday in the list's and the booking page's dates (dates.ts DAYS[dayOfWeek % 7])	does not bite	S-02.01.02 and S-02.02.02 #1a pass: plainDate drops the weekday, so a date shown with the wrong day name reads the same
+legacy	reader readPageFrame	returns a constant empty frame	bites	sign-in.spec.ts:12
+legacy	reader readMessages	returns []	bites	booking.spec.ts:193
+legacy	reader readSignInRequest	returns null	bites	booking.spec.ts:25
+legacy	reader readSeminarList	returns []	bites	seminar-list.spec.ts:29
+legacy	reader readBookingPage	returns a constant empty page	bites	booking.spec.ts:43
+legacy	reader readMail	returns []	bites	confirmation-mail.spec.ts:16
+legacy	reader readCancellation	returns a constant question '' with a cancel control	bites	cancelling.spec.ts:51
+legacy	reader readAnyMail	returns []	does not bite	as on new: the only use expects []; shown to read mail on legacy by the scratch readAnyMail after givenBooking, which returned the booking mail
+new	S-02.02.06 #5 "refused as full" (nothing booked)	a refusal as full still stores the booking (app/services/bookings.ts: insert, then return full)	bites	Re-check after the fixes (#138): e2e/specs/booking.spec.ts "S-02.02.06 #5: ..." failed at the added second attempt: expected "Sorry, this seminar is full.", received "You already have a place on this seminar."
+new	S-02.03.01 #5 "no mail when refused" (full)	a refusal as full sends a mail that does not name the seminar (subject "Your booking", body "refused")	bites	Re-check after the fixes (#138): e2e/specs/confirmation-mail.spec.ts "S-02.03.01 #5: no mail is sent when a booking is refused, as already booked or as full" failed: readAnyMail returned the "Your booking" mail where [] was expected
+new	reader readAnyMail	returns [] (e2e/drivers/new.ts)	bites	Re-check after the fixes (#138): e2e/specs/confirmation-mail.spec.ts "S-02.03.01 #1, #2, #3: a booking sends exactly one mail..." failed (it now reads with readAnyMail and expects exactly one mail); cancelling.spec.ts and the other mail specs passed (10 passed, 1 failed)
+legacy	reader readAnyMail	returns [] (e2e/drivers/legacy.ts)	bites	Re-check after the fixes (#138): the same test failed on legacy (10 passed, 1 failed). Unbroken, the same four spec files on legacy gave 24 passed and 1 failed, the failure being S-02.02.05 #1b, #2, the B-09 test named in e2e/parity-exceptions.yaml
+new	readers readSeminarList, readBookingPage (date)	the app writes the wrong weekday (app/domain/dates.ts DAYS[date.dayOfWeek % 7])	bites	Re-check after the fixes (#138): 5 failed: seminar-list.spec.ts S-02.01.01 #1... and S-02.01.02 #1a, #2; booking.spec.ts S-02.02.02 #1a...; cancelling.spec.ts S-03.01.02 #1, #2, #3; confirmation-mail.spec.ts S-02.03.02 #1-#4. plainDate (e2e/drivers/shown-date.ts) now returns a date with the wrong weekday unchanged

@@ -49,3 +49,42 @@ lines below; the reviewer, not the author, gives the class.
   changed.
 - **Sections changed:** §9, §6.3
 - **Reviewer's class:** `same` (PR #123 review 6252062573)
+
+## 3. 0babffd: the document as built: status line, §5, §6.1, A6, DR-15 and DR-10 appendices
+
+- **Approved:** status line: "proposed for the design gate; not yet approved." §5: the per-client limit's table
+  "created by rate-limiter-flexible's PostgreSQL store under a name the migration fixes (DR-12)". §6.1: the cancel row
+  shows "the confirmation question, or the not-found message"; a row "`/assets/…`, `/pico.min.css`"; a row "test only:
+  `/__test/accounts`, `/__test/seminars`, `/__test/bookings` … create test data"; no row for other addresses. A6: "For
+  each stored booking exactly one attempt is made to send one mail". DR-15's summary: test-only routes create "an
+  account, a seminar, a booking with its confirmation mail, each carrying the spec's own name prefix". DR-10's summary:
+  "a time limit of 10 seconds is set".
+- **Built now:** the first migration creates the per-client table and the store is told it exists
+  (`db/migrations/0001_schema.ts:93-100`, `app/services/client-limit.ts:33-34`). The stylesheet is served from
+  `/assets/` under a hashed name (`app/root.tsx:8-10`). The cancel page also shows the date-passed message
+  (`app/routes/cancel.tsx`, A5). Other addresses get the not-found page with 404 (`app/routes.ts:12`,
+  `app/routes/not-found.tsx`); a request line that is not a path, or cannot be decoded, gets 400 (`server.ts`). One
+  test-only route, `/__test/bookings`, stores a booking with no checks and no mail (`app/test-routes.ts:18-34`,
+  `app/services/test-data.ts:12-51`); A6 now says such a booking sends no mail. The relay's 10 seconds apply to each
+  step (`app/services/mail.ts:27-29`); DR-10 and DR-15 gain an appendix saying so, their decisions and summaries unchanged.
+- **Why, and who found it:** the part review's audit, by the reviewer (PR #137, comment 7540570681, items 3, 5, 6 and
+  10). The document had not followed what was built; the guard on the test routes (A14, a commitment) is unchanged, and
+  fewer test routes leave less to guard.
+- **Sections changed:** §5, §6.1, A6, DR-15, DR-10 (status line, appendices and change logs)
+- **Reviewer's class:** `same` (PR #139 review 6254642154)
+
+## 4. 320e853: the document as built: §8 headers, §12 statement logging, DR-08 appendix
+
+- **Approved:** §8, Headers: "CSP (`default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:;
+  frame-ancestors 'none'; form-action 'self'; base-uri 'none'`), `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: same-origin`; HSTS and upgrade only on HTTPS". §12: "`docs/team-guide.md` turns statement logging
+  off for the team's session; the team's practice is the only check". DR-08, appendix 1: "The team must be told to
+  avoid this; nothing enforces it."
+- **Built now:** the CSP also has `object-src 'none'`, and the other headers helmet sets are stated one by one
+  (`server.ts:46-77`). The database setup switches every statement-logging setting off for the owner role
+  (`db/setup.ts:44-57`), and a test checks it (`test/integration/team-guide.test.ts`, the DR-08 test of the team's
+  session). DR-08 gains an appendix saying so; its decision and summary are unchanged.
+- **Why, and who found it:** the part review's audit, by the reviewer (PR #137, comment 7540570681, items 4 and 5). Both
+  add protection that the approved text did not ask for.
+- **Sections changed:** §8, §12, DR-08 (appendix and change log)
+- **Reviewer's class:** `stronger` (PR #139 review 6254642154)

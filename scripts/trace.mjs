@@ -95,6 +95,12 @@ function biteCell(id) {
   return list.map((b) => `${b.result}: ${cell(b.how)}`).join("<br>");
 }
 
+// Checks that hold an id but are not tests, so no JUnit report carries them.
+const OTHER_CHECKS = new Map([
+  ["A16", "Also held by the lint (`eslint.config.js`): dates are written by the domain's one date writer, which no test can show for every page."],
+  ["A19", "Also held by the secret scan of the whole history in CI (`.github/workflows/ci.yml`, job `backend`, step \"secret scan of the repository\"), which is not a test and so has no row here."],
+]);
+
 function section(title, ids, names) {
   const lines = [`## ${title}`, "", "| Id | What | Tests carrying its number | Result | Bite check |", "|---|---|---|---|---|"];
   for (const id of ids) {
@@ -103,7 +109,8 @@ function section(title, ids, names) {
     const ran = tests.filter((t) => t.skipped < t.runs).length;
     const result = tests.length === 0 ? (gaps.has(id) ? "gap: no test may pin it" : "**no test**") : failed > 0 ? `**${failed} failed**` : `${ran} passed`;
     const list = tests.length === 0 ? "" : tests.map((t) => `\`${cell(t.where)}\`: ${cell(t.title)}${t.runs > 1 ? ` (×${t.runs})` : ""}`).join("<br>");
-    const what = `${cell(names.get(id))}${commitments.has(id) ? " (commitment)" : ""}`;
+    const other = OTHER_CHECKS.has(id) ? `<br>${cell(OTHER_CHECKS.get(id))}` : "";
+    const what = `${cell(names.get(id))}${commitments.has(id) ? " (commitment)" : ""}${other}`;
     lines.push(`| ${id} | ${what} | ${list} | ${result} | ${biteCell(id)} |`);
   }
   return lines.join("\n");
@@ -122,7 +129,7 @@ const out = [
   `Without a test: ${noTest.length === 0 ? "none" : noTest.join(", ")}. Classed \`gap\`, so held by no test: ${[...gaps].join(", ") || "none"}.`,
   `Not shown to bite: ${unbitten.length === 0 ? "none" : unbitten.join(", ")}.`,
   "",
-  section("Numbered statements (docs/system-design.md §5)", [...statements.keys()], statements),
+  section("Numbered statements (docs/system-design.md §17)", [...statements.keys()], statements),
   "",
   section("Quality requirements (docs/quality-requirements.md)", [...requirements.keys()], requirements),
   "",

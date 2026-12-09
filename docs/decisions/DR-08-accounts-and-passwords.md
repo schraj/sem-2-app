@@ -234,8 +234,16 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 
 **Survives the attack:** **A**, if the operator confirms that #119's `gap` means the team keeps working by SQL, with a cost factor of at least 10 enforced by the database (a function or check) and the clear-text-in-SQL exposure documented for the team. **B**, only if the operator confirms that a command is wanted despite #119, it drops the commands nobody forced (`mark-inactive`, `unlock`) and the count reset in `set-password` unless asked, and it uses `node:crypto` argon2id instead of the native package. **C**, only under the same operator confirmation and with a cap on concurrent hashes. Even then it is dominated by B with `node:crypto` argon2id (lower memory, OWASP's first choice, no native module either).
 
+## Appendix 3: as built
+
+Appendix 1's risk that a password typed by the team reaches the server's log is now closed by the database as well as
+by practice: the setup (`db/setup.ts`) sets every statement-logging setting off for the owner role, the role the team
+works as, and the guide (`docs/team-guide.md`) turns it off for the session too. The decision and its summary are
+unchanged.
+
 ## Change log
 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F2, F6, F7).
 - Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).
+- Appendix 3 added: statement logging is off for the team's role (`docs/design-changes.md`, entry 4).
