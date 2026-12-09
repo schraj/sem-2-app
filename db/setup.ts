@@ -41,6 +41,20 @@ for (const url of [owner, app]) {
     console.log(`role ${role} created`);
   }
 }
+// The owner role runs the team's statements, into which passwords are typed (docs/team-guide.md, DR-08). Its own
+// defaults switch off every way the server can write a statement's text to its log, so each of its sessions starts
+// that way; these parameters are a superuser's to set, so the owner cannot switch them back on. Setting them again
+// changes nothing. The application's role keeps the server's logging.
+const OWNER_LOGGING_OFF: Record<string, string> = {
+  log_statement: "none",
+  log_min_duration_statement: "-1",
+  log_min_error_statement: "panic",
+  log_min_duration_sample: "-1",
+  log_transaction_sample_rate: "0",
+};
+for (const [parameter, value] of Object.entries(OWNER_LOGGING_OFF)) {
+  await client.query(`ALTER ROLE ${ident(decodeURIComponent(owner.username))} SET ${ident(parameter)} = ${literal(value)}`);
+}
 // DB_FRESH=1 drops the database first, for a test copy (ci/start-app.sh): only with APP_ENV=test.
 if (process.env.DB_FRESH === "1") {
   if (process.env.APP_ENV !== "test") {

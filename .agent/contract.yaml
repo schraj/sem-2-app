@@ -1,67 +1,52 @@
-item: sem2-bbi.7
-title: "W7 Operations: health, failure and the log, not-found, old addresses"
-tier: full
+item: sem2-bbi.8
+title: "W8 The team's guide (its statements, each run by a test) and the comparison of the two seeds"
+tier: standard
 tier_reason: >-
-  Availability and what a failure shows and logs: the health check (A13, a commitment), the error and database-down
-  pages with the log (A15, a commitment), the not-found answer, and the old legacy addresses in one handler (A18, DR-13).
-  Touches server.ts (the old addresses, the health check, the error handling around the request handler), app/services
-  (health probes), app/root.tsx (the error pages), app/domain/wording.ts, and tests. No migration. The team's guide and
-  the seed comparison are a separate item (W8).
-stories: [S-01.03.06, S-04.05.01, S-04.05.02, S-04.05.03]
-design: [A11, A13, A15, A18, A21]
-design_approval: "#122"
+  Documents and tests: docs/team-guide.md gives the statements the team runs in the database for what no page does
+  (DR-08, §6.4), and integration tests run each statement word for word as the owner role and then read the result as
+  a user would; a test compares the new test seed with legacy's (DR-15). No application code changes unless a test shows
+  a fault; no migration. Touches docs/, test/integration/, and README.md's pointer to the guide.
+stories: [S-04.01.01, S-04.01.02, S-04.01.03, S-04.01.04, S-04.01.05, S-04.02.01, S-04.02.02, S-04.02.03, S-04.03.01, S-04.03.02, S-04.03.03, S-04.03.05, S-04.04.02]
+design: [A2, A7, A14, A19]
 criteria:
   - id: AC1
     text: >-
-      A13, QR-12: GET /healthz needs no sign-in and answers 200 "ok" only when a real round trip to the database and one
-      to the mail relay, each within a time limit, succeeded within the last few seconds; otherwise 503 naming the failing
-      dependency and nothing more; at most one probe runs at a time and its result is reused for a few seconds, so
-      frequent calls cannot load the relay; the figures are set in the code's configuration, not by a request; the answer
-      carries the security headers (A11).
+      docs/team-guide.md gives, for the owner role in psql, the statements for: creating an account (the password typed
+      through \prompt and stored with DR-08's one statement; name, address, optional department, active, no wrong
+      passwords), resetting a password, marking an account inactive, unlocking (the count of wrong passwords set to 0),
+      adding a seminar (capacity 20 when not given), changing one, removing one (removed_at), reading who booked a
+      seminar with their dietary needs and the cancelled bookings with their moments, and changing a setting; it turns
+      statement logging off for the team's session; it replaces legacy's README section (S-04.01.01 #1a, #2, #4;
+      S-04.01.03 #1; S-04.01.05 #1a; S-04.02.01 #1a, #2; S-04.02.02 #1a; S-04.02.03 #1a, #3; S-04.03.01 #1).
     tests:
       - kind: integration
-        plan: The check with both up, the database down, the relay down (a port nothing listens on), a relay that never answers (the time limit), many calls at once (one probe), a call within the reuse time (no new probe); the headers.
+        plan: >-
+          The guide's statements, read from the file and run word for word as the owner role (the \prompt values given
+          as variables), then the result read through the pages - the new account signs in and its name is shown and
+          copied onto a booking; a reset password applies at the next sign-in and an open session is not ended; an
+          inactive account still signs in and books; an unlock lets a locked account in at once; a new seminar shows
+          on the next page load with 20 places; a change shows; a removed seminar is not listed and its bookings are
+          kept; the bookings query returns the names, dietary needs and cancelled moments; a changed setting shows on
+          the next page load.
     evidence: [test]
   - id: AC2
     text: >-
-      A15, QR-11, QR-09: when the database cannot be reached, every page answers with status 503 and "Database not
-      available. Please try again later." and changes nothing; any other unexpected error answers with the generic error
-      page and status 500, commits nothing it had not committed, and is logged with its time, method and path; no log
-      line carries a password, a session identifier, a form token, a cancel key (in a path or a Referer) or a mail body
-      (S-04.05.01 #1a, #3, #4; S-04.05.02; S-04.05.03 #1).
+      The required behaviour the team relies on holds without anything telling anyone: no mail on a lockout, an unlock,
+      a change or a removal of a seminar; nothing deletes an account or a booking (S-04.01.03 #2, #3; S-04.01.04 #2, #4;
+      S-04.02.02 #2, #3a; A7).
     tests:
       - kind: integration
-        plan: The server started with an unreachable database - the list, sign-in and a post; an error thrown in a loader or action (a database error after opening) - status, page, log line; the log captured and searched for the secrets.
-      - kind: unit
-        plan: The error pages' rendering.
+        plan: Mailpit shows no mail to the people concerned after each of those statements; the application role cannot delete.
     evidence: [test]
   - id: AC3
     text: >-
-      S-01.03.06: an address that names no page answers 404 with the site's not-found page, with the frame and a link to
-      the list; the repository's files (README, schema, source, configuration) are never served (B-20); the root address
-      shows the list; the not-found page passes the accessibility scan.
+      DR-15: the new test seed holds the same people (address, name, department, active mark), seminars (title, days
+      from the run's date, start time, room, capacity, description), bookings (who on what, which cancelled) and
+      settings as legacy's setup/reset.php, compared with legacy's values copied into the test with the file and lines
+      cited; the reference-data script gives the settings of S-04.04.02 #1 and no account (QR-17).
     tests:
       - kind: integration
-        plan: Unknown addresses, /README.md, /package.json, /server.ts, /db/migrations/0001_schema.ts, /.env - 404 with no file content.
-      - kind: e2e
-        plan: e2e/checks over the not-found page.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      A18, QR-27, DR-13: one handler in front of the pages answers legacy's addresses: /index.php to / and /login.php to
-      /sign-in (permanent redirects; a next given to the old sign-in passed on only if it is a path of this application);
-      /signup.php?id=N and /logout.php to the list, without signing anyone out; /cancel.php?id=N 404 with "This booking
-      could not be found, or it has already been cancelled."; any other address with a file extension is not found; no
-      page's address carries a file extension.
-    tests:
-      - kind: integration
-        plan: Each old address, signed in and not; next on the old sign-in (a path, another site); the route list has no extension.
+        plan: The seed loaded into a fresh database and compared row by row with the copied values.
     evidence: [test]
 out_of_scope:
-  - docs/team-guide.md and its statements' tests, and the comparison of the two seeds (W8).
-  - The cancel page itself (W6); the old cancel address only answers not-found.
-rollback: >-
-  Revert the squashed commit: the old addresses fall to React Router's not-found answer, /healthz disappears and errors
-  fall back to the framework's default boundary. No data changes.
-data_checks:
-  - No request answered by an error commits anything; the integration tests count the rows before and after.
+  - A page or command for the team (gap, #119, #120, #114).

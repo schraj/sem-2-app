@@ -90,3 +90,6 @@ export class Browser {
 
 /** The session cookie's Set-Cookie value in a reply, if any. */
 export const sessionCookie = (r: Reply) => r.setCookies.find((c) => c.startsWith("session="));
+
+/** The messages a page shows through the shared message component (A17), as a person reads them. */
+export const messageText = (html: string) => [...html.matchAll(/data-message-text="">([^<]*)</g)].map((m) => m[1]!.replaceAll("&#x27;", "'"));
