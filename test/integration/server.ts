@@ -25,8 +25,9 @@ export function serverEnv(port: number, extra: Record<string, string | undefined
     DATABASE_URL: inject("appUrl"),
     SITE_URL: `http://localhost:${port}`,
     SESSION_SECRET: randomBytes(32).toString("base64url"),
+    // The test mail catcher (Mailpit): SMTP_PORT from the environment or .env, else its usual port.
     SMTP_HOST: "localhost",
-    SMTP_PORT: "1025",
+    SMTP_PORT: process.env.SMTP_PORT ?? "1025",
     SMTP_REQUIRE_TLS: "off",
     SMTP_REQUIRE_AUTH: "off",
     PORT: String(port),

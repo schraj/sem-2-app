@@ -3,6 +3,7 @@ import type { Config } from "../config.ts";
 import { createDb, createPool, type Database } from "../db/index.ts";
 import { createClientLimit, type ClientLimit } from "./client-limit.ts";
 import { createFormTokens, type FormTokens } from "./form-tokens.ts";
+import { createMailer, type Mailer } from "./mail.ts";
 import { createPasswordChecker, type PasswordChecker } from "./passwords.ts";
 import { createSessions, type Sessions } from "./sessions.ts";
 
@@ -14,6 +15,8 @@ export type Services = {
   passwords: PasswordChecker;
   sessions: Sessions;
   formTokens: FormTokens;
+  /** The one mail transport, made from the configuration at start (DR-10). */
+  mailer: Mailer;
   /** The per-client limit on failed sign-ins (A12, DR-12). */
   clientLimit: ClientLimit;
 };
@@ -32,6 +35,7 @@ export function createServices(config: Config): Services {
     passwords: createPasswordChecker(),
     sessions: createSessions(db, cookies),
     formTokens: createFormTokens(cookies),
+    mailer: createMailer(config.smtp, log),
     clientLimit: createClientLimit(
       pool,
       { maxFailures: config.clientMaxFailures, windowSeconds: config.clientWindowMinutes * 60 },
@@ -41,5 +45,6 @@ export function createServices(config: Config): Services {
 }
 
 export async function closeServices(s: Services): Promise<void> {
+  s.mailer.close();
   await s.db.destroy();
 }

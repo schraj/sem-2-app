@@ -1,73 +1,92 @@
-item: sem2-bbi.2
-title: "W2 The per-client limit on failed sign-ins (A12, DR-12, QR-14b)"
+item: sem2-bbi.4
+title: "W4 Booking a place, with its confirmation mail"
 tier: full
 tier_reason: >-
-  Access control: a limit taken before any password is checked, on every sign-in attempt, kept in PostgreSQL with
-  rate-limiter-flexible (DR-12), and the client's address as the configured proxy hops give it. Touches app/services
-  (the limiter and the sign-in service's order), app/routes/sign-in.tsx (the limit's message), app/domain/wording.ts,
-  server.ts or the composition root (the limiter made once, the timer that clears old rows), and tests. No migration
-  (the table signin_client_limit exists since 0001). The suite's figure is raised in a separate gate pull request (#131).
-stories: [S-01.01.05, S-01.01.01, S-01.01.03, S-01.01.04]
-design: [A3, A12, A15, A17, A21]
+  Stored data and mail sent: the booking transaction with the seminar's lock (A4), the confirmation mail after commit
+  (A6, A20), the cancel key stored hashed (DR-07, A5's key is made here), the page that needs an account (the first
+  entry of A9's list), the test-only route that creates bookings (A14). Touches app/domain (deadline, capacity, one
+  place, dietary text, mail text), app/services (booking, mail transport), app/routes (the booking page, the test
+  routes), server.ts (test routes only), the new target's driver; moves pending spec files into e2e/specs.
+stories: [S-02.02.01, S-02.02.02, S-02.02.03, S-02.02.04, S-02.02.05, S-02.02.06, S-02.02.07, S-02.02.08, S-02.03.01, S-02.03.02, S-02.03.03, S-02.03.04, S-01.01.07, S-01.02.01, S-01.03.02, S-01.03.03]
+design: [A1, A2, A4, A6, A7, A9, A10, A14, A15, A16, A17, A20, A21, A22]
 design_approval: "#122"
 criteria:
   - id: AC1
     text: >-
-      A12: failed sign-ins are counted per client; once the configured number (CLIENT_MAX_FAILURES, DR-12: 20) is reached
-      within the window (CLIENT_WINDOW_MINUTES: 15), every sign-in from that client, a right password included, is refused
-      with "Too many sign-in attempts from this connection. Please try again later." and no password is checked, until the
-      window has passed; another client is not affected (QR-14b).
+      The booking page at /seminars/<n>/book needs an account (the first entry of A9's declared list); a visitor is sent
+      to sign in and comes back to it; a number that names no offered seminar sends the person to the list; the page
+      shows the title, the full date, start time and room, the description with its line breaks, "Name: <name>", the
+      field "Dietary needs (optional)" and, while open, "Sign-up closes at <hour>:00 the day before." (S-02.02.01,
+      S-02.02.02; A9, A16, A21).
     tests:
       - kind: integration
-        plan: >-
-          Against PostgreSQL with small figures: the limit reached, the next attempt (right password) refused with the
-          limit's words and no password check; another client still signs in; after the window, the client signs in again.
-      - kind: unit
-        plan: Route rendering of the limit's message through the shared message component.
+        plan: The declared list's tests now over the booking page; unknown and removed seminars; the loader returns only what the page shows.
+      - kind: e2e
+        plan: e2e/specs/booking.spec.ts, sign-out.spec.ts and page-frame.spec.ts on both targets.
     evidence: [test]
   - id: AC2
     text: >-
-      A12, A3: a point is taken before any password is checked and given back when the sign-in succeeds, so only failures
-      count and simultaneous attempts cannot pass together; the client limit is judged first (A3's order), then the
-      account's lockout; a refusal by the client limit leaves the account's count and times unchanged; an attempt with
-      no such account counts against the client.
+      A4: a booking is stored only in one transaction that locks the seminar's row and finds, in order: offered; open
+      (before the configured hour on the day before, in the site's zone, read after the lock); no live booking of this
+      account ("You already have a place on this seminar."); fewer live bookings than the capacity ("Sorry, this seminar
+      is full."); closed says only "Sign-up for this seminar has closed."; the booking is for the session's account with
+      a copy of its name, the dietary text trimmed and cut to 200 characters without telling, and the moment; under any
+      number of simultaneous requests no seminar exceeds its capacity and no account holds two live bookings on one
+      seminar (S-02.02.03-08; QR-02-QR-05; B-09, B-12, B-14, B-16 fixed).
     tests:
+      - kind: unit
+        plan: The deadline at 16:59:59 and 17:00:00, on clock-change days, in another zone; capacity; the dietary rule (200 characters, never splitting one).
       - kind: integration
-        plan: >-
-          Simultaneous wrong attempts from one client - no more passwords checked than the limit allows; a run of right
-          sign-ins never reaches the limit; an account's count unchanged by a client refusal; an unknown address counts.
+        plan: Simultaneous bookings for the last place and for one account; what is stored; refusals change nothing.
+      - kind: e2e
+        plan: e2e/specs/booking.spec.ts and seminar-list.spec.ts's places tests on both targets; B-09's refusal at capacity as a new-side test with its exception.
     evidence: [test]
   - id: AC3
     text: >-
-      A12: the client is the address the configured number of proxy hops gives (TRUST_PROXY, default 0: the connection's
-      own address; a forwarded header is believed only for that many hops); an IPv6 address is counted by its /64
-      network; an IPv4 address mapped into IPv6 is counted as the IPv4 address.
+      A6, A20: after the booking's commit, exactly one attempt to send one plain-text mail to the account's address, from
+      the mail_from setting, subject "Your place at: <title>", the body as legacy writes it with the cancel link built
+      from SITE_URL and a 256-bit key whose hash is stored (DR-07); none for a refused booking; the page says the mail was
+      sent only when it was ("...could not send the confirmation mail to <address>." otherwise, B-13); the transport
+      refuses a relay without TLS or credentials unless switched off (S-02.03.01-04; QR-15, QR-16a; B-10, B-13, B-15,
+      B-17 fixed).
     tests:
       - kind: unit
-        plan: The client key - IPv4, IPv6 in /64 (two addresses of one /64 share a key, of two networks do not), mapped IPv4.
+        plan: The mail text from a booking; the transport's configuration.
       - kind: integration
-        plan: With TRUST_PROXY 0 a forged X-Forwarded-For does not change the client; with 1 the last hop's address is the client.
+        plan: Against Mailpit - one mail, its headers and body, a forged Host does not reach the link; a failing relay - logged, the page's words; a relay without TLS refused.
+      - kind: e2e
+        plan: e2e/specs/confirmation-mail.spec.ts on both targets (its cancel-link test needs W6 and moves then).
     evidence: [test]
   - id: AC4
     text: >-
-      DR-12, A15: the limit's counts live in PostgreSQL (they survive a restart); rows whose window has passed are cleared
-      on a timer; a refusal by the limit writes no log line (nothing about sign-in attempts is recorded beyond the
-      account's own fields, QR-08b); a failure of the limit's store is never taken as a pass - the attempt ends on the
-      generic error page with no password checked and nothing changed; a point that cannot be given back after a sign-in
-      is logged as an error and the sign-in goes on; the per-account rule (W1) behaves as before - S-01.01.01, S-01.01.03
-      and S-01.01.04 tests still pass.
+      A14: the test-only route that creates bookings (used by the suite's over-capacity setup) exists only with
+      APP_ENV=test on a loopback site address, creates data and returns nothing a user would read.
     tests:
       - kind: integration
-        plan: A new limiter over the same database sees the count; the clearing removes passed windows only; no log line on a refusal; a failing store, through the service and through the page; a failed give-back.
-      - kind: integration
-        plan: W1's sign-in and lockout tests unchanged and passing.
+        plan: Absent without the opt-in; present with it; what it returns.
     evidence: [test]
-out_of_scope:
-  - The suite's raised figure in ci/start-app.sh (gate pull request #131).
-  - Limits on account creation, password reset and password change - the build scope has none of these pages.
+  - id: AC5
+    text: >-
+      The spec files whose tests need nothing beyond booking and its mail move from e2e/pending into e2e/specs with their
+      allow-list entries removed (sign-in, sign-out, page-frame), and pass on the new target; the files that also hold a
+      test that cancels (booking, confirmation-mail, seminar-list) stay pending for W6, and their other tests pass on the
+      new target; B-09's comparison test fails on legacy, as its exception says; the booking page passes the
+      accessibility scan and the stylesheet check in each of its states.
+    tests:
+      - kind: e2e
+        plan: >-
+          The whole suite on the new target and the legacy job on this pull request; the pending tests that do not cancel
+          on the new target locally (artifact); the suite on legacy three times locally (artifacts); e2e/checks over the
+          booking page's states.
+    evidence: [test]
 rollback: >-
-  Revert the squashed commit: sign-in returns to the per-account lockout alone (W1). The table signin_client_limit stays
-  (0001) and its rows are harmless.
-data_checks: >-
-  No stored data changes shape; the limiter writes only signin_client_limit. The integration tests check that a client
-  refusal changes no account row.
+  Revert the pull request. No migration is added (bookings and their columns exist since 0001). Bookings made by this
+  version stay and remain valid for the previous version, which does not read them; mails already sent cannot be
+  recalled, and their links answer as the previous version's cancel page does (W6 builds it).
+data_checks:
+  - Each stored booking has the session's account, a copy of its name, dietary text of at most 200 characters, a cancel-key hash and its moment; no booking is ever deleted.
+  - No seminar holds more live bookings than its capacity, and no account two live bookings on one seminar, after the simultaneous-request tests.
+out_of_scope:
+  - Cancelling (W6); the cancel link's page answers when W6 is built.
+  - The waiting list (gap, #115) - a full seminar is refused as full whatever the switch says.
+  - What becomes of a booking whose mail failed (gap, #118).

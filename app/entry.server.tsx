@@ -8,6 +8,7 @@ import { renderToPipeableStream } from "react-dom/server";
 export { clientAddressContext, servicesContext } from "./context.ts";
 export { readConfig, ConfigError } from "./config.ts";
 export { createServices, closeServices } from "./services/index.ts";
+export { testRoutes } from "./test-routes.ts";
 
 export const streamTimeout = 5_000;
 

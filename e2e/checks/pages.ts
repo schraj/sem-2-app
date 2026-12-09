@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { Driver } from '../drivers/driver';
+import { accounts, seminars } from '../seed';
 
 /**
  * Every page of the build scope, for the accessibility scan (accessibility.spec.ts). Add a page here in the pull
@@ -13,6 +14,9 @@ export type ScannedPage = {
   open?: (page: Page, driver: Driver) => Promise<void>;  // instead of `path`, when getting there takes steps
 };
 
+/** The seminars the member of staff holds no place on, for the booked state: one for each check that opens it. */
+const toBook: string[] = [seminars.copyrightForTeaching, seminars.openAccessPublishing];
+
 export const pages: ScannedPage[] = [
   // The list with seminars (the seed's). Its other state, no seminars, cannot be reached here: the seed always has
   // seminars to come, and no test-only route removes them; its markup (a heading and a paragraph) is rendered by
@@ -25,4 +29,36 @@ export const pages: ScannedPage[] = [
     open: async (_page, driver) => driver.signIn('sem-2-checks-nobody@example.org', 'not-a-password'),
   },
   { name: 'seminar list, signed in', path: '/', as: 'Member of staff' },
+  // The booking page in each of its states. These checks run after the suite, on its data; each state changes only
+  // what the suite no longer reads.
+  {
+    name: 'booking, open',
+    as: 'Member of staff',
+    open: async (_page, driver) => driver.openBooking(seminars.copyrightForTeaching),
+  },
+  {
+    name: 'booking, closed',
+    as: 'Member of staff',
+    // Dated today: always closed.
+    open: async (_page, driver) => driver.openBooking(seminars.researchDataManagement),
+  },
+  {
+    name: 'booking, full',
+    // Another member of staff, who holds no place on it: the seed fills it to its capacity, so the booking is refused
+    // and nothing is stored (Anna Berg holds a place on it and would be told so instead).
+    open: async (_page, driver) => {
+      await driver.signIn(accounts.fionaGrant.address, accounts.fionaGrant.password);
+      await driver.bookPlace(seminars.ethicsInFieldwork, 'sem-2-checks-full');
+    },
+  },
+  {
+    name: 'booking, booked',
+    as: 'Member of staff',
+    // Each check that opens this state books a seminar of its own, so that each sees a booking made, not a refusal.
+    open: async (_page, driver) => {
+      await driver.bookPlace(toBook.shift() ?? seminars.statisticsRefresher, 'sem-2-checks-booked');
+      const said = await driver.readMessages();
+      if (!said[0]?.startsWith('Thank you, your place is booked.')) throw new Error(`setup: the booked state was not reached: ${JSON.stringify(said)}`);
+    },
+  },
 ];

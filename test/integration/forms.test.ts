@@ -5,6 +5,7 @@ import { inject } from "vitest";
 import { readConfig } from "../../app/config.ts";
 import { servicesContext } from "../../app/context.ts";
 import type { Database } from "../../app/db/index.ts";
+import { todayAt } from "../../app/domain/dates.ts";
 import { createRequestMiddleware, PAGES_NEEDING_ACCOUNT } from "../../app/middleware.ts";
 import { closeServices, createServices, type Services } from "../../app/services/index.ts";
 import { Browser, sessionCookie } from "./client.ts";
@@ -37,6 +38,8 @@ async function snapshot() {
 const POSTS: Record<string, { path: string; fields: Record<string, string> }> = {
   "routes/sign-in": { path: "/sign-in", fields: { email: ANNA, password: "bergen22" } },
   "routes/sign-out": { path: "/sign-out", fields: {} },
+  // Seminar 1 is open (beforeAll), and Anna Berg holds no place on it until a post is accepted.
+  "routes/book": { path: "/seminars/1/book", fields: { dietary: "sem-2-forms" } },
 };
 
 /** The route pattern of every route of the build, written from the root. */
@@ -59,6 +62,8 @@ beforeAll(async () => {
   const hash = await teamHash(owner, "bergen22");
   await emptyDatabase(owner);
   await owner.insertInto("accounts").values({ email: ANNA, password_hash: hash, name: "Anna Berg" }).execute();
+  const inAMonth = todayAt(Temporal.Now.instant(), "Europe/London").add({ days: 30 }).toString();
+  await owner.insertInto("seminars").values({ title: "sem-2-forms seminar", seminar_date: inAMonth, start_time: "10:00", room: "Room 1" }).execute();
   build = (await import(path.resolve("build/server/index.js"))) as ServerBuild;
   server = await startServer();
 });
@@ -101,7 +106,8 @@ it.each(Object.keys(POSTS))("A10: a post without its token changes nothing and s
   // The fresh token is accepted, and the same post then changes something: the check is what stopped it.
   await b.open(where === "/sign-out" ? "/" : where);
   const accepted = await b.post(where, fields);
-  expect(accepted.status).toBe(303);
+  // A redirect (sign-in, sign-out) or the page with what came of it (booking).
+  expect([200, 303]).toContain(accepted.status);
   expect(await snapshot()).not.toEqual(before);
 });
 

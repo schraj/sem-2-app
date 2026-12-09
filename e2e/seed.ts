@@ -11,24 +11,24 @@
 //
 // Wrong passwords: the new application also limits failed sign-ins per client (docs/differences.md row 4: 20 in 15
 // minutes from one address in production). Every wrong password in the whole run counts against that one limit. The
-// decision: W2 raises the new application's CLIENT_MAX_FAILURES for the suite's environment only, and the production
-// figure stays 20. Still type as few as a test needs and count them in the table. Total so far: 18.
+// decision: ci/start-app.sh raises the new application's CLIENT_MAX_FAILURES for the suite's environment only (1000),
+// and the production figure stays 20. Still type as few as a test needs and count them in the table. Total so far: 18.
 //
 // | File (e2e/…)                     | Test                    | Account / seminar                  | Use                                           |
 // |----------------------------------|-------------------------|------------------------------------|-----------------------------------------------|
 // | specs/frame/site-name.spec.ts    | S-01.03.01 #3           | nobody                             | reads the list's frame                         |
-// | pending/sign-in.spec.ts          | S-01.01.01 #1a          | Anna Berg                          | signs in only (no change)                      |
-// | pending/sign-in.spec.ts          | S-01.01.01 #2, #3       | Jamal Reid (only this test)        | 5 wrong passwords, 2 sign-ins; ends with count 0 |
-// | pending/sign-in.spec.ts          | S-01.01.02 #1, #2       | Priya Shah                         | signs in only (no change)                      |
-// | pending/sign-in.spec.ts          | S-01.01.03 #1, #2       | Oliver Brown (only this test)      | 5 wrong passwords + 1 refused: LOCKED all run  |
-// | pending/sign-in.spec.ts          | S-01.01.03 #1, #2       | sem-2-e01-… (no account)           | 1 refused sign-in to an address with no account |
-// | pending/sign-in.spec.ts          | S-01.01.04 #2           | Marek Nowak (only this test)       | 5 wrong passwords + 1 refused: LOCKED all run  |
-// | pending/sign-in.spec.ts          | S-01.01.07 #2, #3       | Ruth Evans (only this test)        | signs in; books a place                        |
-// | pending/sign-in.spec.ts          | S-01.01.07 #2, #3       | Open Access Publishing             | gains Ruth Evans's booking (1 place fewer)     |
-// | pending/sign-out.spec.ts         | S-01.02.01 #1           | Anna Berg; Copyright for Teaching  | signs in and out; opens the booking page only  |
-// | pending/page-frame.spec.ts       | S-01.03.02 #1a          | Anna Berg; Copyright for Teaching  | signs in and out; opens the booking page only  |
-// | pending/page-frame.spec.ts       | S-01.03.03 #1           | Anna Berg; Copyright for Teaching  | signs in; opens the booking page only          |
-// | pending/page-frame.spec.ts       | S-01.03.04 #1           | nobody                             | reads the sign-in page                         |
+// | specs/sign-in.spec.ts            | S-01.01.01 #1a          | Anna Berg                          | signs in only (no change)                      |
+// | specs/sign-in.spec.ts            | S-01.01.01 #2, #3       | Jamal Reid (only this test)        | 5 wrong passwords, 2 sign-ins; ends with count 0 |
+// | specs/sign-in.spec.ts            | S-01.01.02 #1, #2       | Priya Shah                         | signs in only (no change)                      |
+// | specs/sign-in.spec.ts            | S-01.01.03 #1, #2       | Oliver Brown (only this test)      | 5 wrong passwords + 1 refused: LOCKED all run  |
+// | specs/sign-in.spec.ts            | S-01.01.03 #1, #2       | sem-2-e01-… (no account)           | 1 refused sign-in to an address with no account |
+// | specs/sign-in.spec.ts            | S-01.01.04 #2           | Marek Nowak (only this test)       | 5 wrong passwords + 1 refused: LOCKED all run  |
+// | specs/sign-in.spec.ts            | S-01.01.07 #2, #3       | Ruth Evans (only this test)        | signs in; books a place                        |
+// | specs/sign-in.spec.ts            | S-01.01.07 #2, #3       | Open Access Publishing             | gains Ruth Evans's booking (1 place fewer)     |
+// | specs/sign-out.spec.ts           | S-01.02.01 #1           | Anna Berg; Copyright for Teaching  | signs in and out; opens the booking page only  |
+// | specs/page-frame.spec.ts         | S-01.03.02 #1a          | Anna Berg; Copyright for Teaching  | signs in and out; opens the booking page only  |
+// | specs/page-frame.spec.ts         | S-01.03.03 #1           | Anna Berg; Copyright for Teaching  | signs in; opens the booking page only          |
+// | specs/page-frame.spec.ts         | S-01.03.04 #1           | nobody                             | reads the sign-in page                         |
 // | pending/seminar-list.spec.ts     | S-02.01.01 #1…#4        | nobody; Priya Shah                 | reads the list; signs in only                  |
 // | pending/seminar-list.spec.ts     | S-02.01.02 #1a, #2      | nobody                             | reads the list                                 |
 // | pending/seminar-list.spec.ts     | S-02.01.03 #2, #3       | Research Data Management, Presenting with Confidence, Ethics in Fieldwork | reads their places: needs the seed's counts on the first two (nobody may book them) |
@@ -40,6 +40,7 @@
 // | pending/booking.spec.ts          | S-02.02.04 #1a, #3      | Anna Berg × Statistics Refresher   | refused: holds a seed booking (needs it live)  |
 // | pending/booking.spec.ts          | S-02.02.04 #1a, #3      | David Mills × Statistics Refresher | books                                          |
 // | pending/booking.spec.ts          | S-02.02.04 #2           | Sarah Jones × Copyright for Teaching | books, cancels by the mail's link, books again |
+// | pending/booking.spec.ts          | S-02.02.05 #1b, #2      | Li Wei × Ethics in Fieldwork       | refused (full) on the new target; on legacy it books (B-09) and leaves it over capacity: must be the first test of the run to touch the seminar |
 // | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
 // | pending/booking.spec.ts          | S-02.02.05 #1a, #3      | Fiona Grant × Ethics in Fieldwork; Anna Berg × Ethics | refused (full; already booked): nothing made |
 // | pending/booking.spec.ts          | S-02.02.06 #5           | Helen Cho × Ethics in Fieldwork    | givenSeminarOverCapacity (see below)           |
@@ -56,11 +57,15 @@
 // | pending/cancelling.spec.ts       | S-03.01.04 #2, #3       | Priya Shah × Copyright for Teaching | books; cancels in a second tab, confirms again in the first (counts relative) |
 // | pending/cancelling.spec.ts       | QR-13a                  | Helen Cho × Copyright for Teaching | books; cancels; follows the link again (counts relative) |
 // | pending/cancelling.spec.ts       | QR-23a                  | David Mills × Copyright for Teaching | books; cancels by the link, signed out (counts relative) |
+// | checks/pages.ts (after the suite, new target only) | booking, full | Fiona Grant × Ethics in Fieldwork | refused (full): nothing made |
+// | checks/pages.ts (after the suite, new target only) | booking, booked | Anna Berg × Copyright for Teaching, Open Access Publishing | books (one each check); the suite no longer reads them |
 //
-// Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by four tests. The first in a run
-// books Helen Cho's place (legacy takes one booking more than the capacity, docs/differences.md row 5); the later ones
+// Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by four tests. The B-09 test in
+// booking.spec.ts (S-02.02.05 #1b, #2) runs before all of them: its file sorts before every other file that uses the
+// seminar, and it comes before the file's own givens. On legacy it books Li Wei's place (the B-09 defect it shows); the
+// first given then finds the seminar over capacity already. Without it, the first given in a run books Helen Cho's place (legacy takes one booking more than the capacity, docs/differences.md row 5); the later ones
 // are refused and leave it so. Ethics in Fieldwork then has 5 live bookings for the rest of the run: nobody may cancel
-// one, and nobody may book it but Helen Cho through that given. Anna Berg's seed bookings on Statistics Refresher and
+// one, and nobody may book it but Li Wei in the B-09 test and Helen Cho through that given. Anna Berg's seed bookings on Statistics Refresher and
 // Ethics in Fieldwork must stay live. No test types a wrong password in E-02 or E-03.
 //
 // Cancelling (E-03): every test cancels only the booking it made itself, by the link of its own confirmation mail,

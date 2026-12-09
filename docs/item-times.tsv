@@ -1,0 +1,3 @@
+item	build_min	ci_wait_min	review_min	parity_min	other_min
+W1 sign-in-out (#128)	~51	9	~13	~3	1 (merging main twice; build 00:53-01:47 from the contract commit to the first push, the S7 fixes in between not counted; CI runs 48207769435 01:47-01:51 and 48209003165 01:56-02:01; review 6252825918 and the re-check 01:48-02:01 overlapping CI; new-target runs of the pending specs estimated)
+W3 seminar-list (#130)	~17	6	~6	~1	~2 merging main after W1 (build 01:48-02:05 from the contract commit to the push, the implementer's commits at 01:53; CI run 48210155055 02:05-02:11; review 6252978894 02:05-02:11 overlapping CI; the new-target list run estimated)
