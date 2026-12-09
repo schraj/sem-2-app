@@ -2,6 +2,7 @@ import { pino, type Logger } from "pino";
 import type { Config } from "../config.ts";
 import { createDb, type Database } from "../db/index.ts";
 import { createFormTokens, type FormTokens } from "./form-tokens.ts";
+import { createMailer, type Mailer } from "./mail.ts";
 import { createPasswordChecker, type PasswordChecker } from "./passwords.ts";
 import { createSessions, type Sessions } from "./sessions.ts";
 
@@ -13,6 +14,8 @@ export type Services = {
   passwords: PasswordChecker;
   sessions: Sessions;
   formTokens: FormTokens;
+  /** The one mail transport, made from the configuration at start (DR-10). */
+  mailer: Mailer;
 };
 
 export function createServices(config: Config): Services {
@@ -27,9 +30,11 @@ export function createServices(config: Config): Services {
     passwords: createPasswordChecker(),
     sessions: createSessions(db, cookies),
     formTokens: createFormTokens(cookies),
+    mailer: createMailer(config.smtp, log),
   };
 }
 
 export async function closeServices(s: Services): Promise<void> {
+  s.mailer.close();
   await s.db.destroy();
 }

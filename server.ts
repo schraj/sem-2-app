@@ -9,7 +9,7 @@ import { RouterContextProvider, type ServerBuild } from "react-router";
 const buildDir = path.join(import.meta.dirname, "build");
 const build = (await import(path.join(buildDir, "server", "index.js"))) as ServerBuild;
 // Taken from the build, so the context key is the very object the routes use.
-const { servicesContext, readConfig, ConfigError, createServices, closeServices } = build.entry.module as unknown as typeof import("./app/entry.server.tsx");
+const { servicesContext, readConfig, ConfigError, createServices, closeServices, testRoutes } = build.entry.module as unknown as typeof import("./app/entry.server.tsx");
 
 let config;
 try {
@@ -75,6 +75,12 @@ app.use((req, res, next) => {
 
 app.use("/assets", express.static(path.join(buildDir, "client", "assets"), { immutable: true, maxAge: "1y", index: false }));
 app.use(express.static(path.join(buildDir, "client"), { maxAge: "1h", index: false }));
+
+// The test-only routes exist only in test mode (APP_ENV=test on a loopback site address: A14, DR-15).
+if (config.testMode) {
+  app.use("/__test", testRoutes(services));
+  log.warn("test mode: the test-only routes under /__test are on");
+}
 
 app.all(
   "/{*splat}",

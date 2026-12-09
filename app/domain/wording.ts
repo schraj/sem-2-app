@@ -45,3 +45,39 @@ export const SIGN_UP_LINK = "Sign up";
 export const signUpFor = (title: string) => `Sign up for ${title}`;
 /** The name of the list's column of booking links, which shows no heading (as legacy's, `index.php:21`). */
 export const BOOKING_COLUMN = "Booking";
+
+/** Booking refused: the account already holds a live booking on the seminar (S-02.02.04 #1a). */
+export const ALREADY_BOOKED = "You already have a place on this seminar.";
+
+/** Booking refused: no place left (S-02.02.05 #1a). */
+export const FULL = "Sorry, this seminar is full.";
+
+/** Booking closed (S-02.02.03 #3): said alone, with no other message. */
+export const CLOSED = "Sign-up for this seminar has closed.";
+
+/** A booking made, and its mail sent (S-02.02.08 #4). */
+export const bookedMailSent = (address: string) => `Thank you, your place is booked. A confirmation has been sent to ${address}.`;
+
+/** A booking made whose mail could not be sent: the page does not say it was (B-13, A6). */
+export const bookedMailFailed = (address: string) => `Thank you, your place is booked. We could not send the confirmation mail to ${address}.`;
+
+/** Who the booking is for (S-02.02.02 #3): the words before the name, which the page sets in bold. */
+export const BOOKING_FOR = "Name:";
+
+/** The booking page's one field (S-02.02.02 #4). */
+export const DIETARY_LABEL = "Dietary needs (optional)";
+
+/** The button that books (legacy's, `signup.php:86`). */
+export const BOOK_BUTTON = "Sign up";
+
+/**
+ * The deadline while booking is open (S-02.02.02 #5): the configured hour, without a leading zero, as legacy writes it
+ * (`signup.php:88`).
+ */
+export const deadlineLine = (closeHour: number) => `Sign-up closes at ${closeHour}:00 the day before.`;
+
+/** The way back from the booking page once nothing more can be done there (legacy's, `signup.php:76,79`). */
+export const BACK_TO_LIST = "Back to the list";
+
+/** The line saying when and where a seminar takes place (S-02.02.02 #1a, #1b): "<full date> at <time>, <room>". */
+export const whenAndWhere = (date: string, time: string, room: string) => `${date} at ${time}, ${room}`;

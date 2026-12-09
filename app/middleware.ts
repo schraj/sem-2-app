@@ -11,7 +11,7 @@ import { FORM_TOKEN_FIELD } from "./ui/PostForm.tsx";
  * "/seminars/:id/book". This is the one list: the request middleware applies it to every request, by the pattern of
  * the route the request matched (not by its address, which may be written in more than one way).
  */
-export const PAGES_NEEDING_ACCOUNT: readonly string[] = [];
+export const PAGES_NEEDING_ACCOUNT: readonly string[] = ["/seminars/:id/book"];
 
 const appendCookie = (response: Response, setCookie: string): Response => {
   response.headers.append("Set-Cookie", setCookie);

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALREADY_BOOKED,
+  bookedMailFailed,
+  bookedMailSent,
+  CLOSED,
+  deadlineLine,
+  DIETARY_LABEL,
+  FULL,
+  whenAndWhere,
   footerLine,
   forgottenPasswordLine,
   LIST_COLUMNS,
@@ -51,5 +59,28 @@ describe("the list's words", () => {
   });
   it("S-01.03.01 #2: the list's title", () => {
     expect(PAGE_TITLES.list).toBe("Seminars");
+  });
+});
+
+describe("the booking words", () => {
+  it("S-02.02.04 #1a, S-02.02.05 #1a, S-02.02.03 #3: the refusals, word for word", () => {
+    expect(ALREADY_BOOKED).toBe("You already have a place on this seminar.");
+    expect(FULL).toBe("Sorry, this seminar is full.");
+    expect(CLOSED).toBe("Sign-up for this seminar has closed.");
+  });
+  it("S-02.02.08 #4: the booked message names the address the confirmation went to", () => {
+    expect(bookedMailSent("tom.okafor@example.org")).toBe("Thank you, your place is booked. A confirmation has been sent to tom.okafor@example.org.");
+  });
+  it("S-02.03.04 #2 (B-13): when the mail failed, the message does not say it was sent", () => {
+    expect(bookedMailFailed("tom.okafor@example.org")).toBe("Thank you, your place is booked. We could not send the confirmation mail to tom.okafor@example.org.");
+  });
+  it("S-02.02.02 #4, #5: the field's label, and the deadline with the configured hour and no leading zero", () => {
+    expect(DIETARY_LABEL).toBe("Dietary needs (optional)");
+    expect(deadlineLine(17)).toBe("Sign-up closes at 17:00 the day before.");
+    expect(deadlineLine(9)).toBe("Sign-up closes at 9:00 the day before.");
+  });
+  it("S-02.02.02 #1a, #1b: when and where, as one line", () => {
+    expect(whenAndWhere("Tuesday 22 December 2026", "15:00", "Library Seminar Room")).toBe("Tuesday 22 December 2026 at 15:00, Library Seminar Room");
+    expect(pageTitle(PAGE_TITLES.book, "Staff Development Seminars")).toBe("Sign up - Staff Development Seminars");
   });
 });
