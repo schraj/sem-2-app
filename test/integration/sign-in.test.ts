@@ -3,7 +3,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../../app/db/index.ts";
 import { signIn } from "../../app/services/accounts.ts";
 import { createPasswordChecker, type PasswordChecker } from "../../app/services/passwords.ts";
+import { Browser } from "./client.ts";
 import { appDb, emptyDatabase, ownerDb, teamHash } from "./db.ts";
+import { startServer, type RunningServer } from "./server.ts";
 
 // A3 through the sign-in service, against PostgreSQL, as the application's role. Accounts are made with the team's
 // statement (DR-08).
@@ -226,5 +228,48 @@ describe("A3: refusals and the lockout (AC2)", () => {
     await signIn(app, limits, passwords, { address: "nobody@example.org", password: "x" }, T0);
     await signIn(app, limits, passwords, { address: "anna.berg@example.org", password: "bergen22" }, T0);
     expect(await tables()).toEqual(before);
+  });
+});
+
+// The figures above are given to the service directly. These start the server with figures other than the defaults,
+// so that only the configured values, carried by the sign-in page to the rule, give the answers expected.
+describe("A3: QR-01: the configured lockout figures, through the sign-in page", () => {
+  let server: RunningServer;
+  beforeAll(async () => {
+    server = await startServer({ SIGNIN_MAX_FAILURES: "3", SIGNIN_LOCK_MINUTES: "7", CLIENT_MAX_FAILURES: "1000" });
+  });
+  afterAll(async () => {
+    await server?.stop();
+  });
+
+  const signInThroughPage = (address: string, password: string) => new Browser(server.url).signIn(address, password);
+  /** Puts the account's last wrong password this many seconds in the past. */
+  const lastWrongSecondsAgo = (id: number, seconds: number) =>
+    owner
+      .updateTable("accounts")
+      .set({ last_failed_at: sql<string>`now() - make_interval(secs => ${seconds})` })
+      .where("id", "=", id)
+      .execute();
+
+  it("A3: QR-01: S-01.01.04 #2: with SIGNIN_MAX_FAILURES 3, two wrong passwords do not lock and the third does", async () => {
+    await addAccount("sem-2-fix-two@example.org", "right-pass");
+    for (let i = 0; i < 2; i++) expect((await signInThroughPage("sem-2-fix-two@example.org", "wrong")).status).toBe(200);
+    expect((await signInThroughPage("sem-2-fix-two@example.org", "right-pass")).status).toBe(303);
+
+    const id = await addAccount("sem-2-fix-three@example.org", "right-pass");
+    for (let i = 0; i < 3; i++) expect((await signInThroughPage("sem-2-fix-three@example.org", "wrong")).status).toBe(200);
+    const locked = await signInThroughPage("sem-2-fix-three@example.org", "right-pass");
+    expect(locked.status).toBe(200);
+    expect(locked.location).toBeNull();
+    expect((await accountRow(id)).failed_logins).toBe(3);
+  });
+
+  it("A3: QR-01: S-01.01.04 #2: with SIGNIN_LOCK_MINUTES 7, the account is locked until 7 minutes after the last wrong password", async () => {
+    const id = await addAccount("sem-2-fix-window@example.org", "right-pass");
+    for (let i = 0; i < 3; i++) await signInThroughPage("sem-2-fix-window@example.org", "wrong");
+    await lastWrongSecondsAgo(id, 7 * 60 - 20);
+    expect((await signInThroughPage("sem-2-fix-window@example.org", "right-pass")).status).toBe(200);
+    await lastWrongSecondsAgo(id, 7 * 60 + 20);
+    expect((await signInThroughPage("sem-2-fix-window@example.org", "right-pass")).status).toBe(303);
   });
 });
