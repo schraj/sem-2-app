@@ -272,13 +272,17 @@ describe("the team's guide, each statement run word for word as the owner (AC1)"
     expect((await signedIn(account.email, "sem-2-w8 new password")).who).toBe(signedInAs(account.name));
   });
 
-  it("A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive, and still signs in and books", async () => {
+  // The owner's decision on #163 (decision 1, an approved change): the inactive mark now stops the account.
+  it("A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive and refused at sign-in; marked active again, it signs in and books", async () => {
     const account = await createAccount("sem-2-w8 password");
     const r = await team.run("Mark an account inactive", { email: account.email });
     expect(r.rowCount).toBe(1);
     const stored = await owner.selectFrom("accounts").select("active").where("email", "=", account.email).executeTakeFirstOrThrow();
     expect(stored.active).toBe(false);
+    expect((await signedIn(account.email, "sem-2-w8 password")).who).toBeNull();
 
+    const again = await team.run("Mark an account active again", { email: account.email });
+    expect(again.rowCount).toBe(1);
     const { browser, who } = await signedIn(account.email, "sem-2-w8 password");
     expect(who).toBe(signedInAs(account.name));
     const seminar = await addSeminar();

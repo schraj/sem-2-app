@@ -131,6 +131,19 @@ describe("A8: the session cookie", () => {
     expect(await sessionRows()).toEqual([]);
   });
 
+  // The owner's decision on #163 (decision 1): a session of an account marked inactive ends at its next request.
+  it("A8: S-01.01.07 #3: a session whose account is marked inactive is ended at its next request", async () => {
+    const b = new Browser(server.url);
+    await b.signIn(TOM, "bergen22");
+    expect((await b.get("/")).html).toContain("Signed in as Tom Okafor");
+    await owner.updateTable("accounts").set({ active: false }).where("email", "=", TOM).execute();
+    const r = await b.get("/");
+    expect(r.html).not.toContain("Signed in as");
+    expect(sessionCookie(r)).toMatch(/^session=; .*Expires=Thu, 01 Jan 1970/);
+    expect(await sessionRows()).toEqual([]);
+    expect((await b.get("/seminars/1/book")).location).toMatch(/^\/sign-in\?next=/);
+  });
+
   it("A8: S-01.01.08 #4: the frame shows the account's current name", async () => {
     const b = new Browser(server.url);
     await b.signIn(ANNA, "bergen22");

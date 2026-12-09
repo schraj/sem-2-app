@@ -1,31 +1,16 @@
-contract: sem2-7qq
+contract: sem2-mlz
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/server.test.ts::a post that says it is longer than 1 MiB is refused with 413 without waiting for its body"
-  - test: "test/integration/server.test.ts::a post that does not say its length is refused with 411"
-  - test: "test/integration/server.test.ts::a post of exactly 1 MiB is judged as any other post"
+  - test: "test/integration/sign-in.test.ts::A3: S-01.01.07 #2: an account marked inactive is refused like an unknown address: no password checked against it, one check spent, its count unchanged"
+  - test: "e2e/specs/sign-in.spec.ts::S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book"
   - note: >-
-      Reproduced first: one unauthenticated 200 MB post to /sign-in raised the server's resident memory from about
-      115 MB to about 850 MB, where it stayed. Both refusal tests then failed (no answer within 5 seconds).
+      The service test failed first (the account signed in). The spec passed on the new application and failed on
+      legacy in three runs of three, as the approved-change exception in e2e/parity-exceptions.yaml expects;
+      ci/legacy-verdict.py over the whole legacy suite: "38 test(s): 36 passed, 2 failed as an approved exception expects".
 - id: AC2
   evidence:
-  - test: "test/integration/cancelling.test.ts::A5: QR-13: two confirmations that meet while the booking is held: one cancels, the other then finds nothing to cancel"
-  - note: With the lock removed in app/services/cancelling.ts, it failed in five runs out of five; the second confirmation hit the database's refusal of a second cancellation, an error page for the person.
+  - test: "test/integration/sessions.test.ts::A8: S-01.01.07 #3: a session whose account is marked inactive is ended at its next request"
 - id: AC3
   evidence:
-  - test: "test/unit/config.test.ts::A14: QR-16b: APP_ENV=test is refused on a site address that only looks like this machine's"
-  - note: Failed first on the widened check of the finding (a host starting 127. or ending .localhost); the application's check already refused each address.
-- id: AC4
-  evidence:
-  - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 0: a request that came through a proxy makes the server warn once that the setting is 0"
-  - test: "test/integration/client-limit.test.ts::A12: TRUST_PROXY 1: no warning about the setting"
-- id: AC5
-  evidence:
-  - test: "test/unit/config.test.ts::A14: QR-16b: the example settings do not switch on test mode"
-  - note: README.md, "Run it on your machine", "Settings" and "Test it". The NEW_MAIL_URL line follows the reviewer's reproduction (12 mail tests failing on moved ports).
-- id: AC6
-  evidence:
-  - test: "test/unit/playwright-only.test.ts::playwright.config.ts: forbidOnly is on when CI is set"
-  - test: "test/unit/playwright-only.test.ts::playwright.checks.config.ts: forbidOnly is on when CI is set"
-  - note: By hand, with CI set, a spec using test['only'] stops the run ("item focused with '.only' is not allowed due to the 'forbidOnly' option").
+  - test: "test/integration/team-guide.test.ts::A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive and refused at sign-in; marked active again, it signs in and books"

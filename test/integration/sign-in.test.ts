@@ -98,10 +98,18 @@ describe("A3: signing in (AC1)", () => {
     expect((await signIn(app, limits, passwords, { address: "numbers@example.org", password: "1000" }, T0)).signedIn).toBe(true);
   });
 
-  it("A3: S-01.01.07 #2: an account marked inactive signs in like any other", async () => {
-    await addAccount("ruth.evans@example.org", "evans123", { active: false });
-    const r = await signIn(app, limits, createPasswordChecker(), { address: "ruth.evans@example.org", password: "evans123" }, T0);
-    expect(r.signedIn).toBe(true);
+  // The owner's decision on #163 (decision 1, an approved change): an inactive account is refused at sign-in.
+  it("A3: S-01.01.07 #2: an account marked inactive is refused like an unknown address: no password checked against it, one check spent, its count unchanged", async () => {
+    const id = await addAccount("ruth.evans@example.org", "evans123", { active: false });
+    const before = await accountRow(id);
+    const c = countingChecker();
+    const r = await signIn(app, limits, c, { address: "ruth.evans@example.org", password: "evans123" }, T0);
+    expect(r).toEqual({ signedIn: false, address: "ruth.evans@example.org" });
+    expect(c.checked).toEqual([]);
+    expect(c.spent).toBe(1);
+    expect(await accountRow(id)).toEqual(before);
+    await owner.updateTable("accounts").set({ active: true }).where("id", "=", id).execute();
+    expect((await signIn(app, limits, c, { address: "ruth.evans@example.org", password: "evans123" }, T0)).signedIn).toBe(true);
   });
 
   it("A3: A22: a NUL in the typed address or password gives an answer, not an error", async () => {

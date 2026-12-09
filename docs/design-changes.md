@@ -102,3 +102,17 @@ lines below; the reviewer, not the author, gives the class.
   changed decision needs a new record; the operator asked for DR-17 on #163 (decision 5) and accepted A6's sentence.
 - **Sections changed:** DR-15 (status line, change log), DR-17 (new), the decisions table, §6.1, A6, §18
 - **Reviewer's class:** `same` (PR #164 review 6271230792)
+
+## 6. `c33e91f`: an account marked inactive is refused at sign-in, and its sessions end (A3, A8)
+
+- **Approved:** A3: "The order: the per-client limit (A12); no such account: refused; … The account's active mark is
+  not read." A8: "a session whose account no longer exists is ended."
+- **Built now:** sign-in refuses an account marked inactive as it refuses an unknown address, with no password checked
+  against it and its count unchanged (`app/services/accounts.ts`, `signIn`). `findAccount` returns no account for
+  an inactive one, so the request middleware ends its session at the next request (`app/services/accounts.ts`,
+  `app/middleware.ts:76-82`). A3 and A8 say so; the requirements table, the data-model diagram and the assumptions
+  list follow.
+- **Why, and who found it:** the owner's answer on #163 (decision 1, an approved change, `docs/differences.md` row 29),
+  on Q-01 (#2) and the closing review's review-claude-08 (#157).
+- **Sections changed:** A3, A8, §2 (the requirements table), §5 (the data model), the assumptions list
+- **Reviewer's class:** `stronger` (PR #165 review 6271220011)

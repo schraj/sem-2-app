@@ -53,7 +53,7 @@ By feature (story ids in `requirements/requirements.md`):
 
 | Feature | Stories | The `required` core |
 |---|---|---|
-| F-01.01 Sign in | S-01.01.01–09 | address matched trimmed and without capitals; the one refusal message; 5 wrong passwords lock for 15 minutes; last sign-in and wrong-password count kept; the inactive mark has no effect |
+| F-01.01 Sign in | S-01.01.01–09 | address matched trimmed and without capitals; the one refusal message; 5 wrong passwords lock for 15 minutes; last sign-in and wrong-password count kept; an inactive account is refused (approved change, #163) |
 | F-01.02 Sign out | S-01.02.01 | sign-out ends the session |
 | F-01.03 Page frame | S-01.03.01–06 | site name, "Signed in as <name>", contact line and forgotten-password line from the settings |
 | F-02.01 Seminar list | S-02.01.01–03 | seminars from today in the site zone, ordered by date then title, date and time formats, "<n> left" / "Full" |
@@ -146,7 +146,7 @@ erDiagram
     text password_hash "bcrypt of the SHA-256 of the password, cost >= 12 (CHECK)"
     text name
     text department
-    boolean active "default true; stored, never read (S-01.01.07)"
+    boolean active "default true; false refuses sign-in and ends its sessions (A3, A8)"
     int failed_logins "default 0"
     timestamptz last_failed_at
     timestamptz last_login_at
@@ -436,7 +436,7 @@ relies on (A8, A10).
 | A new live database gets the settings only; sample people exist only in test copies | Q-03, #4 |
 | The team adds seminars and reads bookings by SQL, with the statements documented | Q-15, #16 |
 | Whoever holds the link may cancel without signing in | Q-08, #9 |
-| The inactive mark has no effect | Q-01, #2 |
+| ~~The inactive mark has no effect~~ Answered by the owner (#163, decision 1): an inactive account is refused at sign-in | Q-01, #2 (closed) |
 | A locked-out person is not told so | Q-02, #3 |
 | Seminars on one day are listed by title | Q-12, #13 |
 | No mail on cancelling | Q-13, #14 |
@@ -467,13 +467,14 @@ integration.
 **A3. Signing in** (commitment). An attempt is judged on the account whose stored address equals the typed address
 normalised as A22 says. For one account, the judgement and the count of wrong passwords are one atomic step taken
 before any password is checked, so simultaneous attempts are judged one after another and no more passwords are checked
-within a window than the configured limit allows. The order: the per-client limit (A12); no such account: refused;
+within a window than the configured limit allows. The order: the per-client limit (A12); no such account, or one marked inactive: refused, with no password checked
+against it and its count unchanged;
 locked (the count at the limit or more and the last wrong password within the window): refused without checking the
 password; otherwise the password, every character of it, is checked against the stored hash: wrong raises the count
 (restarting from one when the last wrong password is older than the window) and refuses; right sets the count to 0,
 records the sign-in and signs the person in. Passwords are checked by the application, a limited number at a time,
 and never sent to the database. Every refusal other than the client limit looks the same and costs one password check,
-so neither the words nor the time tell which case applied. The account's active mark is not read. — Protects:
+so neither the words nor the time tell which case applied. — Protects:
 S-01.01.01–05, S-01.01.07, QR-01, QR-08, QR-19; B-02, B-03, B-04 fixed. — Check: unit (the rule at the window's edges),
 integration (simultaneous attempts on one account: the count equals the attempts and none past the limit is checked),
 parity.
@@ -516,8 +517,8 @@ and a second cancellation both fail); integration.
 a cookie that scripts cannot read, that the browser does not send with requests or form posts made by another site
 (it does send it when a person follows a link from elsewhere, such as the mail), and that is Secure when the site
 address is HTTPS. Signing in issues a new identifier and removes the old session; signing out (a form) removes the session; a
-session whose account no longer exists is ended. A session expires after its idle time (DR-06). — Protects:
-S-01.01.08, S-01.02.01 #1, QR-21; B-06, B-19 fixed. — Check: integration.
+session whose account no longer exists or is marked inactive is ended at its next request. A session expires after
+its idle time (DR-06). — Protects: S-01.01.07 #3, S-01.01.08, S-01.02.01 #1, QR-21; B-06, B-19 fixed. — Check: integration.
 
 **A9. Pages that need an account** (commitment). Every request to a page that needs an account, reading or writing,
 checks for a live session before any other work, the form-token check of A10 included; without one, the person is sent
