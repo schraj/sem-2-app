@@ -1,36 +1,38 @@
-<testsuites id="" name="" tests="14" failures="0" skipped="0" errors="0" time="30.779987000000002">
-<testsuite name="pending/booking.spec.ts" timestamp="2026-12-09T02:23:15.552Z" hostname="new" tests="8" failures="0" skipped="0" time="13.438" errors="0">
-<testcase name="[S-02.02.01] Booking needs sign-in, and an existing seminar › S-02.02.01 #1a: a visitor who asks to book is asked to sign in and no booking is made, while a signed-in member of staff is offered the booking" classname="pending/booking.spec.ts" time="1.772">
+<testsuites id="" name="" tests="15" failures="0" skipped="0" errors="0" time="32.559765">
+<testsuite name="pending/booking.spec.ts" timestamp="2026-12-09T02:44:56.395Z" hostname="new" tests="9" failures="0" skipped="0" time="15.212" errors="0">
+<testcase name="[S-02.02.01] Booking needs sign-in, and an existing seminar › S-02.02.01 #1a: a visitor who asks to book is asked to sign in and no booking is made, while a signed-in member of staff is offered the booking" classname="pending/booking.spec.ts" time="1.641">
 </testcase>
-<testcase name="[S-02.02.02] See the seminar and who is booking before booking › S-02.02.02 #1a, #3, #4, #5: before booking, the page shows the seminar, when and where, who the booking is for, the dietary field and the deadline" classname="pending/booking.spec.ts" time="0.97">
+<testcase name="[S-02.02.02] See the seminar and who is booking before booking › S-02.02.02 #1a, #3, #4, #5: before booking, the page shows the seminar, when and where, who the booking is for, the dietary field and the deadline" classname="pending/booking.spec.ts" time="0.955">
 </testcase>
-<testcase name="[S-02.02.02] See the seminar and who is booking before booking › S-02.02.02 #2: the description is shown as typed, and nothing is shown for a seminar without one" classname="pending/booking.spec.ts" time="1.249">
+<testcase name="[S-02.02.02] See the seminar and who is booking before booking › S-02.02.02 #2: the description is shown as typed, and nothing is shown for a seminar without one" classname="pending/booking.spec.ts" time="1.244">
 </testcase>
-<testcase name="[S-02.02.03] The booking deadline › S-02.02.03 #2, #3: booking a seminar dated today is closed: the person is told so and offered no way to book" classname="pending/booking.spec.ts" time="0.972">
+<testcase name="[S-02.02.03] The booking deadline › S-02.02.03 #2, #3: booking a seminar dated today is closed: the person is told so and offered no way to book" classname="pending/booking.spec.ts" time="0.958">
 </testcase>
-<testcase name="[S-02.02.04] One place per person › S-02.02.04 #1a, #3: an account that holds a place is refused a second one and no second booking is made, while another account can still book" classname="pending/booking.spec.ts" time="2.727">
+<testcase name="[S-02.02.04] One place per person › S-02.02.04 #1a, #3: an account that holds a place is refused a second one and no second booking is made, while another account can still book" classname="pending/booking.spec.ts" time="2.76">
 </testcase>
-<testcase name="[S-02.02.05] A seminar&apos;s capacity › S-02.02.05 #1a, #3: on a seminar over its capacity a booking is refused as full and nothing is booked, and someone already booked on it is told that first" classname="pending/booking.spec.ts" time="3.027">
+<testcase name="[S-02.02.05] A seminar&apos;s capacity › S-02.02.05 #1b, #2: a seminar the list shows &quot;Full&quot; refuses a booking as full, and nothing is booked" classname="pending/booking.spec.ts" time="2.02">
 </testcase>
-<testcase name="[S-02.02.06] Waiting list when the setting is on › S-02.02.06 #5: with the shipped setting, a booking on a seminar over its capacity is refused as full, as in the capacity story" classname="pending/booking.spec.ts" time="1.279">
+<testcase name="[S-02.02.05] A seminar&apos;s capacity › S-02.02.05 #1a, #3: on a seminar over its capacity a booking is refused as full and nothing is booked, and someone already booked on it is told that first" classname="pending/booking.spec.ts" time="3.005">
 </testcase>
-<testcase name="[S-02.02.08] A booking is made › S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, and the place counts at once @smoke" classname="pending/booking.spec.ts" time="1.442">
+<testcase name="[S-02.02.06] Waiting list when the setting is on › S-02.02.06 #5: with the shipped setting, a booking on a seminar over its capacity is refused as full, as in the capacity story" classname="pending/booking.spec.ts" time="1.225">
 </testcase>
-</testsuite>
-<testsuite name="pending/confirmation-mail.spec.ts" timestamp="2026-12-09T02:23:15.552Z" hostname="new" tests="3" failures="0" skipped="0" time="14.835" errors="0">
-<testcase name="[S-02.03.01] A confirmation mail is sent for each booking › S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account&apos;s address only, from the configured sender, with the seminar in the subject" classname="pending/confirmation-mail.spec.ts" time="1.12">
-</testcase>
-<testcase name="[S-02.03.01] A confirmation mail is sent for each booking › S-02.03.01 #5: no mail is sent when a booking is refused, as already booked or as full" classname="pending/confirmation-mail.spec.ts" time="12.576">
-</testcase>
-<testcase name="[S-02.03.02] What the confirmation mail says › S-02.03.02 #1, #2, #3, #4: the body greets the person by name, names the seminar, its full date, start time and room, gives the cancel link and closes with &quot;Staff Development&quot;" classname="pending/confirmation-mail.spec.ts" time="1.139">
+<testcase name="[S-02.02.08] A booking is made › S-02.02.08 #2, #4: after booking, the person is told the place is booked and where the confirmation went, and the place counts at once @smoke" classname="pending/booking.spec.ts" time="1.404">
 </testcase>
 </testsuite>
-<testsuite name="pending/seminar-list.spec.ts" timestamp="2026-12-09T02:23:15.552Z" hostname="new" tests="3" failures="0" skipped="0" time="1.963" errors="0">
-<testcase name="[S-02.01.01] Which seminars are listed, and in what order › S-02.01.01 #1, #2, #3a, #4: every seminar from today on is listed, today&apos;s included, in date order, to visitors and members of staff alike @smoke" classname="pending/seminar-list.spec.ts" time="0.919">
+<testsuite name="pending/confirmation-mail.spec.ts" timestamp="2026-12-09T02:44:56.395Z" hostname="new" tests="3" failures="0" skipped="0" time="15.02" errors="0">
+<testcase name="[S-02.03.01] A confirmation mail is sent for each booking › S-02.03.01 #1, #2, #3: a booking sends exactly one mail, to the account&apos;s address only, from the configured sender, with the seminar in the subject" classname="pending/confirmation-mail.spec.ts" time="1.113">
 </testcase>
-<testcase name="[S-02.01.02] Details of each seminar on the list › S-02.01.02 #1a, #2: each seminar shows its date, its start time as stored, its title and its room" classname="pending/seminar-list.spec.ts" time="0.218">
+<testcase name="[S-02.03.01] A confirmation mail is sent for each booking › S-02.03.01 #5: no mail is sent when a booking is refused, as already booked or as full" classname="pending/confirmation-mail.spec.ts" time="12.767">
 </testcase>
-<testcase name="[S-02.01.03] Places left or Full › S-02.01.03 #2, #3: the places left are the capacity less the places taken, and &quot;Full&quot; once the places taken reach the capacity or pass it" classname="pending/seminar-list.spec.ts" time="0.826">
+<testcase name="[S-02.03.02] What the confirmation mail says › S-02.03.02 #1, #2, #3, #4: the body greets the person by name, names the seminar, its full date, start time and room, gives the cancel link and closes with &quot;Staff Development&quot;" classname="pending/confirmation-mail.spec.ts" time="1.14">
+</testcase>
+</testsuite>
+<testsuite name="pending/seminar-list.spec.ts" timestamp="2026-12-09T02:44:56.395Z" hostname="new" tests="3" failures="0" skipped="0" time="1.939" errors="0">
+<testcase name="[S-02.01.01] Which seminars are listed, and in what order › S-02.01.01 #1, #2, #3a, #4: every seminar from today on is listed, today&apos;s included, in date order, to visitors and members of staff alike @smoke" classname="pending/seminar-list.spec.ts" time="0.902">
+</testcase>
+<testcase name="[S-02.01.02] Details of each seminar on the list › S-02.01.02 #1a, #2: each seminar shows its date, its start time as stored, its title and its room" classname="pending/seminar-list.spec.ts" time="0.212">
+</testcase>
+<testcase name="[S-02.01.03] Places left or Full › S-02.01.03 #2, #3: the places left are the capacity less the places taken, and &quot;Full&quot; once the places taken reach the capacity or pass it" classname="pending/seminar-list.spec.ts" time="0.825">
 </testcase>
 </testsuite>
 </testsuites>

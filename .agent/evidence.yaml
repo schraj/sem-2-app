@@ -43,9 +43,10 @@ criteria:
     evidence:
       - test: "test/integration/booking.test.ts::A6: S-02.03.01 #1, #2, #3, #4, S-02.03.02 #1-#4, S-02.02.08 #4: one plain-text mail to the account, from mail_from, with the body and a cancel link whose key's hash is stored"
       - test: "test/integration/booking.test.ts::A6: S-02.03.01 #4 (B-17): a subject with characters outside ASCII is encoded in the header and reads as typed"
+      - test: "test/integration/booking.test.ts::A6: the mail is sent only after the booking is committed: when it is sent, another connection already sees the booking"
       - test: "test/integration/booking.test.ts::A6: QR-16a, S-02.03.03 #1a: a forged Host or X-Forwarded-Host does not reach the link"
       - test: "test/integration/booking.test.ts::A6: S-02.03.01 #5: no mail for a refused booking (already booked, full, closed)"
-      - test: "test/integration/booking.test.ts::A6: QR-09, S-02.03.04 #2, #3a (B-13): a failing relay: the booking is kept, the page says the mail was not sent, the failure is logged without the mail"
+      - test: "test/integration/booking.test.ts::A6: QR-09, S-02.03.04 #2, #3a (B-13): a failing relay: the page says the mail was not sent, and the failure is logged without the mail"
       - test: "test/integration/booking.test.ts::A20: QR-15: a relay without STARTTLS is refused while TLS is required: no mail, and the page says so"
       - test: "test/integration/booking.test.ts::A20: QR-15: a relay that does not take the credentials is refused while sign-in to the relay is required"
       - test: "test/unit/confirmation-mail.test.ts::A6: S-02.03.02 #1, #2, #3, #4: the body, line for line as legacy writes it, with the cancel link of DR-07"
@@ -65,7 +66,6 @@ criteria:
       - test: "test/integration/booking.test.ts::A14: DR-15: with APP_ENV=test the route stores a live booking past the capacity, sends no mail and answers with no body"
   - id: AC5
     evidence:
-      - test: "e2e/specs/booking-capacity.spec.ts::S-02.02.05 #1b, #2: a seminar the list shows \"Full\" refuses a booking as full, and nothing is booked"
       - test: "e2e/specs/frame/site-name.spec.ts::S-01.03.01 #3: with the seed data the site name is \"Staff Development Seminars\" and the list is titled \"Seminars - Staff Development Seminars\" @smoke"
       - test: "e2e/specs/page-frame.spec.ts::S-01.03.04 #1: sign-in says to email the contact address about a forgotten password"
       - test: "e2e/specs/sign-in.spec.ts::S-01.01.01 #1a: the right address and password sign the member of staff in and show the seminar list @smoke"
@@ -82,4 +82,4 @@ criteria:
       - artifact: .agent/artifacts/w4-legacy-run1.xml
       - artifact: .agent/artifacts/w4-legacy-run2.xml
       - artifact: .agent/artifacts/w4-legacy-run3.xml
-      - note: "The three moved files (sign-in, sign-out, page-frame) and the B-09 test pass on the new target (reports/e2e-new.xml in CI). .agent/artifacts/w4-new-target-pending.xml: the 14 pending tests of booking, confirmation-mail and seminar-list that do not cancel, passed on the new target locally; their files move with W6. .agent/artifacts/w4-legacy-run{1,2,3}.xml: the suite on legacy after a reset, three times: 12 passed, and the B-09 test failed each time with legacy's 'Thank you, your place is booked.' on a seminar its list shows Full (signup.php:34 against index.php:23), as its exception entry (kind legacy-bug, B-09) says."
+      - note: "The three moved files (sign-in, sign-out, page-frame) pass on the new target (reports/e2e-new.xml in CI). .agent/artifacts/w4-new-target-pending.xml: the 15 pending tests of booking, confirmation-mail and seminar-list that do not cancel, the B-09 test among them, passed on the new target locally; their files move with W6. .agent/artifacts/w4-legacy-run{1,2,3}.xml: the whole suite with pending/ on legacy after a reset, as CI runs it, three times: 36 passed, and the B-09 test (pending/booking.spec.ts, S-02.02.05 #1b, #2) failed each time with legacy's 'Thank you, your place is booked.' on a seminar its list shows Full (signup.php:34 against index.php:23), as its exception entry (kind legacy-bug, B-09) says."
