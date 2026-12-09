@@ -10,6 +10,13 @@ import type { Settings } from "./services/settings.ts";
  */
 export const servicesContext = createContext<Services>();
 
+/**
+ * The client's address as the server resolved it for this request, through the configured number of proxy hops
+ * (TRUST_PROXY, A12); empty when the connection has none. server.ts puts it in each request's context; it has no
+ * default, so a route that needs it fails loudly where it is missing rather than counting every client as one.
+ */
+export const clientAddressContext = createContext<string>();
+
 /** What the request middleware (app/middleware.ts) finds out once for each request, before any loader or action. */
 export type RequestState = {
   /** The moment of the request, read once (A2). */

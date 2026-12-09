@@ -5,7 +5,7 @@ import { ServerRouter } from "react-router";
 import { renderToPipeableStream } from "react-dom/server";
 
 // What server.ts takes from the build: the context key must be the very object the routes use.
-export { servicesContext } from "./context.ts";
+export { clientAddressContext, servicesContext } from "./context.ts";
 export { readConfig, ConfigError } from "./config.ts";
 export { createServices, closeServices } from "./services/index.ts";
 export { testRoutes } from "./test-routes.ts";

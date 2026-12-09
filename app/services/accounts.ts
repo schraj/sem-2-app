@@ -2,6 +2,7 @@ import { sql } from "kysely";
 import type { Database } from "../db/index.ts";
 import { judgeAttempt, type SignInLimits } from "../domain/sign-in.ts";
 import { normaliseAddress, readTyped } from "../domain/typed-text.ts";
+import type { ClientLimit } from "./client-limit.ts";
 import type { PasswordChecker } from "./passwords.ts";
 
 /** A signed-in person, as the pages show them. */
@@ -11,6 +12,9 @@ export type SignInResult =
   | { signedIn: true; account: Account }
   /** `address` is the typed address as it was looked up, to offer again (S-01.01.03 #3). */
   | { signedIn: false; address: string };
+
+/** A sign-in attempt judged with the per-client limit first: it may also be refused by that limit (A12). */
+export type ClientSignInResult = SignInResult | { signedIn: false; address: string; clientLimited: true };
 
 const toInstant = (d: Date | null): Temporal.Instant | null => (d === null ? null : Temporal.Instant.fromEpochMilliseconds(d.getTime()));
 
@@ -76,4 +80,27 @@ export async function signIn(
     .where("id", "=", attempt.row.id)
     .execute();
   return { signedIn: true, account: { id: attempt.row.id, name: attempt.row.name } };
+}
+
+/**
+ * One sign-in attempt from `client` at `now`, in A3's order: first the per-client limit (A12), which takes one point
+ * before anything else; a client at its limit is refused there, with no account read, no password checked and no
+ * account changed. Otherwise the attempt is judged on the account by `signIn`, and a sign-in gives the point back, so
+ * that only failures stay counted. Taking the point first is what keeps simultaneous attempts from passing together.
+ */
+export async function signInFromClient(
+  clientLimit: ClientLimit,
+  client: string,
+  db: Database,
+  limits: SignInLimits,
+  passwords: PasswordChecker,
+  typed: { address: unknown; password: unknown },
+  now: Temporal.Instant,
+): Promise<ClientSignInResult> {
+  if (!(await clientLimit.take(client))) {
+    return { signedIn: false, address: normaliseAddress(typed.address), clientLimited: true };
+  }
+  const result = await signIn(db, limits, passwords, typed, now);
+  if (result.signedIn) await clientLimit.giveBack(client);
+  return result;
 }
