@@ -17,6 +17,24 @@ export type ScannedPage = {
 /** The seminars the member of staff holds no place on, for the booked state: one for each check that opens it. */
 const toBook: string[] = [seminars.copyrightForTeaching, seminars.openAccessPublishing];
 
+/**
+ * The cancel page's states are reached by booking through the pages and following the confirmation mail's link
+ * (driver.givenBooking), as Jamal Reid, whom no test of the suite books with (the allocation table in e2e/seed.ts). The
+ * question leaves the booking live, so each check that opens it books a seminar of its own; cancelled and not found
+ * cancel the booking they made, so they can book the same seminar each time.
+ */
+const toAsk: string[] = [seminars.statisticsRefresher, seminars.openAccessPublishing];
+const cancelledHere = seminars.copyrightForTeaching;
+
+/** Books a place as Jamal Reid and cancels it by the mail's link; the page then says it is cancelled. */
+async function bookAndCancel(driver: Driver, dietary: string): Promise<string> {
+  const link = await driver.givenBooking(accounts.jamalReid, cancelledHere, dietary);
+  await driver.cancelBooking(link);
+  const said = await driver.readMessages();
+  if (!said[0]?.startsWith('Your place at ')) throw new Error(`setup: the cancelled state was not reached: ${JSON.stringify(said)}`);
+  return link;
+}
+
 export const pages: ScannedPage[] = [
   // The list with seminars (the seed's). Its other state, no seminars, cannot be reached here: the seed always has
   // seminars to come, and no test-only route removes them; its markup (a heading and a paragraph) is rendered by
@@ -59,6 +77,35 @@ export const pages: ScannedPage[] = [
       await driver.bookPlace(toBook.shift() ?? seminars.statisticsRefresher, 'sem-2-checks-booked');
       const said = await driver.readMessages();
       if (!said[0]?.startsWith('Thank you, your place is booked.')) throw new Error(`setup: the booked state was not reached: ${JSON.stringify(said)}`);
+    },
+  },
+  // The cancel page in each of its states (S-03.01), reached by the link of a booking's confirmation mail.
+  {
+    name: 'cancel, question',
+    open: async (_page, driver) => {
+      const seminar = toAsk.shift();
+      if (!seminar) throw new Error('setup: no seminar left for the cancel question: add one to toAsk');
+      const link = await driver.givenBooking(accounts.jamalReid, seminar, 'sem-2-checks-ask');
+      await driver.openCancellation(link);
+      if (!(await driver.readCancellation()).offersCancel) throw new Error('setup: the cancel question was not reached');
+    },
+  },
+  {
+    name: 'cancel, cancelled',
+    open: async (_page, driver) => {
+      await bookAndCancel(driver, 'sem-2-checks-cancelled');
+    },
+  },
+  {
+    name: 'cancel, not found',
+    // The link of a booking already cancelled.
+    open: async (_page, driver) => {
+      const link = await bookAndCancel(driver, 'sem-2-checks-not-found');
+      await driver.openCancellation(link);
+      const said = await driver.readMessages();
+      if (said.length !== 1 || (await driver.readCancellation()).offersCancel) {
+        throw new Error(`setup: the not-found state was not reached: ${JSON.stringify(said)}`);
+      }
     },
   },
 ];
