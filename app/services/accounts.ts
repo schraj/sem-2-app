@@ -1,0 +1,77 @@
+import { sql } from "kysely";
+import type { Database } from "../db/index.ts";
+import { judgeAttempt, type SignInLimits } from "../domain/sign-in.ts";
+import { normaliseAddress, readTyped } from "../domain/typed-text.ts";
+import type { PasswordChecker } from "./passwords.ts";
+
+/** A signed-in person, as the pages show them. */
+export type Account = { id: number; name: string };
+
+export type SignInResult =
+  | { signedIn: true; account: Account }
+  /** `address` is the typed address as it was looked up, to offer again (S-01.01.03 #3). */
+  | { signedIn: false; address: string };
+
+const toInstant = (d: Date | null): Temporal.Instant | null => (d === null ? null : Temporal.Instant.fromEpochMilliseconds(d.getTime()));
+
+/** The account with this id, or null when it no longer exists. */
+export async function findAccount(db: Database, id: number): Promise<Account | null> {
+  const row = await db.selectFrom("accounts").select(["id", "name"]).where("id", "=", id).executeTakeFirst();
+  return row ?? null;
+}
+
+/**
+ * One sign-in attempt at `now` (A3). For the account, the judgement and the count of wrong passwords are one step,
+ * under the account's row lock, taken before the password is checked: the attempt is counted as wrong first, and a
+ * right password then sets the count back to 0. Every refusal costs one password check. The active mark is not read.
+ */
+export async function signIn(
+  db: Database,
+  limits: SignInLimits,
+  passwords: PasswordChecker,
+  typed: { address: unknown; password: unknown },
+  now: Temporal.Instant,
+): Promise<SignInResult> {
+  const address = normaliseAddress(typed.address);
+  const password = readTyped(typed.password, { trim: false });
+  const refused: SignInResult = { signedIn: false, address };
+
+  const attempt = await db.transaction().execute(async (trx) => {
+    const row = await trx
+      .selectFrom("accounts")
+      .select(["id", "name", "password_hash", "failed_logins", "last_failed_at"])
+      .where("email", "=", address)
+      .forUpdate()
+      .executeTakeFirst();
+    if (!row) return null;
+    const judgement = judgeAttempt({ failedCount: row.failed_logins, lastFailedAt: toInstant(row.last_failed_at) }, now, limits);
+    if (judgement.kind === "check") {
+      await trx
+        .updateTable("accounts")
+        .set({ failed_logins: judgement.ifWrong.failedCount, last_failed_at: now.toString() })
+        .where("id", "=", row.id)
+        .execute();
+    }
+    return { row, judgement };
+  });
+
+  if (!attempt || attempt.judgement.kind === "locked") {
+    await passwords.spendOneCheck(password);
+    return refused;
+  }
+  if (!(await passwords.check(password, attempt.row.password_hash))) return refused;
+
+  const { ifRight } = attempt.judgement;
+  const before = ifRight.lastFailedAt?.toString() ?? null;
+  await db
+    .updateTable("accounts")
+    .set({
+      failed_logins: ifRight.failedCount,
+      last_login_at: now.toString(),
+      // The moment this attempt was counted under is put back, unless a later attempt has counted since.
+      last_failed_at: sql`CASE WHEN last_failed_at = ${now.toString()}::timestamptz THEN ${before}::timestamptz ELSE last_failed_at END`,
+    })
+    .where("id", "=", attempt.row.id)
+    .execute();
+  return { signedIn: true, account: { id: attempt.row.id, name: attempt.row.name } };
+}
