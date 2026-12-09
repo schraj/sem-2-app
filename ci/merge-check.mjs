@@ -23,8 +23,10 @@
 //      or that could weaken the checks, has an APPROVED review by a login in REVIEWER_LOGINS on its head commit. What
 //      could weaken them: a change to the test wiring (TEST_WIRING: the settings and scripts that choose and run the
 //      tests, the E2E fixtures, drivers and targets), and a change to, renaming or removal of an existing file under
-//      the tests (TEST_PATHS). A new test file needs no review: adding a test cannot prove less. This project's
-//      addition, after review findings #144 and #147 (.claude/PROCESS-CHANGES.md);
+//      the tests (TEST_PATHS). A new file under test/ (NEW_TESTS_FREE) needs no review: Vitest refuses `.only` in CI,
+//      so a new file there can only add tests. A new file under e2e/ does: Playwright's `.only` in one new spec
+//      narrows the whole run to it. This project's addition, after review findings #144 and #147
+//      (.claude/PROCESS-CHANGES.md);
 //   6. a pull request that changes a gate changes nothing else. Allowed beside a gate: the gate's own tests (test/),
 //      its wiring (package.json, package-lock.json) and .agent/, where the work item keeps its contract. The first
 //      pipeline is exempt: it lands with the scaffold it tests (a pull request whose base has no
@@ -32,8 +34,8 @@
 //      with the spec it names, in the work item's pull request (the brief, "The merge rule"), and needs only the
 //      review of rule 5.
 // Settings (env), each a comma-separated list unless said otherwise; unset or empty means the default below.
-// Who can set them: whoever runs the script. So under MERGE_GATE=1 the six lists (REQUIRED_CHECKS, GATE_PATHS,
-// REVIEWED_LISTS, TEST_WIRING, TEST_PATHS, GATE_COMPANIONS) are not read from the environment at all: the defaults in this file stand, and a
+// Who can set them: whoever runs the script. So under MERGE_GATE=1 the seven lists (REQUIRED_CHECKS, GATE_PATHS,
+// REVIEWED_LISTS, TEST_WIRING, TEST_PATHS, NEW_TESTS_FREE, GATE_COMPANIONS) are not read from the environment at all: the defaults in this file stand, and a
 // project that needs others changes them here, in a gate pull request the reviewer approves. E2E_DIR and
 // LEGACY_EVERY_PR are read, because the workflow file on the default branch sets them; REVIEWER_LOGINS is read from
 // the environment only (the workflow passes the repository secret), never looked up as a repository variable.
@@ -47,6 +49,7 @@
 //   REVIEWED_LISTS     rule 5: the files that need the reviewer's approval without being gates
 //   TEST_WIRING        rule 5: the files and folders whose every change needs the reviewer's approval
 //   TEST_PATHS         rule 5: the folders whose existing files need the reviewer's approval when changed or removed
+//   NEW_TESTS_FREE     rule 5: the folders of TEST_PATHS where a new file needs no review
 //   GATE_COMPANIONS    rule 6: what a gate change may carry
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -64,15 +67,20 @@ const e2eDir = (process.env.E2E_DIR ?? '.').trim().replace(/^\.\/?/, '').replace
 const ROOT = e2eDir ? `${e2eDir}/` : '';
 const GATES = setting('GATE_PATHS', ['.github/workflows/', 'ci/', '.agentic/', `${ROOT}e2e/lint/`]);
 const REVIEWED_LISTS = setting('REVIEWED_LISTS', [`${ROOT}e2e/parity-exceptions.yaml`, `${ROOT}e2e/pending-allowed.yaml`]);
-const TEST_WIRING = setting('TEST_WIRING', ['package.json', 'vitest.config.ts', 'eslint.config.js', 'tsconfig.json',
+const TEST_WIRING = setting('TEST_WIRING', ['package.json', 'package-lock.json', 'vitest.config.ts', 'eslint.config.js', 'tsconfig.json',
   `${ROOT}playwright.config.ts`, `${ROOT}playwright.checks.config.ts`, `${ROOT}e2e/fixtures.ts`, `${ROOT}e2e/targets.json`,
   `${ROOT}e2e/drivers/`, `${ROOT}e2e/checks/`]);
 const TEST_PATHS = setting('TEST_PATHS', ['test/', `${ROOT}e2e/`]);
+const NEW_TESTS_FREE = setting('NEW_TESTS_FREE', ['test/']);
 const COMPANIONS = setting('GATE_COMPANIONS', ['test/', '.agent/', 'package.json', 'package-lock.json']);
 const LEGACY_EVERY_PR = (process.env.LEGACY_EVERY_PR ?? '').trim() === 'on';
 /** Whether a path list names the file: an entry ending in `/` is a folder, any other entry one file. */
 const names = (paths, f) => paths.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p));
 export const isGate = (f) => names(GATES, f);
+/** The pull request's file list as changes: a renamed file is also the removal of its old path (GitHub gives
+ * previous_filename for a rename). */
+export const changesOf = (listed) => listed.flatMap((f) => [{ filename: f.filename, status: f.status },
+  ...(f.previous_filename ? [{ filename: f.previous_filename, status: 'removed' }] : [])]);
 /** A changed file as the pull request's file list gives it ({ filename, status }); a bare path counts as modified. */
 const asChange = (c) => (typeof c === 'string' ? { filename: c, status: 'modified' } : c);
 /** Rule 5: why the changes call for the reviewer's APPROVED review on the head (empty when they do not). */
@@ -82,7 +90,7 @@ export function reviewReasons(changes) {
     if (isGate(f)) why.add('a gate');
     else if (REVIEWED_LISTS.includes(f)) why.add('the exceptions file or the pending allow-list');
     else if (names(TEST_WIRING, f)) why.add('the test wiring');
-    else if (names(TEST_PATHS, f) && status !== 'added' && status !== 'copied') why.add('an existing test');
+    else if (names(TEST_PATHS, f) && !(names(NEW_TESTS_FREE, f) && (status === 'added' || status === 'copied'))) why.add('a test');
   }
   return [...why];
 }
@@ -158,9 +166,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const head = p.head.sha;
     const labels = p.labels.map((l) => l.name);
     const listed = api(`repos/${repo}/pulls/${pr}/files?per_page=100`);
-    // A renamed file is also the removal of its old path.
-    const changes = listed.flatMap((f) => [{ filename: f.filename, status: f.status },
-      ...(f.previous_filename ? [{ filename: f.previous_filename, status: 'removed' }] : [])]);
+    const changes = changesOf(listed);
     const files = listed.map((f) => f.filename);
 
     // 1

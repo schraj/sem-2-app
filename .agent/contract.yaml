@@ -11,7 +11,7 @@ design: []
 criteria:
   - id: AC1
     text: >-
-      A pull request that changes the test wiring (package.json, the vitest, Playwright, ESLint and TypeScript
+      A pull request that changes the test wiring (package.json and its lock, the vitest, Playwright, ESLint and TypeScript
       settings, the E2E fixtures, targets, drivers and checks) needs the reviewer's APPROVED review on its head.
     tests:
       - kind: unit
@@ -19,15 +19,18 @@ criteria:
     evidence: [test]
   - id: AC2
     text: >-
-      A pull request that changes, renames or removes an existing file under test/ or e2e/ needs the reviewer's
-      APPROVED review on its head; a renamed file counts as the removal of its old path.
+      A pull request that changes, renames or removes an existing file under test/ or e2e/, or adds a file under e2e/
+      (one new spec with Playwright's .only narrows the whole run), needs the reviewer's APPROVED review on its head; a
+      renamed file counts as the removal of its old path.
     tests:
       - kind: unit
-        plan: needsReviewerApproval on modified, renamed, removed and changed test and spec files beside code; failed first.
+        plan: >-
+          needsReviewerApproval on modified, renamed, removed and changed test and spec files beside code, on new files
+          under e2e/, and on a test moved out of test/; failed first.
     evidence: [test]
   - id: AC3
     text: >-
-      A pull request that only adds test files, or changes only application code and documents, needs no review; the
+      A pull request that only adds test files under test/, or changes only application code and documents, needs no review; the
       gates and the two lists need it as before.
     tests:
       - kind: unit
