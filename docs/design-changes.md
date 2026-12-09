@@ -126,3 +126,4 @@ lines below; the reviewer, not the author, gives the class.
 - **Why, and who found it:** the branch had to be brought up to date with `main` after #165 merged; the design-change
   check counts a merge that takes changes from both sides of one design file as a change of its own.
 - **Sections changed:** A3, A6, A8, §2, §5, §6.1, §18, the decisions table, the assumptions list
+- **Reviewer's class:** `same` (PR #164 review 6271333772)
