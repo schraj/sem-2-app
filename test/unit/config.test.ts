@@ -4,7 +4,7 @@ import { ConfigError, readConfig } from "../../app/config.ts";
 const valid = {
   DATABASE_URL: "postgres://seminars_app:x@localhost:5432/seminars",
   SITE_URL: "https://seminars.example.org",
-  SESSION_SECRET: "0123456789abcdef0123456789abcdef",
+  SESSION_SECRET: "s".repeat(32), // a test value, not a secret
   SMTP_HOST: "relay.example.org",
   SMTP_USER: "user",
   SMTP_PASSWORD: "secret",

@@ -73,7 +73,7 @@ jobs:
       - name: secret scan of the repository
         run: |
           docker run --rm -v "$PWD:/repo" --entrypoint sh zricethezav/gitleaks:v8.30.0 -c \
-            'git config --global --add safe.directory /repo && gitleaks git /repo --no-banner --redact'
+            'git config --global --add safe.directory /repo && gitleaks git /repo --no-banner --redact -v'
       - uses: actions/setup-node@v4
         with: { node-version: "26", cache: npm }
       - uses: astral-sh/setup-uv@v6     # ci/legacy-verdict.py's tests
