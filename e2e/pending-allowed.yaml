@@ -2,6 +2,8 @@
 # pending/ that only the baseline ran fails the comparison unless it is named here, so a spec moved into pending/ does
 # not drop out of the comparison unnoticed.
 # One entry per test, named by its full title as the JUnit report gives it: "pending/<spec file> :: <describe> › <test>".
+# A title that contains a double quote is written as a literal block (`test: |-`, the title on the next line), so the
+# added line in the diff carries the title as it is (ci/check-exception-approvals.py looks for it there).
 #   test:     the full title
 #   reason:   why it waits, and for what (the item or decision)
 #   approval: the URL of the reviewer's approving pull-request review in this repository. CI checks that the review
@@ -41,7 +43,8 @@ pending:
   - test: "pending/cancelling.spec.ts :: [S-03.01.01] Who may cancel a booking › S-03.01.01 #2: a member of staff signed in as someone else can cancel another person's booking"
     reason: "Waits for W6 (sem2-bbi.6), which builds cancelling."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
-  - test: "pending/cancelling.spec.ts :: [S-03.01.02] Confirm before cancelling › S-03.01.02 #1, #2, #3: opening the link asks about the booking by the booked name, the full date and the start time, and cancels nothing until \"Yes, cancel my place\" is used @smoke"
+  - test: |-
+      pending/cancelling.spec.ts :: [S-03.01.02] Confirm before cancelling › S-03.01.02 #1, #2, #3: opening the link asks about the booking by the booked name, the full date and the start time, and cancels nothing until "Yes, cancel my place" is used @smoke
     reason: "Waits for W6 (sem2-bbi.6), which builds cancelling."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
   - test: "pending/cancelling.spec.ts :: [S-03.01.03] The booking is cancelled › S-03.01.03 #2, #3, #4a: on confirming, the person is told the place is cancelled, no mail is sent, and the place stops counting at once @smoke"
@@ -50,7 +53,8 @@ pending:
   - test: "pending/cancelling.spec.ts :: [S-03.01.04] Unknown or already cancelled booking › S-03.01.04 #2, #3: a cancelled booking's link, opened again or confirmed a second time, gets the one message that does not say which case applies, and changes nothing"
     reason: "Waits for W6 (sem2-bbi.6), which builds cancelling."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
-  - test: "pending/cancelling.spec.ts :: [QR-13a] Cancelling is idempotent › QR-13a: a second cancellation of a booking already cancelled changes nothing and shows \"This booking could not be found, or it has already been cancelled.\""
+  - test: |-
+      pending/cancelling.spec.ts :: [QR-13a] Cancelling is idempotent › QR-13a: a second cancellation of a booking already cancelled changes nothing and shows "This booking could not be found, or it has already been cancelled."
     reason: "Waits for W6 (sem2-bbi.6), which builds cancelling."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
   - test: "pending/cancelling.spec.ts :: [QR-23a] A booking's cancel link › QR-23a: whoever holds the cancel link may cancel the booking without signing in"
@@ -62,13 +66,15 @@ pending:
   - test: "pending/confirmation-mail.spec.ts :: [S-02.03.01] A confirmation mail is sent for each booking › S-02.03.01 #5: no mail is sent when a booking is refused, as already booked or as full"
     reason: "Waits for W6 (sem2-bbi.6): the cancel-link test opens the cancellation page; the mail itself is built in W5."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
-  - test: "pending/confirmation-mail.spec.ts :: [S-02.03.02] What the confirmation mail says › S-02.03.02 #1, #2, #3, #4: the body greets the person by name, names the seminar, its full date, start time and room, gives the cancel link and closes with \"Staff Development\""
+  - test: |-
+      pending/confirmation-mail.spec.ts :: [S-02.03.02] What the confirmation mail says › S-02.03.02 #1, #2, #3, #4: the body greets the person by name, names the seminar, its full date, start time and room, gives the cancel link and closes with "Staff Development"
     reason: "Waits for W6 (sem2-bbi.6): the cancel-link test opens the cancellation page; the mail itself is built in W5."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
   - test: "pending/confirmation-mail.spec.ts :: [S-02.03.03] The cancel link in the mail › S-02.03.03 #4: following the link opens the cancellation of that booking without signing in"
     reason: "Waits for W6 (sem2-bbi.6): the cancel-link test opens the cancellation page; the mail itself is built in W5."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
-  - test: "pending/page-frame.spec.ts :: [S-01.03.02] See who is signed in › S-01.03.02 #1a: the pages say \"Signed in as\" with the account's name, and stop saying it once signed out"
+  - test: |-
+      pending/page-frame.spec.ts :: [S-01.03.02] See who is signed in › S-01.03.02 #1a: the pages say "Signed in as" with the account's name, and stop saying it once signed out
     reason: "Waits for W4 (sem2-bbi.4): its tests read the frame on the booking page; the frame itself is built in W1."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
   - test: "pending/page-frame.spec.ts :: [S-01.03.03] Contact address in the footer › S-01.03.03 #1: every page ends with the contact line and the seed's contact address"
@@ -83,7 +89,8 @@ pending:
   - test: "pending/seminar-list.spec.ts :: [S-02.01.02] Details of each seminar on the list › S-02.01.02 #1a, #2: each seminar shows its date, its start time as stored, its title and its room"
     reason: "Waits for W6 (sem2-bbi.6): its places-left tests book and cancel through the mail link; the list itself is built in W3."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
-  - test: "pending/seminar-list.spec.ts :: [S-02.01.03] Places left or Full › S-02.01.03 #2, #3: the places left are the capacity less the places taken, and \"Full\" once the places taken reach the capacity or pass it"
+  - test: |-
+      pending/seminar-list.spec.ts :: [S-02.01.03] Places left or Full › S-02.01.03 #2, #3: the places left are the capacity less the places taken, and "Full" once the places taken reach the capacity or pass it
     reason: "Waits for W6 (sem2-bbi.6): its places-left tests book and cancel through the mail link; the list itself is built in W3."
     approval: "https://github.com/schraj/sem-2-app/pull/127#pullrequestreview-6252654408"
   - test: "pending/seminar-list.spec.ts :: [S-02.01.03] Places left or Full › S-02.01.03 #1, #4a: only bookings that are not cancelled take a place, and a cancelled booking frees its place at once"
