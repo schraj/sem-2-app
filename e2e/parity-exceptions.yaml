@@ -15,3 +15,8 @@ exceptions:
     difference: B-09
     reason: "Legacy refuses a booking only when the live bookings are more than the capacity (signup.php:34), while its list shows Full when they are equal (index.php:23), so on a seminar at its capacity it takes one booking more. The new application refuses at the capacity (docs/differences.md row 5)."
     approval: https://github.com/schraj/sem-2-app/pull/134#pullrequestreview-6253565724
+  - test: |-
+      specs/sign-in.spec.ts :: [S-01.01.07] An account marked inactive is refused at sign-in › S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book
+    kind: approved-change
+    difference: docs/differences.md row 29 (the owner's decision on #163, decision 1)
+    reason: "Legacy's sign-in does not read the active mark (login.php:12-37), so an inactive account signs in and books. The owner decided that an inactive account is refused at sign-in and its sessions end at their next request; the spec asserts the decided behaviour, which legacy does not have."
