@@ -1,25 +1,34 @@
-item: e2e-lint
-title: The suite's lint check (stage 7)
+item: sem2-nc6
+title: "Comparison specs written ahead (stage 7): E-01, E-02, E-03, proven on legacy, waiting in e2e/pending/"
 tier: standard
 tier_reason: >-
-  A gate of the end-to-end suite (e2e/lint/): the parity contract's mechanical rules as a lint over specs and drivers,
-  run by npm run lint in the backend job. No application code, data or access is touched.
+  Test code only - e2e/drivers (the shared Driver interface, the legacy driver, the Mailpit reader, stubs on the new
+  driver), e2e/seed.ts and e2e/pending/*.spec.ts, and the pending allow-list. No application code. The specs run only
+  on legacy until their work items move them into e2e/specs/.
 design: []
 criteria:
   - id: AC1
     text: >-
-      Each rule the lint checks (E2E-1 to E2E-9 in e2e/lint/README.md) fails a fixture that breaks it - retries, retried
-      or polled assertions, request interception, test-route reads in drivers, fixed waits, assertions in drivers,
-      naming, the page in specs, branching on the target, skipped or focused tests.
+      Every required criterion of the build scope that a page or a mail can show, and on which the two applications are
+      meant to agree, has a comparison test, one spec file per feature, one describe per story, titled by criterion; the
+      others are listed with the reason (no page shows it, a row of docs/differences.md, or the seed cannot show it).
     tests:
-      - kind: unit
-        plan: Lint each fixture as the file it stands for and expect the rule's message.
-    evidence: [test]
+      - kind: e2e
+        plan: E2E_PENDING=1 on legacy, the whole suite, three runs in a row after a reset each.
+    evidence: [artifact]
   - id: AC2
-    text: A conforming spec, a setup action using a test-only route, and the shared wait in settle.ts pass the lint; the suite as it is passes.
+    text: >-
+      Each pending test passes on legacy three times running, and is named in e2e/pending-allowed.yaml with the work item
+      it waits for; the legacy job in CI runs them on this pull request.
+    tests:
+      - kind: e2e
+        plan: The three local legacy runs (artifacts) and the CI legacy job on this pull request.
+    evidence: [artifact]
+  - id: AC3
+    text: The drivers and specs keep the suite's lint rules (e2e/lint) and typecheck; the new driver's unbuilt methods throw "not built yet".
     tests:
       - kind: unit
-        plan: Lint the conforming fixtures and settle.ts; npm run lint in CI.
+        plan: The lint test lints the suite as it is with nothing to report.
     evidence: [test]
 out_of_scope:
-  - The parity rules a lint cannot check; README.md lists them for review in stage 9.3.
+  - The new application's side of these specs - each work item W1-W6 implements its driver methods and moves its files.
