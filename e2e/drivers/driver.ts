@@ -1,4 +1,8 @@
 import type { Page } from '@playwright/test';
+import type { SeedAccount } from '../seed';
+import type { Mail } from './mail';
+
+export type { Mail } from './mail';
 
 export type Account = { username: string; password?: string; passwordEnv?: string };
 
@@ -28,6 +32,43 @@ export type SignInRequest = {
   forgottenPasswordHelp: string;
 };
 
+/** One seminar as the list of coming seminars shows it (S-02.01.02, S-02.01.03), each value as shown. */
+export type ListedSeminar = {
+  date: string;
+  /** The start time. */
+  time: string;
+  title: string;
+  room: string;
+  /** What the list says about places: the number left with its word, or the word for no places. */
+  places: string;
+};
+
+/** What the page for booking a place on one seminar shows (S-02.02.02, S-02.02.03). */
+export type BookingPage = {
+  /** The seminar's title. */
+  title: string;
+  /** The line saying when and where it takes place, as shown. */
+  when: string;
+  /** The seminar's description, with its line breaks as "\n"; '' when the page shows none. */
+  description: string;
+  /** The line naming who the booking is for, as shown; '' when the page offers no booking. */
+  bookingFor: string;
+  /** The labels of the fields the person can fill in to book, in order. */
+  fields: string[];
+  /** The line stating when booking closes, as shown; '' when there is none. */
+  deadline: string;
+  /** Whether the page lets the person book (a control that submits a booking). */
+  offersBooking: boolean;
+};
+
+/** What the page reached by a cancel link shows (S-02.03.03, F-03.01). */
+export type Cancellation = {
+  /** The question that asks the person to confirm the cancellation, as shown; '' when there is none. */
+  question: string;
+  /** Whether the page offers a control that cancels the booking. */
+  offersCancel: boolean;
+};
+
 /**
  * Domain actions and readers shared by every target. Add what the specs need and implement it in every
  * driver. Drivers navigate, fill in and read; they never assert, and never translate one target's values
@@ -54,6 +95,35 @@ export interface Driver {
   readMessages(): Promise<string[]>;
   /** Reads the sign-in the page now shown asks for; null when it does not ask the person to sign in. */
   readSignInRequest(): Promise<SignInRequest | null>;
+  /**
+   * Signs in on the sign-in the page now shows (where the site sent the person), with this address and password as
+   * typed, so the site can take the person on to where they were going.
+   */
+  completeSignIn(address: string, password: string): Promise<void>;
+  /** Reads the list of coming seminars now shown, in the order shown. */
+  readSeminarList(): Promise<ListedSeminar[]>;
+  /** Reads the page for booking a place now shown. */
+  readBookingPage(): Promise<BookingPage>;
+  /**
+   * The mails that arrived after this driver's last booking or cancelling began and that name this seminar, oldest
+   * first; with `recipient`, only those sent to that address. Waits for the first one with a bound, and returns [] when
+   * none has come.
+   */
+  readMail(seminarTitle: string, recipient?: string): Promise<Mail[]>;
+  /** Follows a cancel link from a confirmation mail, as found in the mail. */
+  openCancellation(cancelLink: string): Promise<void>;
+  /** Reads the cancellation the page now shown offers. */
+  readCancellation(): Promise<Cancellation>;
+  /**
+   * Follows a cancel link from a confirmation mail and confirms the cancellation. When the page offers no way to
+   * cancel, nothing is submitted: the page is left to say why.
+   */
+  cancelBooking(cancelLink: string): Promise<void>;
+  /**
+   * Setup: makes sure the seminar has more bookings that are not cancelled than it has places, by booking one for this
+   * account when it has not. The account must hold no seed booking on the seminar; it ends signed out.
+   */
+  givenSeminarOverCapacity(seminarTitle: string, account: SeedAccount): Promise<void>;
 }
 
 export type DriverClass = new (page: Page, target: TargetInfo) => Driver;

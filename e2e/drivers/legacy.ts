@@ -1,15 +1,36 @@
 import type { Page } from '@playwright/test';
-import { password, type Driver, type PageFrame, type SignInRequest, type TargetInfo } from './driver';
+import type { SeedAccount } from '../seed';
+import {
+  password,
+  type BookingPage,
+  type Cancellation,
+  type Driver,
+  type ListedSeminar,
+  type Mail,
+  type PageFrame,
+  type SignInRequest,
+  type TargetInfo,
+} from './driver';
+import { Mailbox, type MailMark } from './mail';
 import { settleFromNow } from './settle';
 
 /** The legacy application (PHP pages). */
 export class LegacyDriver implements Driver {
   private readonly page: Page;
   private readonly target: TargetInfo;
+  private mailbox?: Mailbox;
+  /** Where the mailbox stood when the last booking or cancelling began. */
+  private mailMark?: MailMark;
 
   constructor(page: Page, target: TargetInfo) {
     this.page = page;
     this.target = target;
+  }
+
+  /** Notes the mailbox before an action that can send mail, so readMail sees only what came after. */
+  private async markMail(): Promise<void> {
+    this.mailbox ??= new Mailbox(this.target.mailURL);
+    this.mailMark = await this.mailbox.mark();
   }
 
   async loginAs(role: string): Promise<void> {
@@ -23,6 +44,10 @@ export class LegacyDriver implements Driver {
 
   async signIn(address: string, pass: string): Promise<void> {
     await this.openSignIn();
+    await this.completeSignIn(address, pass);
+  }
+
+  async completeSignIn(address: string, pass: string): Promise<void> {
     await this.page.getByLabel('Email address').fill(address);
     await this.page.getByLabel('Password').fill(pass);
     await this.page.getByRole('button', { name: 'Sign in' }).click();
@@ -59,6 +84,7 @@ export class LegacyDriver implements Driver {
 
   /** When the booking page offers no form (booking has closed), nothing is submitted: the page says why. */
   async bookPlace(seminarTitle: string, dietaryNeeds = ''): Promise<void> {
+    await this.markMail();
     await this.openBooking(seminarTitle);
     const dietary = this.page.getByLabel('Dietary needs (optional)');
     if ((await dietary.count()) === 0) return;
@@ -104,5 +130,110 @@ export class LegacyDriver implements Driver {
         forgottenPasswordHelp: (document.querySelector('#main form ~ p.small')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
       };
     });
+  }
+
+  async readSeminarList(): Promise<ListedSeminar[]> {
+    return this.page.evaluate(() => {
+      const text = (e: Element | undefined) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const table = document.querySelector('#main table');
+      if (!table) return [];
+      const headings = Array.from(table.querySelectorAll('th')).map((th) => text(th));
+      const column = (name: string) => headings.indexOf(name);
+      return Array.from(table.querySelectorAll('tr'))
+        .map((tr) => Array.from(tr.querySelectorAll('td')))
+        .filter((cells) => cells.length > 0)
+        .map((cells) => ({
+          date: text(cells[column('Date')]),
+          time: text(cells[column('Time')]),
+          title: text(cells[column('Seminar')]),
+          room: text(cells[column('Room')]),
+          places: text(cells[column('Places')]),
+        }));
+    });
+  }
+
+  async readBookingPage(): Promise<BookingPage> {
+    return this.page.evaluate(() => {
+      const text = (e: Element | null | undefined) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const main = document.querySelector('#main');
+      const heading = main?.querySelector('h1');
+      // The seminar's heading, the line saying when and where, then its description when it has one (a plain
+      // paragraph); the messages, the form and the way back come after.
+      const when = heading?.nextElementSibling;
+      const next = when?.nextElementSibling;
+      const isDescription = next?.tagName === 'P' && next.className === '' && !next.querySelector('a');
+      const form = main?.querySelector('form');
+      const controls = Array.from(form?.querySelectorAll('textarea, select, input') ?? []).filter(
+        (c) => !['hidden', 'submit', 'button'].includes((c as HTMLInputElement).type),
+      );
+      const labelOf = (c: Element) => {
+        const label = (c as HTMLInputElement).labels?.[0]?.cloneNode(true) as HTMLElement | undefined;
+        label?.querySelectorAll('textarea, select, input').forEach((x) => x.remove());
+        return text(label);
+      };
+      const nameLine = Array.from(form?.querySelectorAll('p') ?? []).find((p) => !p.querySelector('label, input, textarea, select'));
+      return {
+        title: text(heading),
+        when: when?.tagName === 'P' ? text(when) : '',
+        description: isDescription ? (next as HTMLElement).innerText.trim() : '',
+        bookingFor: text(nameLine),
+        fields: controls.map(labelOf),
+        deadline: text(main?.querySelector('p.small')),
+        offersBooking: !!form?.querySelector('[type=submit]'),
+      };
+    });
+  }
+
+  async readMail(seminarTitle: string, recipient?: string): Promise<Mail[]> {
+    if (!this.mailbox || !this.mailMark) throw new Error('setup: readMail: no booking or cancelling has been started');
+    return this.mailbox.find(this.mailMark, seminarTitle, () => settleFromNow(this.page), recipient);
+  }
+
+  async openCancellation(cancelLink: string): Promise<void> {
+    await this.page.goto(cancelLink);
+    await settleFromNow(this.page);
+  }
+
+  async readCancellation(): Promise<Cancellation> {
+    return this.page.evaluate(() => {
+      const form = document.querySelector('#main form');
+      const question = form?.previousElementSibling;
+      return {
+        question: question?.tagName === 'P' ? (question.textContent ?? '').replace(/\s+/g, ' ').trim() : '',
+        offersCancel: !!form?.querySelector('[type=submit]'),
+      };
+    });
+  }
+
+  async cancelBooking(cancelLink: string): Promise<void> {
+    await this.markMail();
+    await this.openCancellation(cancelLink);
+    const confirm = this.page.getByRole('button', { name: 'Yes, cancel my place', exact: true });
+    if ((await confirm.count()) === 0) return;
+    await confirm.click();
+    await settleFromNow(this.page);
+  }
+
+  /**
+   * Legacy takes one booking more than a seminar's capacity (docs/differences.md row 5, B-09): on a seminar that is
+   * exactly full the booking is accepted, and on one already over its capacity it is refused. Either way the seminar
+   * ends with more bookings than places.
+   */
+  async givenSeminarOverCapacity(seminarTitle: string, account: SeedAccount): Promise<void> {
+    await this.signIn(account.address, account.password);
+    if ((await this.readPageFrame()).signedIn === '') throw new Error(`setup: ${account.address} could not sign in`);
+    try {
+      await this.openBooking(seminarTitle);
+    } catch (e) {
+      throw new Error(`setup: ${(e as Error).message}`, { cause: e });
+    }
+    const submit = this.page.getByRole('button', { name: 'Sign up', exact: true });
+    if ((await submit.count()) === 0) throw new Error(`setup: "${seminarTitle}" offers ${account.address} no booking`);
+    await submit.click();
+    await settleFromNow(this.page);
+    // Booked (a confirmation) or refused (an error, the seminar already over its capacity): either is the state wanted.
+    const answered = await this.page.locator('#main p.ok, #main p.error').count();
+    if (answered === 0) throw new Error(`setup: booking "${seminarTitle}" for ${account.address} got no answer`);
+    await this.signOut();
   }
 }

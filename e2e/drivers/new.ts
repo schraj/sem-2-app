@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { Driver, PageFrame, SignInRequest, TargetInfo } from './driver';
+import type { BookingPage, Cancellation, Driver, ListedSeminar, Mail, PageFrame, SignInRequest, TargetInfo } from './driver';
 import { settleFromNow } from './settle';
 
 /** The new application. */
@@ -65,5 +65,37 @@ export class NewDriver implements Driver {
 
   async readSignInRequest(): Promise<SignInRequest | null> {
     throw new Error('not built yet: readSignInRequest');
+  }
+
+  async completeSignIn(): Promise<void> {
+    throw new Error('not built yet: completeSignIn');
+  }
+
+  async readSeminarList(): Promise<ListedSeminar[]> {
+    throw new Error('not built yet: readSeminarList');
+  }
+
+  async readBookingPage(): Promise<BookingPage> {
+    throw new Error('not built yet: readBookingPage');
+  }
+
+  async readMail(): Promise<Mail[]> {
+    throw new Error('not built yet: readMail');
+  }
+
+  async openCancellation(): Promise<void> {
+    throw new Error('not built yet: openCancellation');
+  }
+
+  async readCancellation(): Promise<Cancellation> {
+    throw new Error('not built yet: readCancellation');
+  }
+
+  async cancelBooking(): Promise<void> {
+    throw new Error('not built yet: cancelBooking');
+  }
+
+  async givenSeminarOverCapacity(): Promise<void> {
+    throw new Error('not built yet: givenSeminarOverCapacity');
   }
 }
