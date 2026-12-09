@@ -160,12 +160,17 @@ describe("the team's session (AC1)", () => {
     await admin.connect();
     try {
       const block = guideTask("Start of every session").statement;
-      for (const [parameter, value] of Object.entries(LOG_EVERYTHING)) {
-        await admin.query(`SET ${parameter} = ${admin.escapeLiteral(value)}`);
-        expect((await admin.query(block)).rows[0].logging_off, parameter).toBe(false);
-        await admin.query(`SET ${parameter} = ${admin.escapeLiteral(OWNER_LOGGING_OFF[parameter as keyof typeof OWNER_LOGGING_OFF])}`);
-      }
+      const set = (parameter: string, value: string) => admin.query(`SET ${parameter} = ${admin.escapeLiteral(value)}`);
+      // First every setting off, as the owner's are: the block shows true. Then each one alone switched on, so that
+      // the block's false can come only from the setting under test.
+      for (const [parameter, value] of Object.entries(OWNER_LOGGING_OFF)) await set(parameter, value);
       expect((await admin.query(block)).rows[0].logging_off).toBe(true);
+      for (const [parameter, value] of Object.entries(LOG_EVERYTHING)) {
+        await set(parameter, value);
+        expect((await admin.query(block)).rows[0].logging_off, parameter).toBe(false);
+        await set(parameter, OWNER_LOGGING_OFF[parameter as keyof typeof OWNER_LOGGING_OFF]);
+        expect((await admin.query(block)).rows[0].logging_off, parameter).toBe(true);
+      }
     } finally {
       await admin.end();
     }
