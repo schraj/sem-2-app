@@ -1,11 +1,25 @@
-item: s6-records
-title: Records of stage 6 - stage times and the reviewer's design-change classes
-tier: light
-tier_reason: Documents only (docs/stage-times.tsv, docs/design-changes.md); no code, test or gate changes.
+item: e2e-lint
+title: The suite's lint check (stage 7)
+tier: standard
+tier_reason: >-
+  A gate of the end-to-end suite (e2e/lint/): the parity contract's mechanical rules as a lint over specs and drivers,
+  run by npm run lint in the backend job. No application code, data or access is touched.
+design: []
 criteria:
   - id: AC1
-    text: docs/stage-times.tsv has the stage 6 row, and design-change entries 1 and 2 carry the class the reviewer gave in review 6252062573 on #123.
+    text: >-
+      Each rule the lint checks (E2E-1 to E2E-9 in e2e/lint/README.md) fails a fixture that breaks it - retries, retried
+      or polled assertions, request interception, test-route reads in drivers, fixed waits, assertions in drivers,
+      naming, the page in specs, branching on the target, skipped or focused tests.
     tests:
-      - kind: manual
-        plan: Read the two files against the review and the run times of #123.
-    evidence: [note]
+      - kind: unit
+        plan: Lint each fixture as the file it stands for and expect the rule's message.
+    evidence: [test]
+  - id: AC2
+    text: A conforming spec, a setup action using a test-only route, and the shared wait in settle.ts pass the lint; the suite as it is passes.
+    tests:
+      - kind: unit
+        plan: Lint the conforming fixtures and settle.ts; npm run lint in CI.
+    evidence: [test]
+out_of_scope:
+  - The parity rules a lint cannot check; README.md lists them for review in stage 9.3.
