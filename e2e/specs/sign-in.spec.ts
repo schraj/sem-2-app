@@ -1,4 +1,4 @@
-import { test, expect, accounts, seminars, uniq } from '../fixtures';
+import { test, expect, accounts, uniq } from '../fixtures';
 
 // F-01.01 Sign in. The accounts each test uses, and the wrong passwords it types, are in e2e/seed.ts.
 
@@ -76,14 +76,13 @@ test.describe('[S-01.01.04] Locked out after five wrong passwords', () => {
   });
 });
 
-test.describe('[S-01.01.07] An account marked inactive can still sign in', () => {
-  test('S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive signs in and books a place like any other', async ({ driver }) => {
-    const { address, password, name } = accounts.ruthEvans;
+// The owner's decision on #163 (decision 1): an approved change from legacy, where the mark had no effect. Legacy fails
+// this test; the exception names it (e2e/parity-exceptions.yaml, docs/differences.md).
+test.describe('[S-01.01.07] An account marked inactive is refused at sign-in', () => {
+  test('S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book', async ({ driver }) => {
+    const { address, password } = accounts.ruthEvans;
     await driver.signIn(address, password);
-    expect((await driver.readPageFrame()).signedIn).toBe(`Signed in as ${name}`);
-    await driver.bookPlace(seminars.openAccessPublishing, uniq('e01-inactive'));
-    expect(await driver.readMessages()).toEqual([
-      `Thank you, your place is booked. A confirmation has been sent to ${address}.`,
-    ]);
+    expect(await driver.readMessages()).toEqual([REFUSED]);
+    expect((await driver.readPageFrame()).signedIn).toBe('');
   });
 });

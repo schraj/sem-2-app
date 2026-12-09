@@ -1,64 +1,41 @@
-item: sem2-7qq
-title: "Fix round: the lower-severity findings that are cheap"
-tier: light
+item: sem2-mlz
+title: "An account marked inactive is refused at sign-in, and its sessions end at their next request"
+tier: standard
 tier_reason: >-
-  The closing reviews' medium and low findings that meet the brief's four tests of a cheap fix: one contained change
-  each, touching no design statement, commitment, decision record or gate; nothing a user sees and no parity result
-  changes; about fifteen minutes with its test; a test or check showed the fault first. Touches server.ts (a bound on
-  a post's body; one log warning), the two Playwright configs (forbidOnly in CI), .env.example and the README, and
-  tests. Findings #146, #151, #154, #145, #156 (review-claude-09), #155 (adversarial-claude-06), and the reviewer's
-  neighbouring route on #144 (a focused Playwright test).
-stories: []
-design: [A5, A12, A14]
+  The owner's answer on #163 (decision 1), an approved change from legacy: the inactive mark, which legacy stores and
+  never reads, now refuses sign-in and ends the account's sessions. It changes who may sign in (A3 and A8, both
+  commitments), so the design statements change with it (docs/design-changes.md entry 6). Touches
+  app/services/accounts.ts (the sign-in check and findAccount, which the request middleware uses for every session),
+  the team guide (a statement to mark an account active again), the comparison spec of S-01.01.07 and its
+  approved-change exception, and the records of the difference.
+stories: [S-01.01.07, S-04.01.03]
+design: [A3, A8]
 criteria:
   - id: AC1
     text: >-
-      #146: a post that says it is longer than 1 MiB is refused with 413, and one that does not say its length with
-      411, without its body being read; a post up to 1 MiB is judged as before.
+      A3: S-01.01.07 #2: an account marked inactive is refused at sign-in as an unknown address is: the usual words, no
+      password checked against it, one check spent, its count unchanged.
     tests:
       - kind: integration
-        plan: test/integration/server.test.ts sends the headers and a few bytes; failed first (no answer in 5 s, the server waited for the body). A 200 MB post had raised the server's memory from about 115 MB to 850 MB.
+        plan: test/integration/sign-in.test.ts on the service; failed first (it signed in).
+      - kind: e2e
+        plan: e2e/specs/sign-in.spec.ts on both applications; legacy fails it, as the approved-change exception expects.
     evidence: [test]
   - id: AC2
     text: >-
-      #151: A5: QR-13: two confirmations that meet at the booking's row lock cancel it once; the other finds nothing
-      to cancel.
+      A8: S-01.01.07 #3: a session whose account is marked inactive is ended at its next request: the cookie cleared,
+      the row removed, a page that needs an account asks for sign-in.
     tests:
       - kind: integration
-        plan: The row is held while two confirmations start and let go once both wait (pg_locks); failed first, five runs in five, with the lock removed.
+        plan: test/integration/sessions.test.ts through the server; failed first (still signed in).
     evidence: [test]
   - id: AC3
     text: >-
-      #154: A14: test mode is refused on a site address that only looks like this machine's (127.evil.example,
-      evil.localhost, 0.0.0.0, …).
-    tests:
-      - kind: unit
-        plan: test/unit/config.test.ts; failed first on the widened check the finding describes.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      #145: A12: with TRUST_PROXY 0, the first request that came through a proxy makes the server warn once in its
-      log; the README says to set TRUST_PROXY behind a proxy and why.
+      S-04.01.03 #1, #2: the team guide's statement marks an account inactive, which then cannot sign in; its new
+      statement marks it active again, and it signs in and books.
     tests:
       - kind: integration
-        plan: test/integration/client-limit.test.ts reads the server's output; failed first (no warning).
+        plan: test/integration/team-guide.test.ts runs both statements word for word; failed first.
     evidence: [test]
-  - id: AC5
-    text: >-
-      #156 (review-claude-09): A14: QR-16b: a copy of .env.example does not switch on test mode; the README gives
-      APP_ENV=test to the test seed alone. #155 (adversarial-claude-06): the README says the integration tests read
-      Mailpit at NEW_MAIL_URL.
-    tests:
-      - kind: unit
-        plan: test/unit/config.test.ts reads .env.example; failed first (APP_ENV=test).
-    evidence: [test, note]
-  - id: AC6
-    text: >-
-      #144, the reviewer's neighbouring route: in CI both Playwright runs refuse a focused test instead of running it
-      alone.
-    tests:
-      - kind: unit
-        plan: test/unit/playwright-only.test.ts loads each config with CI set; failed first (forbidOnly undefined). By hand, a spec with test['only'] fails the run under CI.
-    evidence: [test, note]
 out_of_scope:
-  - The findings listed on their issues as not cheap (a gate, a design statement or a decision record would change).
+  - Bookings the account already holds stay, and their cancel links work (A5 does not read the account).

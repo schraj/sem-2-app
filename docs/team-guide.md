@@ -137,9 +137,28 @@ Then the statement:
 UPDATE accounts SET active = false WHERE email = :'email';
 ```
 
-The mark is only a note: **an inactive account can still sign in and book**, exactly as on the old site. To stop
-someone using the site, reset their password to one you do not give them. Nothing deletes an account, and the database
-refuses to delete one that has bookings.
+An inactive account cannot sign in: the sign-in page refuses it with the same words as a wrong password. A browser
+already signed in to it is signed out at its next page. (On the old site the mark had no effect; the owner chose this
+change.) Bookings the person already holds stay, and their cancel links still work. Nothing deletes an account, and
+the database refuses to delete one that has bookings.
+
+### Mark an account active again
+
+Asks for the email address.
+
+Questions:
+
+```sql
+\prompt 'Email address: ' email
+```
+
+Then the statement:
+
+```sql
+UPDATE accounts SET active = true WHERE email = :'email';
+```
+
+The person can sign in again at once, with the password they had.
 
 ### Unlock an account
 

@@ -18,16 +18,21 @@ export type ClientSignInResult = SignInResult | { signedIn: false; address: stri
 
 const toInstant = (d: Date | null): Temporal.Instant | null => (d === null ? null : Temporal.Instant.fromEpochMilliseconds(d.getTime()));
 
-/** The account with this id, or null when it no longer exists. */
+/**
+ * The account with this id, or null when it no longer exists or is marked inactive: a session of such an account is
+ * ended at its next request (A8; the owner's decision on #163, decision 1).
+ */
 export async function findAccount(db: Database, id: number): Promise<Account | null> {
-  const row = await db.selectFrom("accounts").select(["id", "name"]).where("id", "=", id).executeTakeFirst();
+  const row = await db.selectFrom("accounts").select(["id", "name"]).where("id", "=", id).where("active", "=", true).executeTakeFirst();
   return row ?? null;
 }
 
 /**
  * One sign-in attempt at `now` (A3). For the account, the judgement and the count of wrong passwords are one step,
  * under the account's row lock, taken before the password is checked: the attempt is counted as wrong first, and a
- * right password then sets the count back to 0. Every refusal costs one password check. The active mark is not read.
+ * right password then sets the count back to 0. Every refusal costs one password check. An account marked inactive is
+ * refused as an unknown address is: its count is not changed and no password is checked against it (the owner's decision
+ * on #163, decision 1, an approved change from legacy).
  */
 export async function signIn(
   db: Database,
@@ -43,11 +48,11 @@ export async function signIn(
   const attempt = await db.transaction().execute(async (trx) => {
     const row = await trx
       .selectFrom("accounts")
-      .select(["id", "name", "password_hash", "failed_logins", "last_failed_at"])
+      .select(["id", "name", "password_hash", "failed_logins", "last_failed_at", "active"])
       .where("email", "=", address)
       .forUpdate()
       .executeTakeFirst();
-    if (!row) return null;
+    if (!row || !row.active) return null;
     const judgement = judgeAttempt({ failedCount: row.failed_logins, lastFailedAt: toInstant(row.last_failed_at) }, now, limits);
     if (judgement.kind === "check") {
       await trx

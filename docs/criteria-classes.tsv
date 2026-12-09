@@ -31,8 +31,8 @@ S-01.01.06	4	convention	defect: open redirect (B-01); return only within the sit
 S-01.01.06	5	convention	defect: submitted booking lost after sign-in (B-05); navigation	convention	convention
 S-01.01.06	6	convention	defect: empty return address; navigation	convention	convention
 S-01.01.07	1	required	what is stored: the active mark	required	required
-S-01.01.07	2	required	who may sign in; doubt rule (permissions): keep, owner's table, Q-01	required	required
-S-01.01.07	3	required	who may do what; doubt rule: keep, owner's table, Q-01	required	required
+S-01.01.07	2	required	who may sign in; doubt rule (permissions): keep, owner's table, Q-01; the owner's answer on #163 (decision 1): an inactive account is refused at sign-in and its sessions end (approved change, docs/differences.md row 29)	required	required
+S-01.01.07	3	required	who may do what; doubt rule: keep, owner's table, Q-01; the owner's answer on #163 (decision 1): an inactive account is refused at sign-in and its sessions end (approved change, docs/differences.md row 29)	required	required
 S-01.01.08	1	convention	sessions and cookies	convention	convention
 S-01.01.08	2	convention	session lifetime mechanism; Q-06	convention	convention
 S-01.01.08	3	convention	how a protection works	convention	convention
@@ -85,7 +85,7 @@ S-04.01.02	3b	convention	doubt rule: page behaviour: nothing shows it	leave	gap
 S-04.01.02	4a	convention	rule 2: how the lockout count is kept	convention	convention
 S-04.01.02	4b	gap	rule 5: the team cannot see which accounts are locked (#113) (Fable reclassification at the briefing gate)	leave	gap
 S-04.01.03	1	required	what is stored: the active mark	required	required
-S-04.01.03	2	required	who may sign in and book; doubt rule: keep, owner's table, Q-01	required	required
+S-04.01.03	2	required	who may sign in and book; doubt rule: keep, owner's table, Q-01; the owner's answer on #163 (decision 1): an inactive account is refused at sign-in and its sessions end (approved change, docs/differences.md row 29)	required	required
 S-04.01.03	3	required	doubt rule: data: nothing deletes or disables an account	gap	3a required; 3b gap
 S-04.01.03	4	convention	defect: session of a removed account (B-19)	convention	convention
 S-04.01.04	1	required	the lockout duration is a value chosen	required	required
