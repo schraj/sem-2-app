@@ -1,9 +1,10 @@
-import { pino, type Logger } from "pino";
-import type { Config } from "../config.ts";
+import { HEALTH_PROBE, type Config } from "../config.ts";
 import { createDb, createPool, type Database } from "../db/index.ts";
 import { createClientLimit, type ClientLimit } from "./client-limit.ts";
 import { createFormTokens, type FormTokens } from "./form-tokens.ts";
-import { createMailer, type Mailer } from "./mail.ts";
+import { createHealth, serverProbes, type Health } from "./health.ts";
+import { createLogger, type Logger } from "./log.ts";
+import { createMailer, createRelayTransport, type Mailer } from "./mail.ts";
 import { createPasswordChecker, type PasswordChecker } from "./passwords.ts";
 import { createSessions, type Sessions } from "./sessions.ts";
 
@@ -15,6 +16,7 @@ export type Services = {
   passwords: PasswordChecker;
   sessions: Sessions;
   formTokens: FormTokens;
+  health: Health;
   /** The one mail transport, made from the configuration at start (DR-10). */
   mailer: Mailer;
   /** The per-client limit on failed sign-ins (A12, DR-12). */
@@ -22,7 +24,7 @@ export type Services = {
 };
 
 export function createServices(config: Config): Services {
-  const log = pino({ level: config.logLevel });
+  const log = createLogger(config.logLevel);
   // One pool: the query builder and the per-client limit share it, and closing the query builder ends it.
   const pool = createPool(config.databaseUrl);
   const db = createDb(pool);
@@ -35,6 +37,8 @@ export function createServices(config: Config): Services {
     passwords: createPasswordChecker(),
     sessions: createSessions(db, cookies),
     formTokens: createFormTokens(cookies),
+    // The probe has a transport of its own, made with the same options as the mail's (app/services/mail.ts).
+    health: createHealth(serverProbes(db, createRelayTransport(config.smtp, HEALTH_PROBE.timeLimitMs))),
     mailer: createMailer(config.smtp, log),
     clientLimit: createClientLimit(
       pool,

@@ -49,6 +49,16 @@ export const signUpFor = (title: string) => `Sign up for ${title}`;
 /** The name of the list's column of booking links, which shows no heading (as legacy's, `index.php:21`). */
 export const BOOKING_COLUMN = "Booking";
 
+/** Every page while the database cannot be reached (S-04.05.01 #1a, QR-11). */
+export const DATABASE_NOT_AVAILABLE = "Database not available. Please try again later.";
+export const NOT_AVAILABLE_TITLE = "Not available";
+
+/** The page for an address that names no page (S-01.03.06). */
+export const NOT_FOUND = { title: "Not found", text: "There is no page at this address." } as const;
+
+/** The page for any other unexpected error (S-04.05.02). */
+export const UNEXPECTED_ERROR = { title: "Something went wrong", text: "Please try again later." } as const;
+
 /** Booking refused: the account already holds a live booking on the seminar (S-02.02.04 #1a). */
 export const ALREADY_BOOKED = "You already have a place on this seminar.";
 
@@ -79,7 +89,10 @@ export const BOOK_BUTTON = "Sign up";
  */
 export const deadlineLine = (closeHour: number) => `Sign-up closes at ${closeHour}:00 the day before.`;
 
-/** The way back from the booking page once nothing more can be done there (legacy's, `signup.php:76,79`). */
+/**
+ * The way back to the list from a page where nothing more can be done: the booking page once refused (legacy's,
+ * `signup.php:76,79`), and a page that could not be shown.
+ */
 export const BACK_TO_LIST = "Back to the list";
 
 /** The line saying when and where a seminar takes place (S-02.02.02 #1a, #1b): "<full date> at <time>, <room>". */
@@ -103,7 +116,7 @@ export const cancelledMessage = (title: string) => `Your place at ${title} has b
 
 /**
  * A cancel link that names no booking, or a booking already cancelled or of a removed seminar (S-03.01.04 #1, #2): one
- * message, which does not say which case applied (S-03.01.04 #3).
+ * message, which does not say which case applied (S-03.01.04 #3). Also legacy's old cancel address (DR-13).
  */
 export const BOOKING_NOT_FOUND = "This booking could not be found, or it has already been cancelled.";
 

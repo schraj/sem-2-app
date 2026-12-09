@@ -1,73 +1,67 @@
-item: sem2-bbi.6
-title: "W6 Cancelling a booking by the mail's link"
+item: sem2-bbi.7
+title: "W7 Operations: health, failure and the log, not-found, old addresses"
 tier: full
 tier_reason: >-
-  Stored data and access: anyone holding a booking's link may cancel it without signing in (A5), so the key is the only
-  credential (DR-07: 256 bits, stored hashed); the cancellation sets a moment once and must hold under simultaneous
-  confirmations (QR-13); the owner's approved change (#12) refuses cancelling after the seminar's date. Touches
-  app/domain (the cancelling window, the wording), app/services (cancelling), app/routes (the cancel page), the new
-  target's driver, and moves the last pending spec files into e2e/specs. No migration.
-stories: [S-03.01.01, S-03.01.02, S-03.01.03, S-03.01.04, S-03.01.05, S-02.01.03, S-02.02.04, S-02.03.03]
-design: [A2, A5, A10, A15, A16, A17, A21]
+  Availability and what a failure shows and logs: the health check (A13, a commitment), the error and database-down
+  pages with the log (A15, a commitment), the not-found answer, and the old legacy addresses in one handler (A18, DR-13).
+  Touches server.ts (the old addresses, the health check, the error handling around the request handler), app/services
+  (health probes), app/root.tsx (the error pages), app/domain/wording.ts, and tests. No migration. The team's guide and
+  the seed comparison are a separate item (W8).
+stories: [S-01.03.06, S-04.05.01, S-04.05.02, S-04.05.03]
+design: [A11, A13, A15, A18, A21]
 design_approval: "#122"
 criteria:
   - id: AC1
     text: >-
-      A5: GET /bookings/<key>/cancel needs no sign-in and, for a key that names a live booking of a seminar not removed
-      whose date is not before the site's date, asks "Cancel the place for <name> at <title> on <full date> at <start
-      time>?" with the button "Yes, cancel my place", the name being the one copied onto the booking; opening the link
-      changes no booking; the page title follows the frame's rule; the loader returns only what the page shows
-      (S-03.01.01 #1, #2; S-03.01.02 #1, #2, #3; A16, A21).
+      A13, QR-12: GET /healthz needs no sign-in and answers 200 "ok" only when a real round trip to the database and one
+      to the mail relay, each within a time limit, succeeded within the last few seconds; otherwise 503 naming the failing
+      dependency and nothing more; at most one probe runs at a time and its result is reused for a few seconds, so
+      frequent calls cannot load the relay; the figures are set in the code's configuration, not by a request; the answer
+      carries the security headers (A11).
     tests:
-      - kind: unit
-        plan: Route rendering of the question; the wording.
       - kind: integration
-        plan: Opening the link signed out and signed in as someone else; nothing changes; the loader's data.
-      - kind: e2e
-        plan: e2e/specs/cancelling.spec.ts on both targets.
+        plan: The check with both up, the database down, the relay down (a port nothing listens on), a relay that never answers (the time limit), many calls at once (one probe), a call within the reuse time (no new probe); the headers.
     evidence: [test]
   - id: AC2
     text: >-
-      A5, QR-13: confirming cancels only when the key names a live booking of a seminar not removed and the site's date
-      (A2) is not later than the seminar's date: the cancellation moment is set once, nothing else changes, no mail is
-      sent, the place stops counting at once, and the page says "Your place at <title> has been cancelled. Thank you for
-      letting us know."; two simultaneous confirmations cancel once (S-03.01.03 #2, #3, #4a; S-02.01.03 #4a; S-02.02.04
-      #2).
+      A15, QR-11, QR-09: when the database cannot be reached, every page answers with status 503 and "Database not
+      available. Please try again later." and changes nothing; any other unexpected error answers with the generic error
+      page and status 500, commits nothing it had not committed, and is logged with its time, method and path; no log
+      line carries a password, a session identifier, a form token, a cancel key (in a path or a Referer) or a mail body
+      (S-04.05.01 #1a, #3, #4; S-04.05.02; S-04.05.03 #1).
     tests:
-      - kind: unit
-        plan: The window - the seminar's date today, tomorrow, yesterday, in the site's zone at the day's edges.
       - kind: integration
-        plan: The cancellation stored once; simultaneous confirmations; no mail; the booking kept with its moment.
-      - kind: e2e
-        plan: e2e/specs/cancelling.spec.ts, seminar-list.spec.ts and booking.spec.ts on both targets.
+        plan: The server started with an unreachable database - the list, sign-in and a post; an error thrown in a loader or action (a database error after opening) - status, page, log line; the log captured and searched for the secrets.
+      - kind: unit
+        plan: The error pages' rendering.
     evidence: [test]
   - id: AC3
     text: >-
-      A5, QR-23: every other case changes no booking and shows, on opening and on confirming alike, "This booking could
-      not be found, or it has already been cancelled." when the key is unknown or malformed, the booking cancelled or the
-      seminar removed, and otherwise (the seminar's date passed, approved change #12) "This seminar has already taken
-      place, so the place can no longer be cancelled."; a key is compared by its hash and never logged (S-03.01.04 #2, #3;
-      S-03.01.05 #1, #2 as changed by #12; A15).
+      S-01.03.06: an address that names no page answers 404 with the site's not-found page, with the frame and a link to
+      the list; the repository's files (README, schema, source, configuration) are never served (B-20); the root address
+      shows the list; the not-found page passes the accessibility scan.
     tests:
       - kind: integration
-        plan: Unknown, malformed, cancelled, removed, date passed - GET and POST alike, nothing changes; the log carries no key.
+        plan: Unknown addresses, /README.md, /package.json, /server.ts, /db/migrations/0001_schema.ts, /.env - 404 with no file content.
       - kind: e2e
-        plan: e2e/specs/cancelling.spec.ts's S-03.01.04 and QR-13a on both targets; the date-passed case is held on the new side only (no page of legacy can reach a booking of a past seminar with its link).
+        plan: e2e/checks over the not-found page.
     evidence: [test]
   - id: AC4
     text: >-
-      The last pending spec files (booking, confirmation-mail, seminar-list, cancelling) move into e2e/specs with their
-      allow-list entries removed, and pass on the new target; the B-09 exception names its test at its new place; the
-      cancel page passes the accessibility scan and the stylesheet check in its states (question, cancelled, not found).
+      A18, QR-27, DR-13: one handler in front of the pages answers legacy's addresses: /index.php to / and /login.php to
+      /sign-in (permanent redirects; a next given to the old sign-in passed on only if it is a path of this application);
+      /signup.php?id=N and /logout.php to the list, without signing anyone out; /cancel.php?id=N 404 with "This booking
+      could not be found, or it has already been cancelled."; any other address with a file extension is not found; no
+      page's address carries a file extension.
     tests:
-      - kind: e2e
-        plan: The whole suite on the new target, the legacy job on this pull request; e2e/checks over the cancel page's states.
+      - kind: integration
+        plan: Each old address, signed in and not; next on the old sign-in (a path, another site); the route list has no extension.
     evidence: [test]
 out_of_scope:
-  - The old address /cancel.php (W7).
-  - A mail on cancelling (S-03.01.03 #3 - none is sent, as legacy).
+  - docs/team-guide.md and its statements' tests, and the comparison of the two seeds (W8).
+  - The cancel page itself (W6); the old cancel address only answers not-found.
 rollback: >-
-  Revert the squashed commit: the cancel link answers not found again. Cancellations made stay (cancelled_at set), which
-  the previous version reads as cancelled already (the places count and one-place rule exclude them).
+  Revert the squashed commit: the old addresses fall to React Router's not-found answer, /healthz disappears and errors
+  fall back to the framework's default boundary. No data changes.
 data_checks:
-  - A booking's cancellation moment is set at most once and never cleared; no booking is deleted.
+  - No request answered by an error commits anything; the integration tests count the rows before and after.
