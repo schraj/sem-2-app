@@ -61,12 +61,14 @@ export async function signIn(
   }
   if (!(await passwords.check(password, attempt.row.password_hash))) return refused;
 
-  const { ifRight } = attempt.judgement;
+  const { ifRight, ifWrong } = attempt.judgement;
   const before = ifRight.lastFailedAt?.toString() ?? null;
   await db
     .updateTable("accounts")
     .set({
-      failed_logins: ifRight.failedCount,
+      // This attempt was counted as wrong before its check; taking back exactly that count leaves any wrong password
+      // counted by another attempt meanwhile, as if the attempts had been judged one after another (A3). With none, 0.
+      failed_logins: sql`GREATEST(failed_logins - ${ifWrong.failedCount}, ${ifRight.failedCount})`,
       last_login_at: now.toString(),
       // The moment this attempt was counted under is put back, unless a later attempt has counted since.
       last_failed_at: sql`CASE WHEN last_failed_at = ${now.toString()}::timestamptz THEN ${before}::timestamptz ELSE last_failed_at END`,

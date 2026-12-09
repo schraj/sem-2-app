@@ -172,6 +172,28 @@ describe("A3: refusals and the lockout (AC2)", () => {
     expect((await signIn(app, strict, passwords, { address: "li.wei@example.org", password: "quantum7" }, T0.add({ minutes: 1 }))).signedIn).toBe(true);
   });
 
+  it("A3: a wrong password counted while a right one is being checked is kept: the attempts are judged one after another", async () => {
+    const id = await addAccount("pair@example.org", "right-one");
+    const real = createPasswordChecker();
+    let inner: Promise<unknown> | null = null;
+    // While the right password is being checked, a wrong one arrives and is counted.
+    const checker: PasswordChecker = {
+      check: async (typed, hash) => {
+        if (typed === "right-one" && inner === null) {
+          inner = signIn(app, limits, real, { address: "pair@example.org", password: "wrong-one" }, T0.add({ seconds: 1 }));
+          await inner;
+        }
+        return real.check(typed, hash);
+      },
+      spendOneCheck: real.spendOneCheck,
+    };
+    const result = await signIn(app, limits, checker, { address: "pair@example.org", password: "right-one" }, T0);
+    expect(result.signedIn).toBe(true);
+    const row = await accountRow(id);
+    expect(row.failed_logins).toBe(1);
+    expect(row.last_failed_at).not.toBeNull();
+  });
+
   it("A3: simultaneous wrong passwords on one account: the count equals the attempts and none past the limit is checked", async () => {
     const id = await addAccount("sarah.jones@example.org", "Spring2019");
     const c = countingChecker();
