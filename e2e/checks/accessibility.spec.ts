@@ -13,8 +13,8 @@ test('the scan has pages to scan', () => {
 });
 
 for (const p of pages) {
-  // The title is `accessibility[<page>]`, so that a contract can cite the scan by its base name, `accessibility`.
-  test(`accessibility[${p.name}]`, async ({ page, driver }) => {
+  // The title is `QR-24: accessibility[<page>]`, so that a contract can cite the scan by its base name.
+  test(`QR-24: accessibility[${p.name}]`, async ({ page, driver }) => {
     if (p.as) await driver.loginAs(p.as);
     if (p.open) await p.open(page, driver);
     else if (p.path) await page.goto(p.path);

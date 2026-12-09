@@ -35,7 +35,7 @@ it.each([
   ["an address with no page", "/no-such-page"],
   ["a framework data address", "/_.data"],
   ["a static file", "STYLESHEET"],
-])("A11: the security headers[%s]", async (_, path) => {
+])("A11: QR-18: the security headers[%s]", async (_, path) => {
   const post = path.startsWith("POST ");
   const where = post ? path.slice(5) : path === "STYLESHEET" ? await stylesheetPath() : path;
   const res = await fetch(`${server.url}${where}`, { redirect: "manual", method: post ? "POST" : "GET" });

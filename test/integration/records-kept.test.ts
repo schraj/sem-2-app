@@ -48,7 +48,7 @@ describe("A7: records are kept (the application's database role and the booking 
     await expect(app.deleteFrom("accounts").where("id", "=", accountId).execute()).rejects.toThrow(/permission denied/);
   });
 
-  it("A7: a booking is cancelled once, and changes in no other way", async () => {
+  it("A7: QR-07: a booking is cancelled once, and changes in no other way", async () => {
     const { accountId, seminarId } = await accountAndSeminar("kept2@example.org");
     const booking = await app
       .insertInto("bookings")

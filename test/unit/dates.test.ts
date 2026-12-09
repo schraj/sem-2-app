@@ -5,26 +5,26 @@ const at = (iso: string) => Temporal.Instant.from(iso);
 const day = (iso: string) => Temporal.PlainDate.from(iso);
 
 describe("A2: today, in the site's time zone", () => {
-  it("A2: S-02.01.01 #1: in winter London is on UTC, so the day turns at midnight UTC", () => {
+  it("A2: QR-06: S-02.01.01 #1: in winter London is on UTC, so the day turns at midnight UTC", () => {
     expect(todayAt(at("2026-12-08T23:59:59Z"), "Europe/London").toString()).toBe("2026-12-08");
     expect(todayAt(at("2026-12-09T00:00:00Z"), "Europe/London").toString()).toBe("2026-12-09");
   });
-  it("A2: S-02.01.01 #1: at 23:30 UTC in summer it is already the next day in London", () => {
+  it("A2: QR-06: S-02.01.01 #1: at 23:30 UTC in summer it is already the next day in London", () => {
     expect(todayAt(at("2026-07-14T22:59:59Z"), "Europe/London").toString()).toBe("2026-07-14");
     expect(todayAt(at("2026-07-14T23:30:00Z"), "Europe/London").toString()).toBe("2026-07-15");
   });
-  it("A2: S-02.01.01 #1: on the day the clocks go forward (29 March 2026) the day ends at 23:00 UTC", () => {
+  it("A2: QR-06: S-02.01.01 #1: on the day the clocks go forward (29 March 2026) the day ends at 23:00 UTC", () => {
     expect(todayAt(at("2026-03-28T23:30:00Z"), "Europe/London").toString()).toBe("2026-03-28");
     expect(todayAt(at("2026-03-29T22:59:59Z"), "Europe/London").toString()).toBe("2026-03-29");
     expect(todayAt(at("2026-03-29T23:00:00Z"), "Europe/London").toString()).toBe("2026-03-30");
   });
-  it("A2: S-02.01.01 #1: on the day the clocks go back (25 October 2026) the day starts at 23:00 UTC the evening before and ends at midnight UTC", () => {
+  it("A2: QR-06: S-02.01.01 #1: on the day the clocks go back (25 October 2026) the day starts at 23:00 UTC the evening before and ends at midnight UTC", () => {
     expect(todayAt(at("2026-10-24T22:59:59Z"), "Europe/London").toString()).toBe("2026-10-24");
     expect(todayAt(at("2026-10-24T23:00:00Z"), "Europe/London").toString()).toBe("2026-10-25");
     expect(todayAt(at("2026-10-25T23:59:59Z"), "Europe/London").toString()).toBe("2026-10-25");
     expect(todayAt(at("2026-10-26T00:00:00Z"), "Europe/London").toString()).toBe("2026-10-26");
   });
-  it("A2: the timezone setting decides the day, whatever the server's zone", () => {
+  it("A2: QR-06: the timezone setting decides the day, whatever the server's zone", () => {
     expect(todayAt(at("2026-12-09T03:00:00Z"), "America/New_York").toString()).toBe("2026-12-08");
     expect(todayAt(at("2026-12-08T15:30:00Z"), "Pacific/Auckland").toString()).toBe("2026-12-09");
     expect(todayAt(at("2026-12-08T23:30:00Z"), "UTC").toString()).toBe("2026-12-08");

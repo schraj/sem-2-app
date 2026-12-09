@@ -291,7 +291,7 @@ it.each(Object.keys(CASES))("A5: S-03.01.04 #1, #2, #3, S-03.01.05 #2: every oth
 });
 
 describe("A10: the cancel form", () => {
-  it("A10: S-03.01.01 #5: a confirmation without its form token, or from another origin, cancels nothing", async () => {
+  it("A10: QR-20: S-03.01.01 #5: a confirmation without its form token, or from another origin, cancels nothing", async () => {
     const s = await addSeminar();
     const booking = await addBooking(s.id, await addAccount());
     const b = new Browser(server.url);

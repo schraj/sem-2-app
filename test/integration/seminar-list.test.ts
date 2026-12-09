@@ -168,7 +168,7 @@ describe("A21, A2: the list's loader", () => {
     ]);
   });
 
-  it("A2: S-02.01.01 #1: today is taken in the zone of the timezone setting", async () => {
+  it("A2: QR-06: S-02.01.01 #1: today is taken in the zone of the timezone setting", async () => {
     await addSeminar({ title: "14 July", seminar_date: "2026-07-14" });
     await addSeminar({ title: "15 July", seminar_date: "2026-07-15" });
     // 23:30 UTC on 14 July is 00:30 on 15 July in London.
