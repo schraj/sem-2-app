@@ -70,6 +70,8 @@ export class NewDriver implements Driver {
     });
   }
 
+  // The message's own words. The label shown before them ("Error:", "Success:") belongs to the new look, which says in
+  // words what legacy said by colour (docs/differences.md row 3); it is not part of the message.
   async readMessages(): Promise<string[]> {
     return this.page.evaluate(() =>
       Array.from(document.querySelectorAll('main [data-message-text]')).map((m) =>

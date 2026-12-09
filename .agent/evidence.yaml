@@ -27,6 +27,9 @@ criteria:
       - test: "test/integration/sign-in.test.ts::A3: a wrong password is refused at the cost of one check, counted, with its moment recorded"
       - test: "test/integration/sign-in.test.ts::A3: QR-01: 15 minutes after the last wrong password the right password signs in again"
       - test: "test/integration/sign-in.test.ts::A3: a wrong password older than the window starts the count again at 1"
+      - test: "test/integration/sign-in.test.ts::A3: QR-01: the fifth wrong password locks the account; the right password is then refused unchecked, and not counted"
+      - test: "test/integration/sign-in.test.ts::A3: the configured figures decide the lockout"
+      - test: "test/integration/sign-in.test.ts::A3: a wrong password counted while a right one is being checked is kept: the attempts are judged one after another"
       - test: "test/integration/sign-in.test.ts::A3: simultaneous wrong passwords on one account: the count equals the attempts and none past the limit is checked"
       - test: "test/integration/sign-in.test.ts::A3: QR-08b: a sign-in records nothing but the account's counters and moments"
       - test: "test/unit/wording.test.ts::S-01.01.03 #1: one refusal for every case"
@@ -50,9 +53,11 @@ criteria:
       - test: "test/integration/forms.test.ts::A9: QR-22: next=https://example.com/ lands on the list after signing in"
       - test: "test/integration/forms.test.ts::A9: S-01.01.06 #2: after signing in the person lands on the return page, path and query"
       - test: "test/integration/forms.test.ts::A9: S-01.01.06 #3: the return address is kept across a refused attempt"
-      - test: "test/integration/forms.test.ts::A9: every page in the declared list is a route of the application"
-      - test: "test/integration/forms.test.ts::A9: every page in the declared list sends a visitor to sign in, by GET and by POST, before any other work"
+      - test: "test/integration/forms.test.ts::A9: a declared page without a session is sent to sign in with its path and query, and does no other work"
+      - test: "test/integration/forms.test.ts::A9: a post to a declared page without a session is sent to sign in before the token is checked"
       - test: "test/integration/forms.test.ts::A9: a declared page with a live session is shown"
+      - test: "test/integration/forms.test.ts::A9: QR-22: an address on another site, with a path this site also has, lands on the list"
+      - note: "The two tests over the declared list (every page in it is a route; each sends a visitor to sign in) run over an empty list until W4 declares the booking page; they are cited in W4's contract, not here."
   - id: AC5
     evidence:
       - test: "test/integration/forms.test.ts::A10: every route with an action is listed for the token checks"

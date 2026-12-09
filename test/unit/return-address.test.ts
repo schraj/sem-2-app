@@ -12,6 +12,7 @@ it.each([
   ["a fragment is dropped", "/seminars/3/book#top", "/seminars/3/book"],
   ["an absolute address on this site", "https://seminars.example.org/seminars/3/book?a=b", "/seminars/3/book?a=b"],
   ["an absolute address on another site", "https://example.com/", "/"],
+  ["an address on another site with a path of this one", "https://example.com/seminars/3/book?x=1", "/"],
   ["this host over another scheme", "http://seminars.example.org/", "/"],
   ["this host on another port", "https://seminars.example.org:8443/", "/"],
   ["a protocol-relative address", "//example.com/x", "/"],
