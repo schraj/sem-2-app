@@ -323,3 +323,27 @@ describe("A12: the client through the configured proxy hops (AC3)", () => {
     ]);
   });
 });
+
+// The figures in the service tests above are given to the limit directly; this starts the server with figures other
+// than the defaults, so that only the configured values, carried to the limit when the server starts, give the answer.
+describe("A12: QR-14: the configured per-client figures, through the sign-in page", () => {
+  let server: RunningServer;
+  afterEach(async () => {
+    await server?.stop();
+  });
+
+  it("A12: QR-14: with CLIENT_MAX_FAILURES 2 and CLIENT_WINDOW_MINUTES 7, the third attempt is refused and the window ends 7 minutes after the first", async () => {
+    server = await startServer({ CLIENT_MAX_FAILURES: "2", CLIENT_WINDOW_MINUTES: "7" });
+    const first = Date.now();
+    for (let i = 0; i < 2; i++) expect((await new Browser(server.url).signIn(ANNA, "wrong")).status).toBe(200);
+    expect((await new Browser(server.url).signIn(ANNA, PASSWORD)).status).toBe(429);
+    const rows = await limitRows();
+    expect(rows).toHaveLength(1);
+    const windowMs = Number(rows[0]!.expire) - first;
+    expect(windowMs).toBeGreaterThan(7 * 60_000 - 10_000);
+    expect(windowMs).toBeLessThanOrEqual(7 * 60_000 + 1_000);
+    // When the window has ended the client may try again.
+    await owner.updateTable("signin_client_limit").set({ expire: Date.now() - 1_000 }).execute();
+    expect((await new Browser(server.url).signIn(ANNA, PASSWORD)).status).toBe(303);
+  });
+});

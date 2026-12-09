@@ -561,3 +561,45 @@ describe("A14: the test-only route that stores bookings", () => {
     }
   });
 });
+
+// The closing hour is 17 in every other test here, the default; these start the server with another, so that only
+// the configured value, carried by the booking page to the rule, gives the answer expected.
+describe("A19: QR-02: the configured closing hour, through the booking page", () => {
+  /** A fixed-offset zone in which it is now between 10:00 and 11:00. */
+  function zoneAtTen(): string {
+    const utcHour = Temporal.Now.instant().toZonedDateTimeISO("UTC").hour;
+    let offset = (((10 - utcHour) % 24) + 24) % 24;
+    if (offset > 14) offset -= 24;
+    return offset === 0 ? "Etc/GMT" : offset > 0 ? `Etc/GMT-${offset}` : `Etc/GMT+${-offset}`;
+  }
+
+  it("A19: QR-02: S-02.02.03 #1, #4: with BOOKING_CLOSE_HOUR 10, a seminar tomorrow is closed at 10:00 today; with 11 it is still open", async () => {
+    const zone = zoneAtTen();
+    const zoneBefore = await owner.selectFrom("settings").select("value").where("name", "=", "timezone").executeTakeFirstOrThrow();
+    await owner.updateTable("settings").set({ value: zone }).where("name", "=", "timezone").execute();
+    try {
+      expect(Temporal.Now.instant().toZonedDateTimeISO(zone).hour).toBe(10);
+      const tomorrow = todayAt(Temporal.Now.instant(), zone).add({ days: 1 }).toString();
+      for (const [hour, open] of [["10", false], ["11", true]] as const) {
+        const server = await startServer({ BOOKING_CLOSE_HOUR: hour });
+        try {
+          const s = await addSeminar({ seminar_date: tomorrow });
+          const p = await addAccount();
+          const b = new Browser(server.url);
+          await b.signIn(p.address, PASSWORD);
+          const page = await b.open(`/seminars/${s.id}/book`);
+          // Open, the page names the configured hour; closed, it says so instead of offering the form.
+          expect(messageText(page.html)).toEqual(open ? [] : ["Sign-up for this seminar has closed."]);
+          if (open) expect(page.html).toContain(`Sign-up closes at ${hour}:00 the day before.`);
+          const reply = await b.post(`/seminars/${s.id}/book`, { dietary: "" });
+          expect(messageText(reply.html)).toEqual(open ? [bookedMailSent(p.address)] : ["Sign-up for this seminar has closed."]);
+          expect(await liveOn(s.id)).toBe(open ? 1 : 0);
+        } finally {
+          await server.stop();
+        }
+      }
+    } finally {
+      await owner.updateTable("settings").set({ value: zoneBefore.value }).where("name", "=", "timezone").execute();
+    }
+  });
+});

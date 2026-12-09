@@ -1,14 +1,18 @@
-contract: sem2-6qh
+contract: sem2-z22
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/server.test.ts::A15: a port another process holds stops the server with an error, not a clean exit that claims it is listening"
-  - note: The test failed first with exit 0 (Express 5 passes the EADDRINUSE error to the listen callback, node_modules/express/lib/application.js:601-604), before server.ts checked it.
+  - test: "test/integration/sign-in.test.ts::A3: QR-01: S-01.01.04 #2: with SIGNIN_MAX_FAILURES 3, two wrong passwords do not lock and the third does"
+  - test: "test/integration/sign-in.test.ts::A3: QR-01: S-01.01.04 #2: with SIGNIN_LOCK_MINUTES 7, the account is locked until 7 minutes after the last wrong password"
+  - note: >-
+      Both failed first on the reviewer's mutants of app/routes/sign-in.tsx, built and run locally: lockMinutes 1
+      failed the second; maxFailures + 1 failed both. Before these, every lockout test called the service with its own
+      figures (finding #143).
 - id: AC2
   evidence:
-  - test: "test/integration/server.test.ts::A15: a port another process holds stops the server with an error, not a clean exit that claims it is listening"
-  - artifact: .agent/artifacts/integration-five-runs.txt
-  - note: >-
-      Before: 3 failures in about 20 local runs of the integration suite or the health file (ledger sem2-6qh), each a
-      server that stopped with exit 0 just after logging "listening". After: five whole runs of the integration suite
-      in a row, 237 passed each.
+  - test: "test/integration/client-limit.test.ts::A12: QR-14: with CLIENT_MAX_FAILURES 2 and CLIENT_WINDOW_MINUTES 7, the third attempt is refused and the window ends 7 minutes after the first"
+  - note: Failed first on the mutant windowSeconds = clientWindowMinutes × 6 in app/services/index.ts (finding #152).
+- id: AC3
+  evidence:
+  - test: "test/integration/booking.test.ts::A19: QR-02: S-02.02.03 #1, #4: with BOOKING_CLOSE_HOUR 10, a seminar tomorrow is closed at 10:00 today; with 11 it is still open"
+  - note: Failed first with 17 written in place of the configured hour in app/routes/book.tsx, and again in app/services/bookings.ts.

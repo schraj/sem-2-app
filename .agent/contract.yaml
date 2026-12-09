@@ -1,29 +1,38 @@
-item: sem2-6qh
-title: "A server whose port is taken stops with an error, and the integration tests' servers find a free port"
+item: sem2-z22
+title: "The configured lockout, per-client and closing-hour figures are tested through the running server"
 tier: light
 tier_reason: >-
-  One defect in server.ts and the test helper it showed up in. Express 5 passes a failure to listen (EADDRINUSE) to the
-  listen callback, so server.ts logged "listening" and then ended with exit 0 without serving: it now logs the error
-  and exits 1 (A15: a failure is logged, never hidden). The integration tests' startServer chose a port that another
-  file's server could take first, which made test/integration/health.test.ts fail now and then; it now chooses again
-  when the server names EADDRINUSE. Touches server.ts (the listen callback) and test/integration only.
-stories: []
-design: [A15]
+  Review findings #143 (high) and #152 (medium), one class of fault: a figure the organisation sets in the
+  configuration reaches its rule only through the running server (the sign-in page, the services made at start, the
+  booking page and its action), and every test of the rule gave it the figures itself, so a change to the wiring
+  passed every test. Tests only: test/integration/sign-in.test.ts, client-limit.test.ts and booking.test.ts start the
+  server with figures other than the defaults. No application code changes.
+stories: [S-01.01.04, S-02.02.03]
+design: [A3, A12, A19]
 criteria:
   - id: AC1
     text: >-
-      A15: when the port is taken, the server logs an error naming EADDRINUSE and ends with exit status 1; it never
-      logs that it is listening.
+      A3: QR-01: the sign-in page locks an account after the configured number of wrong passwords, not the default,
+      and keeps it locked for the configured minutes after the last one.
     tests:
       - kind: integration
-        plan: test/integration/server.test.ts holds the port with another listener and starts the server on it; failed first with exit 0.
+        plan: >-
+          Server started with SIGNIN_MAX_FAILURES 3 and SIGNIN_LOCK_MINUTES 7; failed first on the reviewer's two
+          mutants of app/routes/sign-in.tsx (lockMinutes 1; maxFailures + 1).
     evidence: [test]
   - id: AC2
     text: >-
-      The integration tests start their servers without failing when another file's server takes the port first.
+      A12: QR-14: the per-client limit uses the configured number of failures and the configured window, in minutes.
     tests:
       - kind: integration
-        plan: The whole integration suite run five times in a row locally, where the health file failed about one run in seven before.
-    evidence: [test, artifact]
+        plan: Server started with CLIENT_MAX_FAILURES 2 and CLIENT_WINDOW_MINUTES 7; failed first on the mutant × 6 in app/services/index.ts.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      A19: QR-02: the booking page and its action close at the configured hour on the day before, not at 17:00.
+    tests:
+      - kind: integration
+        plan: Servers started with BOOKING_CLOSE_HOUR 10 and 11 in a zone where it is 10:xx; failed first on 17 written into book.tsx, and into bookings.ts.
+    evidence: [test]
 out_of_scope:
-  - Any other start-up failure; configuration errors already stop the server with exit 1 (A19 tests).
+  - Figures already tested through the server (TRUST_PROXY, SMTP_REQUIRE_TLS and SMTP_REQUIRE_AUTH, APP_ENV, SITE_URL for links, cookies and the return address).
