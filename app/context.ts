@@ -25,3 +25,9 @@ export type RequestState = {
 };
 
 export const requestContext = createContext<RequestState>();
+
+/**
+ * Why the not-found page is shown, when the old-address handler (app/old-addresses.ts) has said: "booking not found"
+ * for legacy's old cancel address; otherwise null, the plain not-found page.
+ */
+export const notFoundContext = createContext<"booking not found" | null>(null);

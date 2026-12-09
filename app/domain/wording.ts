@@ -45,3 +45,19 @@ export const SIGN_UP_LINK = "Sign up";
 export const signUpFor = (title: string) => `Sign up for ${title}`;
 /** The name of the list's column of booking links, which shows no heading (as legacy's, `index.php:21`). */
 export const BOOKING_COLUMN = "Booking";
+
+/** A cancel link that names no booking, or one already cancelled or removed (S-03.01.04 #1); also legacy's old cancel address (DR-13). */
+export const BOOKING_NOT_FOUND = "This booking could not be found, or it has already been cancelled.";
+
+/** Every page while the database cannot be reached (S-04.05.01 #1a, QR-11). */
+export const DATABASE_NOT_AVAILABLE = "Database not available. Please try again later.";
+export const NOT_AVAILABLE_TITLE = "Not available";
+
+/** The page for an address that names no page (S-01.03.06). */
+export const NOT_FOUND = { title: "Not found", text: "There is no page at this address." } as const;
+
+/** The page for any other unexpected error (S-04.05.02). */
+export const UNEXPECTED_ERROR = { title: "Something went wrong", text: "Please try again later." } as const;
+
+/** The way back to the list from a page that could not be shown. */
+export const BACK_TO_LIST = "Back to the seminar list";
