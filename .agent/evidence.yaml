@@ -1,37 +1,15 @@
-contract: sem2-bbi.8
+contract: sem2-0jm
 criteria:
   - id: AC1
     evidence:
-      - test: "test/integration/team-guide.test.ts::DR-08: every session of the owner role starts with statement logging off even when the database logs everything; the owner cannot switch it on; the guide's start block shows it"
-      - test: "test/integration/team-guide.test.ts::DR-08: the guide's start block shows logging_off false when statement logging is on"
-      - test: "test/integration/team-guide.test.ts::A2: S-04.03.03 #2: the guide's start block shows times in the timezone setting's zone, or in Europe/London when it is missing or unknown"
-      - test: "test/integration/team-guide.test.ts::the guide's questions and statements: each statement uses exactly the answers its questions ask for, and holds no psql command"
-      - test: "test/integration/team-guide.test.ts::DR-08: the guide's create and reset statements store the password with the one statement DR-08 gives"
-      - test: "test/integration/team-guide.test.ts::A3: DR-08: S-04.01.01 #1a, #2, #4: an account created by the guide's statement is active with no wrong passwords, signs in, and its name is shown and copied onto a booking"
-      - test: "test/integration/team-guide.test.ts::DR-08: S-04.01.01 #2, S-04.01.05 #1a: answers holding quotes and backslashes are stored exactly as typed: the name, and passwords that sign in"
-      - test: "test/integration/team-guide.test.ts::S-04.01.01 #2: a department left empty is stored as none"
-      - test: "test/integration/team-guide.test.ts::DR-04: an address typed with capitals or spaces at either end is refused, and so is a second account with the same address"
-      - test: "test/integration/team-guide.test.ts::A8: S-04.01.05 #1a, #2: a password reset by the guide's statement applies at the next sign-in, and a browser already signed in stays signed in"
-      - test: "test/integration/team-guide.test.ts::A3: S-04.01.03 #1, #2: an account marked inactive by the guide's statement is stored inactive, and still signs in and books"
-      - test: "test/integration/team-guide.test.ts::A3: S-04.01.04 #2: the guide's unlock sets the count of wrong passwords to 0 and lets a locked-out account in at once"
-      - test: "test/integration/team-guide.test.ts::S-04.02.01 #1a, #2: a seminar added by the guide's statement shows on the next page load, with 20 places when none is given"
-      - test: "test/integration/team-guide.test.ts::S-04.02.02 #1a: a change made by the guide's statement shows on the next page load, what is left empty is kept, and a wrong number changes nothing"
-      - test: "test/integration/team-guide.test.ts::A7: A5: S-04.02.02 #1a, #3a, #4: a removed seminar is not listed, its bookings are kept, and their cancel links answer not found"
-      - test: "test/integration/team-guide.test.ts::S-04.02.03 #1a, #3: the guide's bookings query gives who booked with their dietary needs, and the cancelled bookings with their moments"
-      - test: "test/integration/team-guide.test.ts::A2: S-04.03.01 #1: a setting changed by the guide's statement shows on the next page load"
-      - note: >-
-          Checked once in a real psql 17.12 (postgres:17 image, through a pseudo-terminal with bracketed paste, as the
-          owner on localhost:55433, database seminars_w8): the start block pasted showed logging_off t and Europe/London;
-          the "Create an account" questions pasted, each answered (a name and a password holding a quote and a
-          backslash, the department left empty), then the statement pasted: INSERT 0 1, the name stored exactly, the
-          department none, a $2a$12$ hash that bcryptjs checks against the password's SHA-256.
+      - test: "e2e/checks/keyboard.spec.ts::QR-24: signing in, booking a place and signing out can be done from the keyboard alone"
+      - test: "e2e/checks/keyboard.spec.ts::QR-24: cancelling a booking by the link in its mail can be done from the keyboard alone"
+      - artifact: .agent/artifacts/s9-checks.xml
   - id: AC2
     evidence:
-      - test: "test/integration/team-guide.test.ts::A6: S-04.01.04 #4a: no mail is sent on a lockout or on the guide's unlock"
-      - test: "test/integration/team-guide.test.ts::A6: S-04.02.02 #2: no mail is sent when the guide's statements change or remove a seminar"
-      - test: "test/integration/team-guide.test.ts::A7: S-04.01.03 #3a, S-04.02.02 #3a: no statement in the guide deletes or empties a record, and a seminar or account with bookings cannot be deleted"
-      - test: "test/integration/records-kept.test.ts::A7: the application's role cannot delete an account, a seminar or a booking"
+      - artifact: docs/trace.md
+      - note: "Generated with node scripts/trace.mjs from the JUnit reports of one whole local run on this branch (unit and integration, routes, the new target's suite, the checks): 22 statements, 27 quality requirements, 401 test cases, none without a test; QR-10 is classed gap. The bite column is empty until the reviewer's bite checks (stage 9.3) fill docs/bite-checks.tsv; the trace is generated again then."
   - id: AC3
     evidence:
-      - test: "test/integration/seed.test.ts::DR-15: S-04.04.02 #1, #2, #3, #4: the test seed, loaded into an empty database, holds legacy's settings, people, seminars and bookings, row by row"
-      - test: "test/integration/seed.test.ts::QR-17: A14: S-04.04.02 #1: the reference-data script creates legacy's five settings and no account, seminar or booking"
+      - artifact: docs/ci-cost.md
+      - note: "node scripts/ci-minutes.mjs --until 2026-12-09T04:14:00Z (154 runs, 587 runner minutes) and node ci/red-main-report.mjs (14 whole-suite runs of main, 0 red spells)."

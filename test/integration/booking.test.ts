@@ -221,7 +221,7 @@ describe("A21: the booking page's loader", () => {
     expect(JSON.stringify(data)).not.toMatch(/Secret dietary|Person/);
   });
 
-  it("A2: S-02.02.03 #1: the loader says closed from 17:00 on the day before, in the site's zone", async () => {
+  it("A2: QR-02: QR-06: S-02.02.03 #1: the loader says closed from 17:00 on the day before, in the site's zone", async () => {
     const s = await addSeminar({ seminar_date: "2026-12-09" });
     // 12:00 UTC on 8 December is before 17:00 in London: open; in Tokyo it is 21:00: closed.
     expect((await runLoader(String(s.id), { id: 1, name: "A" })).open).toBe(true);

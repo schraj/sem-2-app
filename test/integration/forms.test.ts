@@ -97,7 +97,7 @@ describe("A10: every form post carries the token", () => {
 });
 
 // A10: over every route with an action. Top-level, so its cases are cited by their base name.
-it.each(Object.keys(POSTS))("A10: a post without its token changes nothing and shows the page again with a fresh token[%s]", async (id) => {
+it.each(Object.keys(POSTS))("A10: QR-20: a post without its token changes nothing and shows the page again with a fresh token[%s]", async (id) => {
   const { path: where, fields } = POSTS[id]!;
   const b = new Browser(server.url);
   await b.signIn(ANNA, "bergen22");
@@ -121,7 +121,7 @@ it.each(Object.keys(POSTS))("A10: a post without its token changes nothing and s
   expect(await snapshot()).not.toEqual(before);
 });
 
-it.each(Object.keys(POSTS))("A10: a post with another token cookie's token changes nothing[%s]", async (id) => {
+it.each(Object.keys(POSTS))("A10: QR-20: a post with another token cookie's token changes nothing[%s]", async (id) => {
   const { path: where, fields } = POSTS[id]!;
   const victim = new Browser(server.url);
   await victim.signIn(ANNA, "bergen22");

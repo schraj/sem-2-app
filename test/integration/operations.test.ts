@@ -98,7 +98,7 @@ it.each([
   ["the old cancel address", "up", "/cancel.php?id=1"],
   ["the database-not-available page", "down", "/"],
   ["the error page", "up", "ERROR"],
-])("A11: the security headers on operations' answers[%s]", async (_, which, path) => {
+])("A11: QR-18: the security headers on operations' answers[%s]", async (_, which, path) => {
   const server = which === "up" ? up : down;
   const get = (p: string) => fetch(`${server.url}${p}`, { redirect: "manual" });
   const res = path === "ERROR" ? await withoutPrivilege("SELECT", "seminars", () => get("/")) : await get(path);

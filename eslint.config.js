@@ -60,6 +60,8 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
+  // The maintainers' scripts (trace, CI minutes) are plain Node modules.
+  { files: ["scripts/**/*.mjs"], languageOptions: { globals: { process: "readonly", console: "readonly" } } },
   { files: ["app/**/*.{ts,tsx}"], rules: dateWritingRules },
   {
     files: ["app/domain/**/*.ts"],

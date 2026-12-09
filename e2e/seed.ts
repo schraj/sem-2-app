@@ -61,6 +61,8 @@
 // | checks/pages.ts (after the suite, new target only) | booking, booked | Anna Berg × Copyright for Teaching, Open Access Publishing | books (one each check); the suite no longer reads them |
 // | checks/pages.ts (after the suite, new target only) | cancel, question | Jamal Reid × Statistics Refresher, Open Access Publishing | books (one each check) and opens the link: the booking stays live |
 // | checks/pages.ts (after the suite, new target only) | cancel, cancelled; cancel, not found | Jamal Reid × Copyright for Teaching | books and cancels by the mail's link (each check, each state); not found opens the cancelled link again |
+// | checks/keyboard.spec.ts (after the suite, new target only) | QR-24 booking walk | Fiona Grant × Copyright for Teaching | books from the keyboard and leaves it live; nothing later reads it |
+// | checks/keyboard.spec.ts (after the suite, new target only) | QR-24 cancelling walk | Jamal Reid × Copyright for Teaching | books and cancels by the mail's link, as the checks above |
 //
 // Over capacity: givenSeminarOverCapacity(Ethics in Fieldwork, Helen Cho) is called by four tests. The B-09 test in
 // booking.spec.ts (S-02.02.05 #1b, #2) runs before all of them: its file sorts before every other file that uses the
