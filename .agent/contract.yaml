@@ -1,63 +1,17 @@
-item: sem2-bbi.3
-title: "W3 The seminar list: which seminars, in what order, their details, places left or Full"
-tier: standard
+item: sem2-bbi.2
+title: "Gate: the suite's application raises the per-client sign-in limit (before W2 builds the limit)"
+tier: light
 tier_reason: >-
-  A read-only page open to everyone (no account, no form, nothing stored): the list's loader and service, the shared
-  domain rules for "offered", places left and the date's short form (A1, A16), and the page. Touches app/domain (places,
-  dates, wording), app/services (seminars), app/routes/list.tsx, and the new target's driver (reading the list). No
-  migration.
-stories: [S-02.01.01, S-02.01.02, S-02.01.03, S-01.03.01, S-01.03.03, S-01.03.05]
-design: [A1, A2, A7, A16, A17, A21]
+  One line of wiring in ci/start-app.sh, which starts the application for the E2E jobs, the culprit search and local
+  runs: CLIENT_MAX_FAILURES defaults to 1000 there. No application code; production's figure (DR-12: 20) is unchanged.
+  A gate pull request, so nothing else changes beside it.
 criteria:
   - id: AC1
     text: >-
-      The list shows every offered seminar dated today or later, today taken in the time zone of the timezone setting
-      (Europe/London when missing or not a zone), a seminar dated today all day long; ordered by date, then by title
-      compared by character code; the same to visitors and signed-in people; "There are no seminars planned at the
-      moment." when there is none; a removed seminar is not listed (S-02.01.01 #1, #2, #3a, #3b, #4, #5; A2, A7).
-    tests:
-      - kind: unit
-        plan: Today in a zone at the day's edges (23:30 UTC in summer, the clock-change days); the order rule.
-      - kind: integration
-        plan: The list service against PostgreSQL - yesterday absent, today present, removed absent, the order, an empty list.
-      - kind: e2e
-        plan: The new target runs pending/seminar-list.spec.ts's list tests locally; the file moves with W6.
-    evidence: [test]
-  - id: AC2
-    text: >-
-      Each seminar shows its date in the short form written by the one date writer ("Tue 8 Dec 2026", fixed English
-      names), its start time as stored, its title and its room, as text never as markup; columns Date, Time, Seminar,
-      Room, Places; each offers a way on to booking it; the description is not shown (S-02.01.02 #1a, #1b, #2, #3, #4,
-      #5, #6; A16, A21).
-    tests:
-      - kind: unit
-        plan: The date writer's short form; no platform locale formatting (the lint).
-      - kind: unit
-        plan: Route rendering of the list - columns, text not markup, a link per seminar, no description; the loader returns only what the page shows.
-    evidence: [test]
-  - id: AC3
-    text: >-
-      Places: the places taken are the bookings not cancelled; the list shows "<n> left" while fewer than the capacity
-      are taken and "Full" at the capacity or above, never a negative number; one domain rule decides it, the one the
-      booking page will use; "Full" is said in words with its meaning, not by colour alone (S-02.01.03 #1-#4; S-01.03.05;
-      A1, A17; B-09's list half).
-    tests:
-      - kind: unit
-        plan: The places rule at capacity - 1, capacity, capacity + 1, capacity 0.
-      - kind: integration
-        plan: Cancelled bookings do not count; a seminar over capacity shows Full.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      The frame on the list: the site name at the top linking to the list, the page title "Seminars - <site name>", the
-      contact line at the end; missing settings show as empty text without an error; the list passes the accessibility
-      scan and the stylesheet check (S-01.03.01 #1a, #2, #3, #4; S-01.03.03 #1, #3; QR-24, QR-26).
+      The application started by ci/start-app.sh allows 1000 failed sign-ins per client unless CLIENT_MAX_FAILURES is
+      given, so the suite's deliberate wrong passwords (18, all from one client, e2e/seed.ts) and the checks' refused
+      sign-in can never reach the limit W2 builds; the limit itself is held by W2's integration tests.
     tests:
       - kind: e2e
-        plan: e2e/specs/frame/site-name.spec.ts on both targets; e2e/checks over the list with seminars, and with none.
-      - kind: unit
-        plan: Route rendering with missing settings.
-    evidence: [test]
-out_of_scope:
-  - The booking page the list links to (W4); the list's link goes to its address.
-  - Moving pending/seminar-list.spec.ts into e2e/specs - its places tests book and cancel (W6).
+        plan: The E2E jobs of this pull request start the application through ci/start-app.sh and pass.
+    evidence: [note]
