@@ -1,14 +1,16 @@
-contract: sem2-6qh
+contract: sem2-b8g
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/server.test.ts::A15: a port another process holds stops the server with an error, not a clean exit that claims it is listening"
-  - note: The test failed first with exit 0 (Express 5 passes the EADDRINUSE error to the listen callback, node_modules/express/lib/application.js:601-604), before server.ts checked it.
+  - test: "test/unit/ci-gates.test.ts::the settings and scripts that choose and run the tests, whatever the change"
+  - note: Failed first on main's ci/merge-check.mjs, which asked for no review for any of these files.
 - id: AC2
   evidence:
-  - test: "test/integration/server.test.ts::A15: a port another process holds stops the server with an error, not a clean exit that claims it is listening"
-  - artifact: .agent/artifacts/integration-five-runs.txt
+  - test: "test/unit/ci-gates.test.ts::a test that exists is changed, renamed or removed"
   - note: >-
-      Before: 3 failures in about 20 local runs of the integration suite or the health file (ledger sem2-6qh), each a
-      server that stopped with exit 0 just after logging "listening". After: five whole runs of the integration suite
-      in a row, 237 passed each.
+      Failed first, as above. By hand, `node ci/merge-check.mjs 158` from this branch names "an existing test" for
+      pull request #158, which changes three integration test files.
+- id: AC3
+  evidence:
+  - test: "test/unit/ci-gates.test.ts::not for a new test file, or for application code and documents alone"
+  - test: "test/unit/ci-gates.test.ts::the gates and the two reviewed lists, as before"

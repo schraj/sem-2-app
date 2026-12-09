@@ -67,3 +67,37 @@ describe("ci/legacy-verdict.py: a legacy failure passes only as an approved diff
     expect(r.out).toContain("no report at");
   });
 });
+
+// Review findings #144 and #147: what decides what the checks prove (the tests, the settings and scripts that run
+// them, the E2E fixtures and drivers) is judged by the reviewer, not only by the author of the change.
+describe("ci/merge-check.mjs rule 5: a change that could weaken the checks needs the reviewer's approval", async () => {
+  // @ts-expect-error: a plain JavaScript module of the pipeline, without type declarations
+  const { needsReviewerApproval } = await import("../../ci/merge-check.mjs");
+  const changed = (filename: string, status = "modified") => ({ filename, status });
+
+  it("the gates and the two reviewed lists, as before", () => {
+    for (const f of [".github/workflows/ci.yml", "ci/merge-check.mjs", ".agentic/VERSION", "e2e/lint/rules.ts", "e2e/parity-exceptions.yaml", "e2e/pending-allowed.yaml"]) {
+      expect(needsReviewerApproval([changed(f)]), f).toBe(true);
+    }
+  });
+
+  it("the settings and scripts that choose and run the tests, whatever the change", () => {
+    for (const f of ["package.json", "vitest.config.ts", "playwright.config.ts", "playwright.checks.config.ts", "eslint.config.js", "tsconfig.json", "e2e/fixtures.ts", "e2e/targets.json", "e2e/drivers/new.ts", "e2e/checks/pages.ts"]) {
+      expect(needsReviewerApproval([changed(f)]), f).toBe(true);
+      expect(needsReviewerApproval([changed(f, "added")]), `${f} added`).toBe(true);
+    }
+  });
+
+  it("a test that exists is changed, renamed or removed", () => {
+    for (const status of ["modified", "renamed", "removed", "changed"]) {
+      for (const f of ["test/integration/sign-in.test.ts", "test/routes/book.test.tsx", "e2e/specs/sign-in.spec.ts", "e2e/pending/x.spec.ts"]) {
+        expect(needsReviewerApproval([changed("app/routes/book.tsx"), changed(f, status)]), `${f} ${status}`).toBe(true);
+      }
+    }
+  });
+
+  it("not for a new test file, or for application code and documents alone", () => {
+    expect(needsReviewerApproval([changed("test/unit/new-rule.test.ts", "added"), changed("e2e/specs/new.spec.ts", "added")])).toBe(false);
+    expect(needsReviewerApproval([changed("app/routes/book.tsx"), changed("docs/trace.md"), changed("db/migrations/0002_x.ts", "added")])).toBe(false);
+  });
+});

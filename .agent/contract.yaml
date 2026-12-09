@@ -1,29 +1,37 @@
-item: sem2-6qh
-title: "A server whose port is taken stops with an error, and the integration tests' servers find a free port"
+item: sem2-b8g
+title: "A change that could weaken the checks needs the reviewer's approval before it merges"
 tier: light
 tier_reason: >-
-  One defect in server.ts and the test helper it showed up in. Express 5 passes a failure to listen (EADDRINUSE) to the
-  listen callback, so server.ts logged "listening" and then ended with exit 0 without serving: it now logs the error
-  and exits 1 (A15: a failure is logged, never hidden). The integration tests' startServer chose a port that another
-  file's server could take first, which made test/integration/health.test.ts fail now and then; it now chooses again
-  when the server names EADDRINUSE. Touches server.ts (the listen callback) and test/integration only.
+  Review findings #144 (high) and #147 (medium), one class of fault: the merge rule asked for the reviewer's approval
+  only for the gates and the two reviewed lists, so the author of a change could narrow what the tests prove (the
+  settings and scripts that choose and run them, the E2E fixtures and drivers, or an existing test's assertions) and
+  merge it on a green check. A gate change: ci/merge-check.mjs rule 5 and its tests in test/unit/ci-gates.test.ts.
 stories: []
-design: [A15]
+design: []
 criteria:
   - id: AC1
     text: >-
-      A15: when the port is taken, the server logs an error naming EADDRINUSE and ends with exit status 1; it never
-      logs that it is listening.
+      A pull request that changes the test wiring (package.json, the vitest, Playwright, ESLint and TypeScript
+      settings, the E2E fixtures, targets, drivers and checks) needs the reviewer's APPROVED review on its head.
     tests:
-      - kind: integration
-        plan: test/integration/server.test.ts holds the port with another listener and starts the server on it; failed first with exit 0.
+      - kind: unit
+        plan: needsReviewerApproval on each wiring file, changed and added; failed first (false before the change).
     evidence: [test]
   - id: AC2
     text: >-
-      The integration tests start their servers without failing when another file's server takes the port first.
+      A pull request that changes, renames or removes an existing file under test/ or e2e/ needs the reviewer's
+      APPROVED review on its head; a renamed file counts as the removal of its old path.
     tests:
-      - kind: integration
-        plan: The whole integration suite run five times in a row locally, where the health file failed about one run in seven before.
-    evidence: [test, artifact]
+      - kind: unit
+        plan: needsReviewerApproval on modified, renamed, removed and changed test and spec files beside code; failed first.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      A pull request that only adds test files, or changes only application code and documents, needs no review; the
+      gates and the two lists need it as before.
+    tests:
+      - kind: unit
+        plan: needsReviewerApproval on new test files, code and documents (false), and on the gates and lists (true).
+    evidence: [test]
 out_of_scope:
-  - Any other start-up failure; configuration errors already stop the server with exit 1 (A19 tests).
+  - An independent review of every pull request; the merge rule of the brief asks for it on gate changes only (finding #147 is answered on the issue).
