@@ -89,6 +89,20 @@ lines below; the reviewer, not the author, gives the class.
 - **Sections changed:** §8, §12, DR-08 (appendix and change log)
 - **Reviewer's class:** `stronger` (PR #139 review 6254642154)
 
+## 5. `368f728`, `3482bd3`: DR-17 replaces DR-15 (the seed and the one test-only booking route)
+
+- **Approved:** DR-15's summary: "Test-only routes create what a spec needs on the new side (an account, a seminar, a
+  booking with its confirmation mail), each carrying the spec's own name prefix." §18: "DR-15 Seed and test routes never
+  in production | access: nobody creates accounts through the site".
+- **Built now:** one route, `POST /__test/bookings` (`app/test-routes.ts:18-34`), stores a booking of a seeded account
+  on an offered seminar with no checks and no mail (`app/services/test-data.ts`), mounted only in test mode
+  (`server.ts`, A14). DR-17 records this as the decision; DR-15's status line names its replacement; the decisions
+  table, §6.1, A6 and §18 name DR-17. DR-17's status is "not reviewed by the operator".
+- **Why, and who found it:** the closing review (#149, review-claude-05) found that an appendix had been added where a
+  changed decision needs a new record; the operator asked for DR-17 on #163 (decision 5) and accepted A6's sentence.
+- **Sections changed:** DR-15 (status line, change log), DR-17 (new), the decisions table, §6.1, A6, §18
+- **Reviewer's class:** `same` (PR #164 review 6271230792)
+
 ## 6. `c33e91f`: an account marked inactive is refused at sign-in, and its sessions end (A3, A8)
 
 - **Approved:** A3: "The order: the per-client limit (A12); no such account: refused; … The account's active mark is
@@ -102,3 +116,14 @@ lines below; the reviewer, not the author, gives the class.
   on Q-01 (#2) and the closing review's review-claude-08 (#157).
 - **Sections changed:** A3, A8, §2 (the requirements table), §5 (the data model), the assumptions list
 - **Reviewer's class:** `stronger` (PR #165 review 6271220011)
+
+## 7. `4be568c`: the merge of main into #164, joining entries 5 and 6
+
+- **Approved:** as entries 5 and 6 quote them; this merge adds no wording of its own.
+- **Built now:** `docs/system-design.md` holds both changes: DR-17 in the decisions table, §6.1, A6 and §18 (entry 5),
+  and the inactive account in A3, A8, §2, §5 and the assumptions list (entry 6). Git joined them without a conflict in
+  that file; the only conflict, in this log, kept both entries.
+- **Why, and who found it:** the branch had to be brought up to date with `main` after #165 merged; the design-change
+  check counts a merge that takes changes from both sides of one design file as a change of its own.
+- **Sections changed:** A3, A6, A8, §2, §5, §6.1, §18, the decisions table, the assumptions list
+- **Reviewer's class:** `same` (PR #164 review 6271333772)
