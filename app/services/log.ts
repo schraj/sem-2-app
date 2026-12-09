@@ -12,10 +12,10 @@ export function createLogger(level: string): Logger {
 }
 
 /** A cancel key in a path (the page's address is matched without regard to case), wherever the path is written. */
-const CANCEL_KEY = /(\/bookings\/)[^/?#\s"']+(\/cancel)/gi;
+const CANCEL_KEY = /(\/bookings\/)[^/?#\s"']+/gi;
 
 /** `text` with every cancel key in an address replaced by `[key]`. */
-export const withoutKeys = (text: string): string => text.replace(CANCEL_KEY, "$1[key]$2");
+export const withoutKeys = (text: string): string => text.replace(CANCEL_KEY, "$1[key]");
 
 /** The path of `url` as it may be logged: no query, and a cancel key replaced by `[key]`. */
 export function loggablePath(url: string): string {

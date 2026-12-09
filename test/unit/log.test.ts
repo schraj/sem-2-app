@@ -14,6 +14,11 @@ describe("A15: no cancel key, query or header in a logged request", () => {
     ["/bookings/a%2Fb/cancel", "/bookings/[key]/cancel"],
     ["http://localhost//bookings/AbC/cancel", "//bookings/[key]/cancel"],
     ["http://localhost:3000/bookings/AbC/cancel#AbC", "/bookings/[key]/cancel"],
+    // Mistyped forms of the link carry the key too.
+    ["/bookings/AbC-123_xyz", "/bookings/[key]"],
+    ["/bookings/AbC-123_xyz/", "/bookings/[key]/"],
+    ["/bookings/AbC-123_xyz/cancel/extra", "/bookings/[key]/cancel/extra"],
+    ["/bookings/AbC-123_xyz/cancelx", "/bookings/[key]/cancelx"],
   ])("A15: a logged path has no cancel key and no query[%s]", (url, logged) => {
     expect(loggablePath(url)).toBe(logged);
   });
