@@ -19,8 +19,14 @@
 //      a failed step named "infra: …", does not count and the one before it decides); when it is red, only a pull
 //      request labelled parity-full with a passing legacy job on its own head may merge;
 //   4. no open "BROKEN: main is red" item, unless labelled fixes-main;
-//   5. a pull request that changes a gate, the exceptions file or the pending allow-list (e2e/pending-allowed.yaml)
-//      has an APPROVED review by a login in REVIEWER_LOGINS on its head commit;
+//   5. a pull request that changes a gate, the exceptions file or the pending allow-list (e2e/pending-allowed.yaml),
+//      or that could weaken the checks, has an APPROVED review by a login in REVIEWER_LOGINS on its head commit. What
+//      could weaken them: a change to the test wiring (TEST_WIRING: the settings and scripts that choose and run the
+//      tests, the E2E fixtures, drivers and targets), and a change to, renaming or removal of an existing file under
+//      the tests (TEST_PATHS). A new file under test/ (NEW_TESTS_FREE) needs no review: Vitest refuses `.only` in CI,
+//      so a new file there can only add tests. A new file under e2e/ does: Playwright's `.only` in one new spec
+//      narrows the whole run to it. This project's addition, after review findings #144 and #147
+//      (.claude/PROCESS-CHANGES.md);
 //   6. a pull request that changes a gate changes nothing else. Allowed beside a gate: the gate's own tests (test/),
 //      its wiring (package.json, package-lock.json) and .agent/, where the work item keeps its contract. The first
 //      pipeline is exempt: it lands with the scaffold it tests (a pull request whose base has no
@@ -28,8 +34,8 @@
 //      with the spec it names, in the work item's pull request (the brief, "The merge rule"), and needs only the
 //      review of rule 5.
 // Settings (env), each a comma-separated list unless said otherwise; unset or empty means the default below.
-// Who can set them: whoever runs the script. So under MERGE_GATE=1 the four lists (REQUIRED_CHECKS, GATE_PATHS,
-// REVIEWED_LISTS, GATE_COMPANIONS) are not read from the environment at all: the defaults in this file stand, and a
+// Who can set them: whoever runs the script. So under MERGE_GATE=1 the seven lists (REQUIRED_CHECKS, GATE_PATHS,
+// REVIEWED_LISTS, TEST_WIRING, TEST_PATHS, NEW_TESTS_FREE, GATE_COMPANIONS) are not read from the environment at all: the defaults in this file stand, and a
 // project that needs others changes them here, in a gate pull request the reviewer approves. E2E_DIR and
 // LEGACY_EVERY_PR are read, because the workflow file on the default branch sets them; REVIEWER_LOGINS is read from
 // the environment only (the workflow passes the repository secret), never looked up as a repository variable.
@@ -41,6 +47,9 @@
 //   E2E_DIR            the folder that holds e2e/ and the Playwright config ('.' by default), as in the workflow
 //   GATE_PATHS         rules 5 and 6: what counts as a gate (a path ending in `/` is a folder, any other one file)
 //   REVIEWED_LISTS     rule 5: the files that need the reviewer's approval without being gates
+//   TEST_WIRING        rule 5: the files and folders whose every change needs the reviewer's approval
+//   TEST_PATHS         rule 5: the folders whose existing files need the reviewer's approval when changed or removed
+//   NEW_TESTS_FREE     rule 5: the folders of TEST_PATHS where a new file needs no review
 //   GATE_COMPANIONS    rule 6: what a gate change may carry
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -58,13 +67,34 @@ const e2eDir = (process.env.E2E_DIR ?? '.').trim().replace(/^\.\/?/, '').replace
 const ROOT = e2eDir ? `${e2eDir}/` : '';
 const GATES = setting('GATE_PATHS', ['.github/workflows/', 'ci/', '.agentic/', `${ROOT}e2e/lint/`]);
 const REVIEWED_LISTS = setting('REVIEWED_LISTS', [`${ROOT}e2e/parity-exceptions.yaml`, `${ROOT}e2e/pending-allowed.yaml`]);
+const TEST_WIRING = setting('TEST_WIRING', ['package.json', 'package-lock.json', 'vitest.config.ts', 'eslint.config.js', 'tsconfig.json',
+  `${ROOT}playwright.config.ts`, `${ROOT}playwright.checks.config.ts`, `${ROOT}e2e/fixtures.ts`, `${ROOT}e2e/targets.json`,
+  `${ROOT}e2e/drivers/`, `${ROOT}e2e/checks/`]);
+const TEST_PATHS = setting('TEST_PATHS', ['test/', `${ROOT}e2e/`]);
+const NEW_TESTS_FREE = setting('NEW_TESTS_FREE', ['test/']);
 const COMPANIONS = setting('GATE_COMPANIONS', ['test/', '.agent/', 'package.json', 'package-lock.json']);
 const LEGACY_EVERY_PR = (process.env.LEGACY_EVERY_PR ?? '').trim() === 'on';
 /** Whether a path list names the file: an entry ending in `/` is a folder, any other entry one file. */
 const names = (paths, f) => paths.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p));
 export const isGate = (f) => names(GATES, f);
-/** Rule 5: the changed files call for the reviewer's APPROVED review on the head. */
-export const needsReviewerApproval = (files) => files.some((f) => isGate(f) || REVIEWED_LISTS.includes(f));
+/** The pull request's file list as changes: a renamed file is also the removal of its old path (GitHub gives
+ * previous_filename for a rename). */
+export const changesOf = (listed) => listed.flatMap((f) => [{ filename: f.filename, status: f.status },
+  ...(f.previous_filename ? [{ filename: f.previous_filename, status: 'removed' }] : [])]);
+/** A changed file as the pull request's file list gives it ({ filename, status }); a bare path counts as modified. */
+const asChange = (c) => (typeof c === 'string' ? { filename: c, status: 'modified' } : c);
+/** Rule 5: why the changes call for the reviewer's APPROVED review on the head (empty when they do not). */
+export function reviewReasons(changes) {
+  const why = new Set();
+  for (const { filename: f, status } of changes.map(asChange)) {
+    if (isGate(f)) why.add('a gate');
+    else if (REVIEWED_LISTS.includes(f)) why.add('the exceptions file or the pending allow-list');
+    else if (names(TEST_WIRING, f)) why.add('the test wiring');
+    else if (names(TEST_PATHS, f) && !(names(NEW_TESTS_FREE, f) && (status === 'added' || status === 'copied'))) why.add('a test');
+  }
+  return [...why];
+}
+export const needsReviewerApproval = (changes) => reviewReasons(changes).length > 0;
 /** Rule 6: what a gate change changes beside its gates and their companions. */
 export const besideGates = (files) => files.filter((f) => !isGate(f) && !names(COMPANIONS, f));
 /** Rule 2: the pull request changes the suite, as ci/e2e-plan.mjs decides it for the legacy job. */
@@ -135,7 +165,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const p = one(`repos/${repo}/pulls/${pr}`);
     const head = p.head.sha;
     const labels = p.labels.map((l) => l.name);
-    const files = api(`repos/${repo}/pulls/${pr}/files?per_page=100`).map((f) => f.filename);
+    const listed = api(`repos/${repo}/pulls/${pr}/files?per_page=100`);
+    const changes = changesOf(listed);
+    const files = listed.map((f) => f.filename);
 
     // 1
     const runs = currentCheckRuns(api(`repos/${repo}/commits/${head}/check-runs?per_page=100`),
@@ -164,10 +196,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const broken = one(`search/issues?q=${encodeURIComponent(`repo:${repo} is:issue is:open in:title "BROKEN: main is red"`)}`).items;
     if (broken.length && !labels.includes('fixes-main')) why.push(`main is red (#${broken.map((i) => i.number).join(', #')}); only a pull request labelled fixes-main may merge`);
     // 5
-    if (needsReviewerApproval(files)) {
+    const reasons = reviewReasons(changes);
+    if (reasons.length) {
       const reviews = api(`repos/${repo}/pulls/${pr}/reviews?per_page=100`);
       const ok = reviews.some((r) => reviewers.includes(r.user.login) && r.state === 'APPROVED' && r.commit_id === head);
-      if (!ok) why.push(`the pull request changes a gate, the exceptions file or the pending allow-list and has no APPROVED review on ${head.slice(0, 7)} by ${reviewers.join(' or ') || '(REVIEWER_LOGINS empty)'}`);
+      if (!ok) why.push(`the pull request changes ${reasons.join(', ')} and has no APPROVED review on ${head.slice(0, 7)} by ${reviewers.join(' or ') || '(REVIEWER_LOGINS empty)'}`);
     }
     // 6
     const firstPipeline = (() => {
