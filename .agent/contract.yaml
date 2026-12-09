@@ -1,38 +1,40 @@
-item: sem2-z22
-title: "The configured lockout, per-client and closing-hour figures are tested through the running server"
+item: sem2-b8g
+title: "A change that could weaken the checks needs the reviewer's approval before it merges"
 tier: light
 tier_reason: >-
-  Review findings #143 (high) and #152 (medium), one class of fault: a figure the organisation sets in the
-  configuration reaches its rule only through the running server (the sign-in page, the services made at start, the
-  booking page and its action), and every test of the rule gave it the figures itself, so a change to the wiring
-  passed every test. Tests only: test/integration/sign-in.test.ts, client-limit.test.ts and booking.test.ts start the
-  server with figures other than the defaults. No application code changes.
-stories: [S-01.01.04, S-02.02.03]
-design: [A3, A12, A19]
+  Review findings #144 (high) and #147 (medium), one class of fault: the merge rule asked for the reviewer's approval
+  only for the gates and the two reviewed lists, so the author of a change could narrow what the tests prove (the
+  settings and scripts that choose and run them, the E2E fixtures and drivers, or an existing test's assertions) and
+  merge it on a green check. A gate change: ci/merge-check.mjs rule 5 and its tests in test/unit/ci-gates.test.ts.
+stories: []
+design: []
 criteria:
   - id: AC1
     text: >-
-      A3: QR-01: the sign-in page locks an account after the configured number of wrong passwords, not the default,
-      and keeps it locked for the configured minutes after the last one.
+      A pull request that changes the test wiring (package.json and its lock, the vitest, Playwright, ESLint and TypeScript
+      settings, the E2E fixtures, targets, drivers and checks) needs the reviewer's APPROVED review on its head.
     tests:
-      - kind: integration
-        plan: >-
-          Server started with SIGNIN_MAX_FAILURES 3 and SIGNIN_LOCK_MINUTES 7; failed first on the reviewer's two
-          mutants of app/routes/sign-in.tsx (lockMinutes 1; maxFailures + 1).
+      - kind: unit
+        plan: needsReviewerApproval on each wiring file, changed and added; failed first (false before the change).
     evidence: [test]
   - id: AC2
     text: >-
-      A12: QR-14: the per-client limit uses the configured number of failures and the configured window, in minutes.
+      A pull request that changes, renames or removes an existing file under test/ or e2e/, or adds a file under e2e/
+      (one new spec with Playwright's .only narrows the whole run), needs the reviewer's APPROVED review on its head; a
+      renamed file counts as the removal of its old path.
     tests:
-      - kind: integration
-        plan: Server started with CLIENT_MAX_FAILURES 2 and CLIENT_WINDOW_MINUTES 7; failed first on the mutant × 6 in app/services/index.ts.
+      - kind: unit
+        plan: >-
+          needsReviewerApproval on modified, renamed, removed and changed test and spec files beside code, on new files
+          under e2e/, and on a test moved out of test/; failed first.
     evidence: [test]
   - id: AC3
     text: >-
-      A19: QR-02: the booking page and its action close at the configured hour on the day before, not at 17:00.
+      A pull request that only adds test files under test/, or changes only application code and documents, needs no review; the
+      gates and the two lists need it as before.
     tests:
-      - kind: integration
-        plan: Servers started with BOOKING_CLOSE_HOUR 10 and 11 in a zone where it is 10:xx; failed first on 17 written into book.tsx, and into bookings.ts.
+      - kind: unit
+        plan: needsReviewerApproval on new test files, code and documents (false), and on the gates and lists (true).
     evidence: [test]
 out_of_scope:
-  - Figures already tested through the server (TRUST_PROXY, SMTP_REQUIRE_TLS and SMTP_REQUIRE_AUTH, APP_ENV, SITE_URL for links, cookies and the return address).
+  - An independent review of every pull request; the merge rule of the brief asks for it on gate changes only (finding #147 is answered on the issue).
