@@ -94,6 +94,7 @@ them. **Commitment** marks the decisions the operator approves (§18); the rest 
 | 14 | [DR-13](decisions/DR-13-old-addresses.md) | Redirect old page addresses; old record addresses get the list or not-found | low | low | no |
 | 15 | [DR-11](decisions/DR-11-dates-and-time-zone.md) | Temporal, a clock passed in, fixed English names | low | low | no |
 | 16 | [DR-14](decisions/DR-14-appearance.md) | Pico CSS, unthemed | low | low | no |
+| 17 | [DR-18](decisions/DR-18-session-lifetime.md) | A session's idle time and absolute limit as configuration; a new form token at sign-in (replaces DR-06's lifetime; not reviewed by the operator) | low | low | yes |
 
 What each decision protects for a user or the owner is held by the statements in §17, several of which are commitments
 even where the decision itself is the builder's choice (for example DR-05's rule is A4).
@@ -178,7 +179,7 @@ erDiagram
   }
 ```
 
-Also: `sessions (id text PK, data jsonb, expires_at timestamptz)` (DR-06) and the per-client limit's table, created by
+Also: `sessions (id text PK, data jsonb, expires_at timestamptz, created_at timestamptz)` (DR-06, DR-18) and the per-client limit's table, created by
 the first migration; rate-limiter-flexible's PostgreSQL store is told that the table exists and does not create it (DR-12).
 
 Constraints and why:
@@ -275,6 +276,7 @@ line is `<SITE_URL>/bookings/<key>/cancel` (B-10, B-15). Sent by nodemailer over
 | `SMTP_REQUIRE_TLS`, `SMTP_REQUIRE_AUTH` | refuse a relay without STARTTLS / without credentials | `on`, `on` |
 | `SIGNIN_MAX_FAILURES`, `SIGNIN_LOCK_MINUTES`, `BOOKING_CLOSE_HOUR` | the organisation's values | 5, 15, 17 |
 | `CLIENT_MAX_FAILURES`, `CLIENT_WINDOW_MINUTES` | the per-client limit (DR-12) | 20, 15 |
+| `SESSION_IDLE_MINUTES`, `SESSION_MAX_HOURS` | a session's idle time and absolute limit (DR-18); the idle time may not be longer | 30, 8 |
 | `TRUST_PROXY` | how many proxy hops in front of the server to believe for the client's address (a number; "trust all" is refused). Behind a proxy it must be set, or every client shares the proxy's address for the per-client limit | 0 |
 | `APP_ENV` | `test` enables the test-only routes and the test seed, and is refused unless `SITE_URL` is a loopback address; any other value or none: they are absent (A14). The test suite runs the production build with `APP_ENV=test` | unset |
 | `PORT`, `LOG_LEVEL` | | 3000, `info` |
@@ -307,7 +309,7 @@ it in words with a role (A17, QR-25). A check fails when any stylesheet or image
 | Who may manage accounts, seminars, settings, read bookings | only the team, in the database; no page exposes them | DR-08, §6.4, A14 |
 | Passwords | bcrypt `$2a$` cost ≥ 12 over the SHA-256, enforced by the database; checked in the application, never sent to SQL by it; a few checks at a time; equal-time refusals | A3, DR-08 |
 | Guessing | per-account lockout (5, 15 minutes) and per-client limit (20 failures, 15 minutes) | A3, A12 |
-| Sessions | random, server-side, rotated at sign-in, ended at sign-out, cookie HttpOnly / SameSite=Lax / Secure on HTTPS | A8 |
+| Sessions | random, server-side, rotated at sign-in, ended at sign-out, after the idle time and at the absolute limit; cookie HttpOnly / SameSite=Lax / Secure on HTTPS | A8, DR-18 |
 | Forms from other sites | a token on every form matched with a signed token cookie, checked in one place for every post; React Router's origin check against `SITE_URL` | A10 |
 | Headers | CSP (`default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`, `Origin-Agent-Cluster`, DNS prefetch off, `X-Download-Options: noopen`, `X-Permitted-Cross-Domain-Policies: none`; HSTS and upgrade only on HTTPS | A11, DR-16 |
 | Links | from `SITE_URL` only; the return address limited to this application | A6, A9 |
@@ -431,7 +433,7 @@ relies on (A8, A10).
 |---|---|
 | The team keeps managing accounts and passwords in the database; PostgreSQL hashes passwords. This departs from the assumption the briefing stated on Q-04 and from the wording of owner's-table row 2 ("a command on the server"), because the owner then classed any page or command for the team as `gap` (#119) | #121 (and Q-04, #5) |
 | The lockout values and closing hour stay server configuration | Q-07, #8 |
-| A session lasts 8 hours from the last request | Q-06, #7 |
+| ~~A session lasts 8 hours from the last request~~ Answered on #163 (decision 9): an idle time and an absolute limit, both configuration (DR-18) | Q-06, #7 |
 | Each account has its own address, compared without capitals; the team's existing data complies | Q-05, #6 |
 | A new live database gets the settings only; sample people exist only in test copies | Q-03, #4 |
 | The team adds seminars and reads bookings by SQL, with the statements documented | Q-15, #16 |
@@ -517,8 +519,10 @@ and a second cancellation both fail); integration.
 a cookie that scripts cannot read, that the browser does not send with requests or form posts made by another site
 (it does send it when a person follows a link from elsewhere, such as the mail), and that is Secure when the site
 address is HTTPS. Signing in issues a new identifier and removes the old session; signing out (a form) removes the session; a
-session whose account no longer exists or is marked inactive is ended at its next request. A session expires after
-its idle time (DR-06). — Protects: S-01.01.07 #3, S-01.01.08, S-01.02.01 #1, QR-21; B-06, B-19 fixed. — Check: integration.
+session whose account no longer exists or is marked inactive is ended at its next request. A session ends after its
+idle time without a request, and at the latest its absolute limit after it was created, however active; both are the
+server's configuration (DR-18), and a request never moves a session's end past that limit. — Protects: S-01.01.07 #3,
+S-01.01.08, S-01.02.01 #1, QR-21; B-06, B-19 fixed. — Check: integration.
 
 **A9. Pages that need an account** (commitment). Every request to a page that needs an account, reading or writing,
 checks for a live session before any other work, the form-token check of A10 included; without one, the person is sent
@@ -532,7 +536,8 @@ S-02.02.01 #1a, S-01.01.06, QR-22; B-01, B-05 fixed. — Check: unit (the addres
 **A10. Changes only by protected forms** (commitment). No `GET` request changes stored records (creating, renewing or
 expiring a session apart). Every request that changes data is a form `POST`; after the session check of A9, one check
 applied to every post compares the form's token with the signed token cookie in constant time; a missing or wrong token
-changes nothing and shows the page again with a fresh token. A post whose `Origin` is not the configured site address's
+changes nothing and shows the page again with a fresh token. Signing in gives the browser a new token, so a token from
+before sign-in changes nothing after it (DR-18). A post whose `Origin` is not the configured site address's
 origin is refused. — Protects: QR-20; B-07 fixed. — Check: integration, over every route of the build's route list
 (a new route without the check fails the test).
 
@@ -617,6 +622,7 @@ operator.
 | A7 Records are kept | data |
 | A2 One moment, one zone | the required deadline and dates (QR-02, QR-06), which no comparison can hold to the second |
 | A8 Sessions | access |
+| DR-18 A session's idle time and absolute limit (not reviewed by the operator) | access: how long a session left open, or a copied cookie, stays usable |
 | A9 Pages that need an account | access; the return to the booking (B-05) and no open redirect |
 | A10 Changes only by protected forms | access |
 | A13 Health | availability |
