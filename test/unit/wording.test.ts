@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { footerLine, forgottenPasswordLine, PAGE_TITLES, pageTitle, SIGN_IN_REFUSED, signedInAs } from "../../app/domain/wording.ts";
+import {
+  footerLine,
+  forgottenPasswordLine,
+  LIST_COLUMNS,
+  NO_SEMINARS,
+  PAGE_TITLES,
+  pageTitle,
+  placesWording,
+  SIGN_IN_REFUSED,
+  signedInAs,
+} from "../../app/domain/wording.ts";
 
 describe("the frame's words", () => {
   it("S-01.03.01 #2: a page's title is '<page title> - <site name>'", () => {
@@ -25,5 +35,21 @@ describe("the sign-in words", () => {
   });
   it("S-01.03.01 #2: the sign-in page's title", () => {
     expect(PAGE_TITLES.signIn).toBe("Sign in");
+  });
+});
+
+describe("the list's words", () => {
+  it("S-02.01.01 #5: the list with no seminars says so", () => {
+    expect(NO_SEMINARS).toBe("There are no seminars planned at the moment.");
+  });
+  it("S-02.01.02 #5: the columns are Date, Time, Seminar, Room and Places", () => {
+    expect(Object.values(LIST_COLUMNS)).toEqual(["Date", "Time", "Seminar", "Room", "Places"]);
+  });
+  it("S-02.01.03 #2, #3: places are '<n> left' or 'Full'", () => {
+    expect(placesWording({ full: false, left: 23 })).toBe("23 left");
+    expect(placesWording({ full: true })).toBe("Full");
+  });
+  it("S-01.03.01 #2: the list's title", () => {
+    expect(PAGE_TITLES.list).toBe("Seminars");
   });
 });
