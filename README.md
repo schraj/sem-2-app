@@ -19,7 +19,7 @@ must do, and `docs/differences.md` where it deliberately differs from legacy.
 npm ci
 cp .env.example .env                 # then set SESSION_SECRET (the file says how)
 docker compose up -d --wait          # PostgreSQL on port 5432, Mailpit on 1025 (mail) and 8025 (web)
-npm run db:setup                     # the two database roles and the database
+npm run db:setup                     # the two database roles and the database (see below)
 npm run db:migrate                   # the schema
 APP_ENV=test npm run db:test-seed    # sample people, seminars and bookings (test copies only; also adds the settings)
 npm run build
@@ -37,6 +37,11 @@ containers and volumes unless it is started with its own name (`docker compose -
 same `-p` for `down`).
 
 Mail the application sends appears in Mailpit at http://localhost:8025.
+
+**The database roles.** `db:setup` creates the roles `seminars_owner` and `seminars_app` with the passwords in your
+`.env`, and a database with the name in your `DATABASE_URL`. Roles belong to the whole PostgreSQL server, not to one
+database: every copy on the same server shares them, and if they already exist their passwords are not changed. The
+integration tests make their own database beside yours, named `<your database>_test`.
 
 **Signing in.** The test seed holds legacy's sample people, all test data. A member of staff: `anna.berg@example.org`
 with the password `bergen22`. The others are in `db/test-seed.ts`.
@@ -92,7 +97,8 @@ kill "$(cat /tmp/app.pids)"          # stop the server it started
 
 The suite takes about a minute and a half and the checks about half a minute. Run the checks after the suite, on the
 same server. Both change the data, so before running them again stop the server and start `ci/start-app.sh` again: it
-makes a fresh database each time. If you moved the Compose ports, give `ci/start-app.sh` the database's port
+makes a fresh database each time: `DB_NAME`, or `seminars_e2e_<port>` when unset, is dropped and created again, so on a
+database server others use, give it a name of your own. If you moved the Compose ports, give `ci/start-app.sh` the database's port
 (`PG_HOSTPORT=localhost:55432` and the same port in `ADMIN_DATABASE_URL`) and the mail port (`SMTP_PORT=1026`), and
 give the suite Mailpit's web address (`NEW_MAIL_URL=http://localhost:8026`).
 
