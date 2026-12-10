@@ -45,7 +45,7 @@ export function issueBody({ sha, runUrl, failures, green, commits, assignee }) {
     '```bash',
     culpritCommand(green?.sha ?? null, sha, failures),
     '```',
-    'Then **revert** the commit it names, unless the fix is small and obvious; reopen its work item with the failing test added to its contract.',
+    'Then **revert** the commit it names, unless the fix is small and obvious; reopen its pull request's issue and add the failing test to it.',
   ];
   return lines.filter((l, i) => l !== '' || lines[i - 1] !== '').join('\n') + '\n';
 }

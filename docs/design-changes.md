@@ -157,3 +157,4 @@ lines below; the reviewer, not the author, gives the class.
 - **Why, and who found it:** the handover's removal of process residue, which includes superseded decision records with
   an index line kept for each.
 - **Sections changed:** §3 (the decisions table), DR-15 (removed), DR-17 (Replaces line, appendix, change log), the index of decision records (new)
+- **Reviewer's class:** `same` (PR #170 review 6271825227)
