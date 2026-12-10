@@ -170,7 +170,7 @@ lines below; the reviewer, not the author, gives the class.
 - **Sections changed:** §16, §18
 - **Reviewer's class:** `same` (PR #172 review 6272089037)
 
-## 11. `8af764a`: the merge of main into #172, after #170 was squashed into `92816ac`
+## 11. `8af764a`: the merge of main into #172, after #170 was squashed (as 92816ac)
 
 - **Approved:** the design as entries 9 and 10 leave it.
 - **Built now:** the same. #170 merged as one squashed commit, `92816ac`, whose tree is the tree of `2912774`, the head
