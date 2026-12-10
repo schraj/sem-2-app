@@ -462,7 +462,7 @@ describe("A6, A15, A20: when the relay fails or is not safe", () => {
       const { reply } = await bookThroughPage(server, p.address, s.id);
       expect(messageText(reply.html)).toEqual([bookedMailFailed(p.address)]);
       expect(reply.html).not.toContain("A confirmation has been sent");
-      // Whether the booking stands when its mail failed is a gap (S-02.03.04 #1, QR-10, #118): no test pins it.
+      // Whether the booking stands when its mail failed is a gap (S-02.03.04 #1, QR-10): no test pins it.
       const lines = server.output().split("\n").filter((l) => l.includes("the confirmation mail could not be sent"));
       expect(lines).toHaveLength(1);
       expect(JSON.parse(lines[0]!)).toMatchObject({ level: 50, bookingId: expect.any(Number), seminarId: s.id, error: { code: expect.any(String) } });

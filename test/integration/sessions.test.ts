@@ -131,7 +131,7 @@ describe("A8: the session cookie", () => {
     expect(await sessionRows()).toEqual([]);
   });
 
-  // The owner's decision on #163 (decision 1): a session of an account marked inactive ends at its next request.
+  // An approved change (docs/differences.md row 29): a session of an account marked inactive ends at its next request.
   it("A8: S-01.01.07 #3: a session whose account is marked inactive is ended at its next request", async () => {
     const b = new Browser(server.url);
     await b.signIn(TOM, "bergen22");

@@ -76,7 +76,7 @@ test.describe('[S-01.01.04] Locked out after five wrong passwords', () => {
   });
 });
 
-// The owner's decision on #163 (decision 1): an approved change from legacy, where the mark had no effect. Legacy fails
+// An approved change from legacy (docs/differences.md row 29), where the mark had no effect. Legacy fails
 // this test; the exception names it (e2e/parity-exceptions.yaml, docs/differences.md).
 test.describe('[S-01.01.07] An account marked inactive is refused at sign-in', () => {
   test('S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book', async ({ driver }) => {

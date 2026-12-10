@@ -21,7 +21,7 @@ EXPECTED_ON_LEGACY = {"legacy-bug", "approved-change", "new-only"}
 
 
 def load_parity():
-    path = pathlib.Path(__file__).resolve().parent.parent / ".agentic/skills/parity-e2e/scripts/parity.py"
+    path = pathlib.Path(__file__).resolve().parent.parent / "ci/parity.py"
     spec = importlib.util.spec_from_file_location("parity", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

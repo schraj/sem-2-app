@@ -109,7 +109,7 @@ describe("A19: the server starts only on a complete, well-formed configuration",
   });
 });
 
-// Review finding #146: a post's body was read whole, whatever its size, before anything judged the request. A post must
+// A post's body was read whole, whatever its size, before anything judged the request. A post must
 // say its length, and one longer than the limit is answered at once, without its body being read.
 describe("a post's body is bounded before it is read", () => {
   /** Sends the headers and the first bytes of a post, never the rest, and resolves with the answer's status. */

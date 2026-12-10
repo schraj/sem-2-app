@@ -308,7 +308,7 @@ describe("A12: the client through the configured proxy hops (AC3)", () => {
     expect(r.location).toBeNull();
   });
 
-  // Review finding #145: behind a proxy left at TRUST_PROXY 0, every person shares the proxy's address for the limit.
+  // Behind a proxy left at TRUST_PROXY 0, every person shares the proxy's address for the limit.
   // The server says so in its log, once, the first time a request comes through a proxy.
   it("A12: TRUST_PROXY 0: a request that came through a proxy makes the server warn once that the setting is 0", async () => {
     server = await startServer({ TRUST_PROXY: "0" });

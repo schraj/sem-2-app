@@ -52,7 +52,7 @@ export const dateWritingRules = {
 };
 
 export default tseslint.config(
-  { ignores: ["build/", ".react-router/", "node_modules/", "test-results/", "playwright-report/", "reports/", ".agentic/", "ci/", "test/fixtures/"] },
+  { ignores: ["build/", ".react-router/", "node_modules/", "test-results/", "playwright-report/", "reports/", "ci/", "test/fixtures/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

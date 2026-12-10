@@ -170,7 +170,7 @@ describe("A5: confirming", () => {
     expect(Math.abs((await bookingRow(booking.id)).cancelled_at!.getTime() - now.epochMilliseconds)).toBeLessThanOrEqual(1);
   });
 
-  // Review finding #151: the test above passes without the lock when the confirmations happen not to overlap. Here they
+  // The test above passes without the lock when the confirmations happen not to overlap. Here they
   // always do: the booking's row is held while two confirmations start, and let go only once both are waiting for it.
   it("A5: QR-13: two confirmations that meet while the booking is held: one cancels, the other then finds nothing to cancel", async () => {
     const s = await addSeminar();

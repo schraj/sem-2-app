@@ -98,7 +98,7 @@ describe("A3: signing in (AC1)", () => {
     expect((await signIn(app, limits, passwords, { address: "numbers@example.org", password: "1000" }, T0)).signedIn).toBe(true);
   });
 
-  // The owner's decision on #163 (decision 1, an approved change): an inactive account is refused at sign-in.
+  // An approved change (docs/differences.md row 29): an inactive account is refused at sign-in.
   it("A3: S-01.01.07 #2: an account marked inactive is refused like an unknown address: no password checked against it, one check spent, its count unchanged", async () => {
     const id = await addAccount("ruth.evans@example.org", "evans123", { active: false });
     const before = await accountRow(id);

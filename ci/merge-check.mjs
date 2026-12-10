@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The merge rule (the brief, "The merge rule"), checked for one pull request. Run it by itself and act on its exit
+// The merge rule (AGENTS.md, "Before a pull request"), checked for one pull request. Run it by itself and act on its exit
 // status: 0 may merge, 1 may not (it prints why), 2 usage.
 //   node ci/merge-check.mjs <pull request number>
 // What decides a merge is the commit status `merge-gate` on the pull request's head commit, which the workflow
@@ -25,13 +25,13 @@
 //      tests, the E2E fixtures, drivers and targets), and a change to, renaming or removal of an existing file under
 //      the tests (TEST_PATHS). A new file under test/ (NEW_TESTS_FREE) needs no review: Vitest refuses `.only` in CI,
 //      so a new file there can only add tests. A new file under e2e/ does: Playwright's `.only` in one new spec
-//      narrows the whole run to it. This project's addition, after review findings #144 and #147
-//      (.claude/PROCESS-CHANGES.md);
+//      narrows the whole run to it. This project's addition: what decides what the checks prove is judged by the
+//      reviewer, not only by the author of the change;
 //   6. a pull request that changes a gate changes nothing else. Allowed beside a gate: the gate's own tests (test/),
-//      its wiring (package.json, package-lock.json) and .agent/, where the work item keeps its contract. The first
+//      its wiring (package.json, package-lock.json). The first
 //      pipeline is exempt: it lands with the scaffold it tests (a pull request whose base has no
 //      .github/workflows/ci.yml). The exceptions file and the pending allow-list are not gates here: an entry travels
-//      with the spec it names, in the work item's pull request (the brief, "The merge rule"), and needs only the
+//      with the spec it names, in the pull request that adds or changes the spec, and needs only the
 //      review of rule 5.
 // Settings (env), each a comma-separated list unless said otherwise; unset or empty means the default below.
 // Who can set them: whoever runs the script. So under MERGE_GATE=1 the seven lists (REQUIRED_CHECKS, GATE_PATHS,
@@ -65,14 +65,14 @@ const setting = (name, dflt) => {
 // Where the suite lives, relative to the repository root ('' at the root), from E2E_DIR as ci/e2e-plan.mjs reads it.
 const e2eDir = (process.env.E2E_DIR ?? '.').trim().replace(/^\.\/?/, '').replace(/\/+$/, '');
 const ROOT = e2eDir ? `${e2eDir}/` : '';
-const GATES = setting('GATE_PATHS', ['.github/workflows/', 'ci/', '.agentic/', `${ROOT}e2e/lint/`]);
+const GATES = setting('GATE_PATHS', ['.github/workflows/', 'ci/', `${ROOT}e2e/lint/`]);
 const REVIEWED_LISTS = setting('REVIEWED_LISTS', [`${ROOT}e2e/parity-exceptions.yaml`, `${ROOT}e2e/pending-allowed.yaml`]);
 const TEST_WIRING = setting('TEST_WIRING', ['package.json', 'package-lock.json', 'vitest.config.ts', 'eslint.config.js', 'tsconfig.json',
   `${ROOT}playwright.config.ts`, `${ROOT}playwright.checks.config.ts`, `${ROOT}e2e/fixtures.ts`, `${ROOT}e2e/targets.json`,
   `${ROOT}e2e/drivers/`, `${ROOT}e2e/checks/`]);
 const TEST_PATHS = setting('TEST_PATHS', ['test/', `${ROOT}e2e/`]);
 const NEW_TESTS_FREE = setting('NEW_TESTS_FREE', ['test/']);
-const COMPANIONS = setting('GATE_COMPANIONS', ['test/', '.agent/', 'package.json', 'package-lock.json']);
+const COMPANIONS = setting('GATE_COMPANIONS', ['test/', 'package.json', 'package-lock.json']);
 const LEGACY_EVERY_PR = (process.env.LEGACY_EVERY_PR ?? '').trim() === 'on';
 /** Whether a path list names the file: an entry ending in `/` is a folder, any other entry one file. */
 const names = (paths, f) => paths.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p));
@@ -102,7 +102,7 @@ export const changesSuite = (files) => files.some((f) => f.startsWith(`${ROOT}e2
 /** Rule 1: the checks that must have passed on the head commit. The default is what the ci-pipeline workflow templates
  * run on every pull request; `parity` is not among them because those templates compare only when the whole legacy
  * suite ran. */
-export const REQUIRED_CHECKS = setting('REQUIRED_CHECKS', ['backend', 'frontend', 'e2e', 'evidence-gate', 'design-changes']);
+export const REQUIRED_CHECKS = setting('REQUIRED_CHECKS', ['backend', 'frontend', 'e2e', 'design-changes']);
 /** The workflows that judge and say nothing about the code: the gate itself, which would otherwise wait for its own
  * run to finish, and the workflow that only starts it after a review. Named by their file, never by a job's name. */
 export const GATE_WORKFLOWS = ['.github/workflows/merge-gate.yml', '.github/workflows/merge-gate-trigger.yml'];

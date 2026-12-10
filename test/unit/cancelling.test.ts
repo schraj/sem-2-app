@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cancellableFrom, cancellingOpen, judgeCancelling } from "../../app/domain/cancelling.ts";
 
-// The cancel window (A2, A5; approved change #12) at the day's edges, in the site's zone, with the moment given and the
+// The cancel window (A2, A5; approved change, docs/differences.md row 1) at the day's edges, in the site's zone, with the moment given and the
 // server's own zone never consulted.
 
 const at = (iso: string) => Temporal.Instant.from(iso);

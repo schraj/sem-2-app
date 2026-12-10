@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // After the operator's approval of the design, every commit that changes docs/system-design.md or a decision record
-// must be named in an entry of docs/design-changes.md at the pull request's head (the brief, stage 9.5): the entry's
+// must be named in an entry of docs/design-changes.md at the pull request's head (AGENTS.md, "Before a pull request"): the entry's
 // heading names the commit by its short id (7 characters), and the entry has a line `- **Sections changed:** …` that
 // names at least one section (`§10`, `section 10`, `10.2`, `10 ("title")`) or statement (`A12`) or decision record (`DR-07`). There
 // is no exemption: a commit that changes the design is a design change.
-// With REQUIRE_CLASSES=on (from the end of the part review), every entry must also have a reviewer's class, given by
+// With REQUIRE_CLASSES=on (the repository variable DESIGN_CLASSES_REQUIRED), every entry must also have a reviewer's class, given by
 // the reviewer and not by the entry's author: its line `- **Reviewer's class:** `same|stronger|weaker` (…, PR #<n>
 // review <id>…)` cites a pull-request review in this repository (GITHUB_REPOSITORY), and GitHub must show that:
 //   - the review is written by a login in REVIEWER_LOGINS (never AGENT_LOGINS);
@@ -22,7 +22,7 @@
 //   GH_TOKEN=… GITHUB_REPOSITORY=owner/repo REVIEWER_LOGINS=login[,login] REQUIRE_CLASSES=on \
 //     node ci/design-change-check.mjs --base <sha> --head <sha>
 // GH_API_FIXTURE=<file.json> answers the GitHub API from a file ({ "<api path>": <response>, … }); the tests use it.
-// Where the design lives, when not at the brief's paths (env): DESIGN_PATHS (comma-separated files and folders; default
+// Where the design lives, when not at the default paths (env): DESIGN_PATHS (comma-separated files and folders; default
 // docs/system-design.md,docs/decisions) and DESIGN_LOG (default docs/design-changes.md).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -141,7 +141,7 @@ for (const sha of commits) {
 let failed = false;
 if (missing.length) {
   failed = true;
-  console.error('design-changes: these commits change the design and are not logged as the brief asks:');
+  console.error('design-changes: these commits change the design and are not logged in the design-change log:');
   for (const m of missing) console.error(`  ${m}`);
 }
 if ((process.env.REQUIRE_CLASSES ?? '') === 'on') {

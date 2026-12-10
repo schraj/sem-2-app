@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// The E2E tests a pull request runs with two tiers on (the ci-pipeline skill, "Two tiers"):
+// The E2E tests a pull request runs with two tiers on (AGENTS.md, "E2E tiers"):
 //   - the smoke set: tests with `@smoke` in the title;
-//   - the tests the work item's contract cites: the `test:` entries of .agent/evidence.yaml that live in the suite, and
+//   - when a change carries a contract in .agent/, the tests it cites: the `test:` entries of .agent/evidence.yaml that live in the suite, and
 //     the story ids (`stories:`) and design statements (`design:`) of .agent/contract.yaml, which test titles carry;
 //   - every spec file the pull request adds or changes;
 //   - whatever a line of the pull request's description beginning `e2e:` names: spec paths, folders or ids
