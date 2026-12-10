@@ -14,7 +14,31 @@ Each entry gives the question in one sentence, what was built, and what the othe
 governed, and grows dearer with each change built on it. The rest can wait, or a default you would accept was chosen.
 Answer on the item named, or on the `answers-round` issue.
 
-True at commit: 6581f0a (main, after the fix round).
+True at commit: 6581f0a (main, after the fix round) for the list; the answers section at the commit that adds it.
+
+## The owner's answers (#163, 9 December 2026)
+
+The owner answered every item on #163. What was done with each:
+
+| # | Answer | What was done |
+|---|---|---|
+| 1 | Refuse an inactive account at sign-in, and end any session it already has at its next request; an approved change | Built in #165: A3 and A8 changed (`docs/design-changes.md` entry 6, classed `stronger` by the reviewer); `docs/differences.md` row 29; the parity exception for the one spec legacy fails; the team guide says how to mark an account active again. Q-01 (#2) closed |
+| 2–4 | Leave as built | Nothing changed; items closed |
+| 5 | A6's added sentence accepted; write DR-17 to replace DR-15, status "not reviewed by the operator" | DR-17 written in #164 (entry 5, classed `same`); DR-15's status line names it |
+| 6 | No change in this run | Nothing changed |
+| 7, 8 | Leave as built | Nothing changed; items closed |
+| 9 | An idle time and an absolute limit, both server configuration, with best-practice defaults and their source named; the form token renewed at sign-in; a new decision record "not reviewed by the operator"; list the change to A8 | Built in #166: DR-18 (defaults 30 minutes idle and 8 hours absolute, from the OWASP Session Management Cheat Sheet, within NIST SP 800-63B-4 AAL2); entry 8, classed `stronger`. The change to A8 is listed below. Q-06 (#7) closed |
+| 10–23 | Leave as built | Nothing changed; items closed |
+
+**The change to A8, for the operator** (a commitment; `docs/design-changes.md` entries 6 and 8):
+- Approved: "a session whose account no longer exists is ended. A session expires after its idle time (DR-06)."
+- Now: "a session whose account no longer exists or is marked inactive is ended at its next request. A session ends
+  after its idle time without a request, and at the latest its absolute limit after it was created, however active;
+  both are the server's configuration (DR-18), and a request never moves a session's end past that limit."
+- A10 also gains: "Signing in gives the browser a new token, so a token from before sign-in changes nothing after it
+  (DR-18)."
+
+DR-17 and DR-18 carry the status "not reviewed by the operator" until he reviews them.
 
 ## Marked: worth your time
 
