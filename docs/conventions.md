@@ -14,7 +14,7 @@ True at commit: see the commit that last changed this file (`git log -1 -- docs/
 | Work that reads or writes the database or sends mail is a function in `app/services/`, taking the database (or `Services`) as its first argument; a change of several rows is one transaction | `app/services/bookings.ts` (`bookPlace`) | not enforced (review) | A1, A4, DR-03 |
 | A page is a route module in `app/routes/`, listed in `app/routes.ts`. It is thin: a `loader` that reads, an `action` that changes, a component that shows. It calls services and domain rules, and holds no rule of its own | `app/routes/book.tsx` | not enforced (review); A21's route tests check what each loader returns | A1, DR-01 |
 | No address carries a file extension; legacy's old addresses are answered in one place | `app/old-addresses.ts` | `test/integration/server.test.ts` ("A18: QR-27: no route in app/routes.ts has a segment with a file extension") | A18, DR-13 |
-| A schema change is a new file in `db/migrations/`, numbered after the last. An applied migration is never edited. After a change, `npm run db:types` regenerates `app/db/tables.ts` | `db/migrations/0002_session_created_at.ts` | CI's `db:types:check` (the types match the migrated database); never editing an applied migration is not enforced | DR-03, DR-04 |
+| A schema change is a new file in `db/migrations/`, numbered after the last. An applied migration is never edited. After a change, `npm run db:types` regenerates `app/db/tables.ts`, and §5 of the design (the data model) is updated, with its design-change entry | `db/migrations/0002_session_created_at.ts` | CI's `db:types:check` (the types match the migrated database); never editing an applied migration is not enforced | DR-03, DR-04 |
 | Nothing deletes an account, a seminar or a booking; a seminar is marked `removed_at`, a booking `cancelled_at` | `app/services/cancelling.ts` | the database: the application's role has no `DELETE`, and a trigger lets a booking change only its cancellation moment (`test/integration/records-kept.test.ts`) | A7, DR-04 |
 
 ## How a request gets its data
@@ -37,7 +37,7 @@ True at commit: see the commit that last changed this file (`git log -1 -- docs/
 | A message is shown through `Message` (`error` is an alert, `success` a status), each starting with its word ("Error:", "Success:"), never shown by colour alone | `app/ui/Message.tsx` | `test/routes/sign-in.test.tsx`, `book.test.tsx`, `cancel.test.tsx` ("A17: QR-25: …") | A17 |
 | Every date shown is written by the domain's one date writer, from fixed English names | `app/domain/dates.ts` | lint (`dateWritingRules`: no `toLocale…String`, no `Intl.DateTimeFormat` in `app/`) | A16, DR-11 |
 | One stylesheet (Pico CSS, unthemed); no colour or class of a page's own | `app/root.tsx` | `test/routes/frame.test.tsx` ("A17: the page uses no colour or class of its own"); `e2e/checks/page-requests.spec.ts` (no stylesheet or image request fails) | DR-14 |
-| A new page is added to `e2e/checks/pages.ts` in the pull request that builds it | `e2e/checks/pages.ts` | the accessibility check scans every listed page at WCAG 2.1 AA; a page left off the list is not enforced | QR-24 |
+| A new page is added to `e2e/checks/pages.ts` in the pull request that builds it. A new state of an existing page (a line shown only for some records) is scanned only if the data the check uses holds such a record: say in the pull request when it does not | `e2e/checks/pages.ts` | the accessibility check scans every listed page at WCAG 2.1 AA; a page left off the list, or a state the data lacks, is not enforced | QR-24 |
 
 ## Errors, the log, mail
 
@@ -51,7 +51,7 @@ True at commit: see the commit that last changed this file (`git log -1 -- docs/
 
 | Pattern | Copy from | Enforced by | Record |
 |---|---|---|---|
-| A test's title starts with the statement or requirement numbers it holds (`A8: S-01.01.08 #2: …`, `QR-26: …`); the trace is generated from these | `test/integration/sessions.test.ts` | `node scripts/trace.mjs` (a statement without a test shows as such in `docs/trace.md`) | §17 |
+| A test's title starts with the statement or requirement numbers it holds (`A8: S-01.01.08 #2: …`, `QR-26: …`); the trace is generated from these. A new feature first gets its story (`AGENTS.md`, convention 12), so its tests have numbers to carry | `test/integration/sessions.test.ts` | `node scripts/trace.mjs` (a statement without a test shows as such in `docs/trace.md`) | §17 |
 | Unit tests (`test/unit`) for domain rules and pure helpers; integration tests (`test/integration`) through the built server and a real PostgreSQL and Mailpit; route tests (`test/routes`) render a route module; E2E specs (`e2e/specs`) drive a browser | each folder | `vitest.config.ts` projects; `playwright.config.ts` | §10 of the design |
 | An integration test creates what it asserts on and empties the database before each test | `test/integration/sessions.test.ts` (`beforeEach`) | not enforced (review) | — |
 | An E2E spec talks only to the driver, one `describe` per story titled `[<story id>] <title>`, one test per criterion; the driver does what a user does and reads what a user reads | `e2e/specs/sign-out.spec.ts`, `e2e/drivers/new.ts` | the suite's lint (`e2e/lint/README.md`, rules E2E-1 to E2E-9), tested by `test/unit/e2e-lint.test.ts` | the parity contract |

@@ -33,7 +33,9 @@ Full list, with a file to copy from and the check that holds each: `docs/convent
 9. Errors: an expected refusal is returned as data with its status; anything else is thrown to the root error page.
 10. Nothing is deleted: seminars get `removed_at`, bookings `cancelled_at`; the application's database role cannot delete.
 11. Schema changes are new files in `db/migrations/`; then `npm run db:types`.
-12. Test titles start with the statement or requirement numbers they hold (`A8: S-01.01.08 #2: …`).
+12. Test titles start with the statement or requirement numbers they hold (`A8: S-01.01.08 #2: …`). A new feature first
+    gets its story: an issue labelled `req:story`, titled `[S-<epic>.<feature>.<n>] …`, added to
+    `requirements/requirements.json`, with its criteria classed in `docs/criteria-classes.tsv`.
 13. New settings go in `app/config.ts` (checked at start), `.env.example` and `docs/system-design.md` §6.3.
 14. A new page is added to `e2e/checks/pages.ts`, so the accessibility check scans it.
 
@@ -42,9 +44,12 @@ Full list, with a file to copy from and the check that holds each: `docs/convent
 - `npm run typecheck`, `npm run lint` and `npm test` pass locally, and the E2E suite for what you touched.
 - CI must be green. Merging is decided by the commit status `merge-gate`, which applies the merge rule
   (`node ci/merge-check.mjs <pr>` says why a pull request may not merge).
-- A change to `docs/system-design.md` or `docs/decisions/` gets an entry in `docs/design-changes.md` naming its commit.
-  CI checks this.
-- A behaviour that now differs from legacy is listed in `docs/differences.md`. A spec that shows the difference needs an
+- A change that makes the design untrue (a new column changes the data model of §5; a new page changes §6.1) changes
+  `docs/system-design.md` too. Make that change in one commit and its entry in `docs/design-changes.md` in a later one,
+  naming the first commit's id. CI checks the entry, and also that a reviewer classed it (`same`, `stronger` or `weaker`)
+  in a review on the same pull request, stating `Design-change entry <n>: <class>`; the entry cites that review.
+- A behaviour that now differs from legacy is listed in `docs/differences.md`; a new feature the owner asked for is an
+  `approved-change` row naming the issue that asked for it. A spec that shows the difference needs an
   entry in `e2e/parity-exceptions.yaml`, approved in a review by someone other than its author.
 
 ## Do not change without asking
