@@ -169,3 +169,12 @@ lines below; the reviewer, not the author, gives the class.
   for the final report.
 - **Sections changed:** §16, §18
 - **Reviewer's class:** `same` (PR #172 review 6272089037)
+
+## 11. `8af764a`: the merge of main into #172, after #170 was squashed into `92816ac`
+
+- **Approved:** the design as entries 9 and 10 leave it.
+- **Built now:** the same. #170 merged as one squashed commit, `92816ac`, whose tree is the tree of `2912774`, the head
+  this branch was built on, so the merge brings in no change to the design (`git diff 8af764a^1 8af764a` is empty).
+  The check counts it because the squash's commit is new to this branch.
+- **Why, and who found it:** the operator merged #170 by hand as a squash; `ci/design-change-check.mjs` named the merge.
+- **Sections changed:** DR-15 (removed by entry 9), §16, §18 (entry 10); nothing beyond them

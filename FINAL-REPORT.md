@@ -1,6 +1,7 @@
 # Final report: sem-2, the seminar booking site rewritten
 
-**True at commit:** `2912774` for the code (the last code commit, the head of #170) and at the head of the pull request
+**True at commit:** `2912774` for the code (the last code commit, the head of #170, which the operator merged by hand
+at 2026-12-10T02:47Z as `92816ac`, with the same tree) and at the head of the pull request
 that adds this file for the documents. Written 2026-12-10 (UTC). Every figure below names its source; what the checker
 could not confirm is in the last section.
 
@@ -57,12 +58,12 @@ and is left as legacy has it.
 | Requirements, as issues | `schraj/sem-2-app` issues: epics, features and stories with sub-issue links; read them in `docs/requirements.html` |
 | Requirements, as data | `requirements/requirements.json` |
 | Briefing, quality requirements, classes | `docs/domain-briefing.md`, `docs/quality-requirements.md`, `docs/criteria-classes.tsv` |
-| Design | `docs/system-design.md`, `docs/decisions/` (DR-01 to DR-18; DR-15's index line is in `docs/decisions/README.md`), `docs/design-review-log.md`, `docs/design-attack.md`, `docs/design-changes.md` (10 entries) |
+| Design | `docs/system-design.md`, `docs/decisions/` (DR-01 to DR-18; DR-15's index line is in `docs/decisions/README.md`), `docs/design-review-log.md`, `docs/design-attack.md`, `docs/design-changes.md` (11 entries; the 11th logs the merge of main into #172) |
 | Part review | `docs/trace.md`, `docs/design-audit.md`, `docs/bite-checks.tsv`, `docs/bite-specs.tsv` |
 | Differences | `docs/differences.md` (29 rows: 5 `approved-change`, 16 `legacy-bug`, 8 `one-side-only`), `docs/not-carried-over.md` (22 rows) |
 | Comparison and cost | `docs/parity-final.md`, `docs/ci-cost.md`, `docs/item-times.tsv`, `docs/stage-times.tsv` |
 | Owner and handover | `docs/owner-decisions.md`, `docs/polishing-backlog.md`, `docs/conventions.md`, `AGENTS.md`, `CLAUDE.md`, `docs/user-guide-draft.md` |
-| Knowledge base and records | `schraj/sem-2-notes` (private): the code survey, research records (`records/`), and a copy of the process residue that #170 removes from `main` (`process-residue/app-repo-at-e08ffff/`: `.claude/`, `.agent/`, `agentic/`, the contracts and evidence of the 18 work items, DR-15). The reviewer's attack on the design is the record `records/RD-20261208f-reviewer-attack.md`; the audit stays on `main` as `docs/design-audit.md` |
+| Knowledge base and records | `schraj/sem-2-notes` (private): the code survey, research records (`records/`), and a copy of the process residue that #170 removed from `main` (`process-residue/app-repo-at-e08ffff/`: `.claude/`, `.agent/`, `agentic/`, the contracts and evidence of the 18 work items, DR-15). The reviewer's attack on the design is the record `records/RD-20261208f-reviewer-attack.md`; the audit stays on `main` as `docs/design-audit.md` |
 | Ledger | Beads (`bd`) in the app workspace |
 
 ## 4. Assumptions, and which were confirmed
@@ -222,7 +223,7 @@ below still reads "re-check pending", and all 15 issues are open.
 | #153 | medium | a source-only pull request runs only the smoke set | listed; the tiers are now off (handover), so every pull request runs the whole suite |
 | #154 | medium | `isLoopback` might be widened | addressed; re-check pending (#160: a test; the application already refused) |
 | #155 | low ×2 | 06: the README's mail address; 07: a forged `Host` drops the session | 06: addressed; re-check pending (#160). 07: listed; cause not established |
-| #156 | low ×7 | 09 to 15 | 09: addressed; re-check pending (#160). 10: built by the owner's decision 9 (#166). 11 to 14: listed with one line each. 15: removed with the process residue by #170 |
+| #156 | low ×7 | 09 to 15 | 09: addressed; re-check pending (#160). 10: built by the owner's decision 9 (#166). 11 to 14: listed with one line each. 15: removed with the process residue (#170) |
 | #157 | low ×2, `inherited` | 07, 08 | inherited. 08 (the inactive mark) changed by the owner's decision 1 (#165); 07 left as built |
 
 No finding is labelled `disputed`.
