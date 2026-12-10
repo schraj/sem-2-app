@@ -23,6 +23,18 @@ const appendCookie = (response: Response, setCookie: string): Response => {
   return response;
 };
 
+const cookieName = (setCookie: string): string => setCookie.slice(0, setCookie.indexOf("=")).trim();
+
+/**
+ * Adds the checks' cookies to the page's response, but not one the page sets itself: the page's is the newer (signing
+ * in from a browser whose session ended after the sign-in page was opened sets a new session where the checks cleared
+ * the old one).
+ */
+const addCookies = (response: Response, cookies: string[]): Response => {
+  const set = new Set(response.headers.getSetCookie().map(cookieName));
+  return cookies.filter((c) => !set.has(cookieName(c))).reduce(appendCookie, response);
+};
+
 /**
  * The checks every request passes, in this order, before any loader or action runs (A9, A10):
  *  1. the session: the live session the cookie names, and its account; a session whose account no longer exists is
@@ -51,8 +63,7 @@ export function createRequestMiddleware(pagesNeedingAccount: readonly string[]):
       throw data(DATABASE_NOT_AVAILABLE, { status: 503 });
     }
     if ("stop" in checked) return checked.stop;
-    const response = await next();
-    return checked.cookies.reduce(appendCookie, response);
+    return addCookies(await next(), checked.cookies);
   };
 }
 

@@ -158,15 +158,78 @@ describe("A8: the session cookie", () => {
     expect(await b.whoIsSignedIn()).toBeNull();
   });
 
-  it("A8: each request moves the session's end to its idle time from now (DR-06: 8 hours)", async () => {
+  it("A8: S-01.01.08 #2: each request moves the session's end to its idle time from now (DR-18: 30 minutes by default)", async () => {
     const b = new Browser(server.url);
     await b.signIn(ANNA, "bergen22");
     await owner.updateTable("sessions").set({ expires_at: new Date(Date.now() + 60_000) }).execute();
     await b.get("/");
     const [row] = await sessionRows();
     const left = row!.expires_at.getTime() - Date.now();
-    expect(left).toBeGreaterThan(8 * 3600_000 - 60_000);
-    expect(left).toBeLessThanOrEqual(8 * 3600_000 + 5_000);
+    expect(left).toBeGreaterThan(30 * 60_000 - 60_000);
+    expect(left).toBeLessThanOrEqual(30 * 60_000 + 5_000);
+  });
+
+  it("A8: DR-18: a request never moves a session's end past its absolute limit from sign-in (8 hours by default)", async () => {
+    const b = new Browser(server.url);
+    await b.signIn(ANNA, "bergen22");
+    // Signed in 7 hours 50 minutes ago and used a moment ago: ten minutes of the 8 hours are left.
+    const created = new Date(Date.now() - (8 * 60 - 10) * 60_000);
+    await owner.updateTable("sessions").set({ created_at: created, expires_at: new Date(Date.now() + 60_000) }).execute();
+    expect(await b.whoIsSignedIn()).toBe("Signed in as Anna Berg");
+    const [row] = await sessionRows();
+    expect(row!.expires_at.getTime()).toBe(created.getTime() + 8 * 3600_000);
+  });
+
+  it("A8: DR-18: a session past its absolute limit is ended however recently it was used", async () => {
+    const b = new Browser(server.url);
+    await b.signIn(ANNA, "bergen22");
+    await owner
+      .updateTable("sessions")
+      .set({ created_at: new Date(Date.now() - 8 * 3600_000 - 1000), expires_at: new Date(Date.now() + 20 * 60_000) })
+      .execute();
+    expect(await b.whoIsSignedIn()).toBeNull();
+    expect(await sessionRows()).toEqual([]);
+  });
+
+  it("A8: A19: DR-18: the idle time and the absolute limit are the server's configuration", async () => {
+    const configured = await startServer({ SESSION_IDLE_MINUTES: "5", SESSION_MAX_HOURS: "1" });
+    try {
+      const b = new Browser(configured.url);
+      await b.signIn(ANNA, "bergen22");
+      const [row] = await sessionRows();
+      const left = row!.expires_at.getTime() - Date.now();
+      expect(left).toBeGreaterThan(5 * 60_000 - 60_000);
+      expect(left).toBeLessThanOrEqual(5 * 60_000 + 5_000);
+      await owner.updateTable("sessions").set({ created_at: new Date(Date.now() - 3600_000 - 1000) }).execute();
+      expect(await b.whoIsSignedIn()).toBeNull();
+    } finally {
+      await configured.stop();
+    }
+  });
+
+  it("A8: S-01.01.08 #2: a browser whose session has ended signs in again and stays signed in", async () => {
+    const b = new Browser(server.url);
+    await b.signIn(ANNA, "bergen22");
+    // The sign-in page was opened while the session was live, and the session ends before the form is sent.
+    await b.open("/sign-in");
+    await owner.updateTable("sessions").set({ expires_at: new Date(Date.now() - 1000) }).execute();
+    const r = await b.post("/sign-in", { email: ANNA, password: "bergen22" });
+    expect(r.status).toBe(303);
+    expect(await b.whoIsSignedIn()).toBe("Signed in as Anna Berg");
+  });
+
+  it("A10: DR-18: signing in gives the browser a new form token; a form carrying the one from before changes nothing", async () => {
+    const b = new Browser(server.url);
+    await b.open("/sign-in");
+    const before = b.lastToken!;
+    const r = await b.post("/sign-in", { email: ANNA, password: "bergen22" });
+    expect(r.status).toBe(303);
+    expect(r.setCookies.filter((c) => c.startsWith("form_token="))).toHaveLength(1);
+    await b.open("/");
+    expect(b.lastToken).not.toBe(before);
+    const stale = await b.post("/sign-out", {}, { token: before });
+    expect(stale.status).toBe(303);
+    expect(await b.whoIsSignedIn()).toBe("Signed in as Anna Berg");
   });
 
   it("A8: expired sessions are deleted when someone signs in", async () => {

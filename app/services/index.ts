@@ -35,7 +35,7 @@ export function createServices(config: Config): Services {
     db,
     log,
     passwords: createPasswordChecker(),
-    sessions: createSessions(db, cookies),
+    sessions: createSessions(db, { ...cookies, ...config.session }),
     formTokens: createFormTokens(cookies),
     // The probe has a transport of its own, made with the same options as the mail's (app/services/mail.ts).
     health: createHealth(serverProbes(db, createRelayTransport(config.smtp, HEALTH_PROBE.timeLimitMs))),

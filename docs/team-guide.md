@@ -118,7 +118,8 @@ WHERE email = :'email';
 ```
 
 The new password applies from the person's next sign-in. It does not sign out a browser that is already signed in to
-the account: that stays signed in until it signs out or is left unused for 8 hours. It sends no mail, and it does not
+the account: that stays signed in until it signs out, is left unused for the server's idle time, or reaches its
+absolute limit (30 minutes and 8 hours unless the server is set otherwise; README, "Settings"). It sends no mail, and it does not
 unlock a locked-out account (see "Unlock an account").
 
 ### Mark an account inactive

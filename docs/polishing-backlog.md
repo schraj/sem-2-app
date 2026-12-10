@@ -48,7 +48,7 @@ From `docs/not-carried-over.md`. The number is the row there, which says what le
 
 | Row | What changed | Why it may be missed |
 |---|---|---|
-| 2 | A session ends after 8 hours without a request; legacy's lasted as long as the browser session | People who leave a tab open overnight are asked to sign in again (see owner decision 9) |
+| 2 | A session ends after 30 minutes without a request and 8 hours after signing in (the owner's decision 9); legacy's lasted as long as the browser session | Anyone away from the desk for half an hour signs in again; a form left open that long is answered by the sign-in page. Both figures are settings (README) |
 | 5 | Sign-out is a button, and an old `/logout.php` bookmark no longer signs out | A bookmark or habit |
 | 7 | A form sent without its token (a cancel page left open for a day, say) is shown again instead of acting | One extra click, with no message saying why |
 | 14 | The browser stops an empty or malformed address before sending | The browser's own message, in the browser's language |

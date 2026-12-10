@@ -5,11 +5,9 @@ import type { Database } from "../db/index.ts";
 
 // Signed-in sessions (DR-06, A8): a row in `sessions`, found by a 256-bit random identifier carried in a cookie that
 // scripts cannot read, that other sites' requests and form posts do not carry (SameSite=Lax), and that is Secure when
-// the site address is HTTPS. Only signing in creates a row. A session ends after SESSION_IDLE without a request;
-// every request that finds it moves its end on. Expired rows are deleted whenever someone signs in.
-
-/** How long a session lasts without a request (DR-06). */
-const SESSION_IDLE = "8 hours";
+// the site address is HTTPS. Only signing in creates a row. A session ends after its idle time without a request, and
+// at the latest its absolute limit after it was created (DR-18): every request that finds it moves its end to the
+// idle time from now, but never past that limit. Expired rows are deleted whenever someone signs in.
 
 /** The cookie that carries the session identifier. */
 const SESSION_COOKIE = "session";
@@ -25,7 +23,12 @@ export type Sessions = {
   end(session: Session<SessionData>): Promise<string>;
 };
 
-export function createSessions(db: Database, options: { secret: string; secure: boolean }): Sessions {
+export function createSessions(
+  db: Database,
+  options: { secret: string; secure: boolean; idleMinutes: number; maxHours: number },
+): Sessions {
+  const idle = sql<Date>`make_interval(mins => ${options.idleMinutes}::int)`;
+  const limit = sql<Date>`make_interval(hours => ${options.maxHours}::int)`;
   const storage = createSessionStorage<SessionData>({
     cookie: {
       name: SESSION_COOKIE,
@@ -41,17 +44,18 @@ export function createSessions(db: Database, options: { secret: string; secure: 
       const id = randomBytes(32).toString("base64url");
       await db
         .insertInto("sessions")
-        .values({ id, data: JSON.stringify(data), expires_at: sql<Date>`now() + ${SESSION_IDLE}::interval` })
+        .values({ id, data: JSON.stringify(data), created_at: sql<Date>`now()`, expires_at: sql<Date>`now() + ${idle}` })
         .execute();
       return id;
     },
     async readData(id) {
-      // Finding a live session moves its end on; an expired one is not honoured.
+      // Finding a live session moves its end on, never past its absolute limit; an expired one is not honoured.
       const row = await db
         .updateTable("sessions")
-        .set({ expires_at: sql<Date>`now() + ${SESSION_IDLE}::interval` })
+        .set({ expires_at: sql<Date>`least(now() + ${idle}, created_at + ${limit})` })
         .where("id", "=", id)
         .where("expires_at", ">", sql<Date>`now()`)
+        .where(sql<boolean>`created_at + ${limit} > now()`)
         .returning("data")
         .executeTakeFirst();
       return (row?.data as SessionData | undefined) ?? null;

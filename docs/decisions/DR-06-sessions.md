@@ -1,6 +1,7 @@
 # DR-06 Sessions kept in PostgreSQL
 
-- **Status:** approved by the operator in the design pull request #122 (review 6251692782).
+- **Status:** approved by the operator in the design pull request #122 (review 6251692782). Its session lifetime is
+  replaced by [DR-18](DR-18-session-lifetime.md) at the operator's request on #163 (decision 9); the rest stands.
 - **Commitment:** no (the builder’s choice, recorded for a newcomer)
 
 ## Decision
@@ -232,3 +233,4 @@ Written by a further subagent that wrote none of the alternatives; it names the 
 - Created with the design pull request.
 - Revised after the reviewer's attack (docs/design-attack.md, F8, F10, F21).
 - Status set to approved after the operator's approving review of #122 (`docs/design-changes.md`, entry 1).
+- Status line names DR-18, which replaces this record's session lifetime (`docs/design-changes.md`, entry 8).

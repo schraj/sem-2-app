@@ -61,6 +61,7 @@ export interface Seminars {
 }
 
 export interface Sessions {
+  created_at: Generated<Timestamp>;
   data: Json;
   expires_at: Timestamp;
   id: string;

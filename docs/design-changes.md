@@ -127,3 +127,22 @@ lines below; the reviewer, not the author, gives the class.
   check counts a merge that takes changes from both sides of one design file as a change of its own.
 - **Sections changed:** A3, A6, A8, §2, §5, §6.1, §18, the decisions table, the assumptions list
 - **Reviewer's class:** `same` (PR #164 review 6271333772)
+
+## 8. `126fc32`, `523ddc8`, `ca201e7`: a session's idle time and absolute limit as configuration; a new form token at sign-in (DR-18)
+
+- **Approved:** A8: "A session expires after its idle time (DR-06)." DR-06's summary: "Sessions last 8 hours from the
+  last request". A10: "a missing or wrong token changes nothing and shows the page again with a fresh token." §5:
+  "`sessions (id text PK, data jsonb, expires_at timestamptz)` (DR-06)".
+- **Built now:** a session ends after `SESSION_IDLE_MINUTES` without a request (default 30) and at the latest
+  `SESSION_MAX_HOURS` after it was created (default 8); a request moves its end on, never past that limit
+  (`app/services/sessions.ts`, `readData`; `app/config.ts`). Migration 0002 adds `sessions.created_at`. Signing in sends
+  a new form token cookie with the new session (`app/routes/sign-in.tsx`, `action`). A cookie the page sets wins over
+  the request checks' cleared one (`app/middleware.ts`, `addCookies`), so a sign-in from a browser whose session ended
+  after the sign-in page was opened signs in. DR-18 (new, not reviewed by the operator) records the decision and the
+  defaults' sources; DR-06's status line names it; A8, A10, §5, §6.3, §8, the decisions table, §18 and the assumptions
+  list follow.
+- **Why, and who found it:** the owner's answer on #163 (decision 9), on Q-06 (#7): "an idle time and an absolute limit,
+  both server configuration, with best-practice defaults and the source of the defaults named. Renew the form token at
+  sign-in."
+- **Sections changed:** A8, A10, §5, §6.3, §8, §16, §18, the decisions table, DR-06 (status line, change log), DR-18 (new)
+- **Reviewer's class:** `stronger` (PR #166 review 6271412390)

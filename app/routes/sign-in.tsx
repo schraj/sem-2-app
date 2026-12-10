@@ -37,9 +37,12 @@ export async function action({ request, context }: Route.ActionArgs) {
     if ("clientLimited" in result) return data({ refusedAddress: result.address, clientLimited: true as const }, { status: 429 });
     return data({ refusedAddress: result.address });
   }
-  const setCookie = await services.sessions.start(result.account.id, session);
+  // A new session and a new form token: neither identifier from before sign-in is honoured after it (A8, A10, DR-18).
+  const headers = new Headers();
+  headers.append("Set-Cookie", await services.sessions.start(result.account.id, session));
+  headers.append("Set-Cookie", (await services.formTokens.issue()).setCookie);
   const next = new URL(request.url).searchParams.get("next");
-  return redirect(returnAddress(next, services.config.siteUrl), { status: 303, headers: { "Set-Cookie": setCookie } });
+  return redirect(returnAddress(next, services.config.siteUrl), { status: 303, headers });
 }
 
 export default function SignIn({ loaderData, actionData }: Pick<Route.ComponentProps, "loaderData" | "actionData">) {

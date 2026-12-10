@@ -63,6 +63,11 @@ const schema = z
     BOOKING_CLOSE_HOUR: whole(17, 0, 23),
     CLIENT_MAX_FAILURES: whole(20, 1, 100000),
     CLIENT_WINDOW_MINUTES: whole(15, 1, 24 * 60),
+    // A session's idle time and absolute limit (DR-18): the defaults are the OWASP Session Management Cheat Sheet's
+    // upper figures for a low-risk application used through a working day (idle 15-30 minutes, absolute 4-8 hours),
+    // within NIST SP 800-63B-4's limits for AAL2 (inactivity at most 1 hour, overall at most 24 hours).
+    SESSION_IDLE_MINUTES: whole(30, 1, 24 * 60),
+    SESSION_MAX_HOURS: whole(8, 1, 30 * 24),
     TRUST_PROXY: whole(0, 0, 10),
     APP_ENV: z.string().optional(),
     PORT: whole(3000, 1, 65535),
@@ -74,6 +79,13 @@ const schema = z
         code: "custom",
         path: ["SMTP_USER"],
         message: "SMTP_USER and SMTP_PASSWORD are required while SMTP_REQUIRE_AUTH is on",
+      });
+    }
+    if (c.SESSION_IDLE_MINUTES > c.SESSION_MAX_HOURS * 60) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["SESSION_IDLE_MINUTES"],
+        message: "must not be longer than SESSION_MAX_HOURS",
       });
     }
     if (c.APP_ENV === "test" && !isLoopback(c.SITE_URL)) {
@@ -95,6 +107,8 @@ export type Config = {
   bookingCloseHour: number;
   clientMaxFailures: number;
   clientWindowMinutes: number;
+  /** How long a session lasts without a request, and at most from sign-in (DR-18). */
+  session: { idleMinutes: number; maxHours: number };
   trustProxy: number;
   testMode: boolean;
   port: number;
@@ -135,6 +149,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     bookingCloseHour: c.BOOKING_CLOSE_HOUR,
     clientMaxFailures: c.CLIENT_MAX_FAILURES,
     clientWindowMinutes: c.CLIENT_WINDOW_MINUTES,
+    session: { idleMinutes: c.SESSION_IDLE_MINUTES, maxHours: c.SESSION_MAX_HOURS },
     trustProxy: c.TRUST_PROXY,
     testMode: c.APP_ENV === "test",
     port: c.PORT,

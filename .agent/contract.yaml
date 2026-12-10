@@ -1,41 +1,45 @@
-item: sem2-mlz
-title: "An account marked inactive is refused at sign-in, and its sessions end at their next request"
+item: sem2-vlp
+title: "Answers: a session's idle time and absolute limit as configuration; a new form token at sign-in"
 tier: standard
 tier_reason: >-
-  The owner's answer on #163 (decision 1), an approved change from legacy: the inactive mark, which legacy stores and
-  never reads, now refuses sign-in and ends the account's sessions. It changes who may sign in (A3 and A8, both
-  commitments), so the design statements change with it (docs/design-changes.md entry 6). Touches
-  app/services/accounts.ts (the sign-in check and findAccount, which the request middleware uses for every session),
-  the team guide (a statement to mark an account active again), the comparison spec of S-01.01.07 and its
-  approved-change exception, and the records of the difference.
-stories: [S-01.01.07, S-04.01.03]
-design: [A3, A8]
+  The owner's decision 9 on #163: a session ends after an idle time and at the latest after an absolute limit from
+  sign-in, both server configuration with defaults from named best practice (30 minutes idle and 8 hours absolute,
+  from the OWASP Session Management Cheat Sheet and within NIST SP 800-63B-4 AAL2), and the form token is renewed at
+  sign-in. Touches app/services/sessions.ts, app/config.ts, the sign-in route, a new migration (0002, adding the
+  session's moment of creation), the configuration documents, DR-18 (new, not reviewed by the operator), and
+  statements A8 and A10, which are commitments: so the design-change log gains an entry classed by the reviewer.
+stories: [S-01.01.08]
+design: [A8, A10, A19]
 criteria:
   - id: AC1
     text: >-
-      A3: S-01.01.07 #2: an account marked inactive is refused at sign-in as an unknown address is: the usual words, no
-      password checked against it, one check spent, its count unchanged.
+      A8: a session ends after SESSION_IDLE_MINUTES without a request (default 30); each request moves its end to that
+      time from now, but never past SESSION_MAX_HOURS from sign-in (default 8), after which it ends however active.
     tests:
       - kind: integration
-        plan: test/integration/sign-in.test.ts on the service; failed first (it signed in).
-      - kind: e2e
-        plan: e2e/specs/sign-in.spec.ts on both applications; legacy fails it, as the approved-change exception expects.
+        plan: test/integration/sessions.test.ts, through the running server, with the session's row moved in the database; each fails first on the code before the change (8 hours idle, no absolute limit).
     evidence: [test]
   - id: AC2
     text: >-
-      A8: S-01.01.07 #3: a session whose account is marked inactive is ended at its next request: the cookie cleared,
-      the row removed, a page that needs an account asks for sign-in.
+      A19: both figures are read from the configuration with those defaults, whole numbers within bounds; an idle time
+      longer than the absolute limit is refused at start.
     tests:
-      - kind: integration
-        plan: test/integration/sessions.test.ts through the server; failed first (still signed in).
+      - kind: unit
+        plan: test/unit/config.test.ts.
     evidence: [test]
   - id: AC3
     text: >-
-      S-04.01.03 #1, #2: the team guide's statement marks an account inactive, which then cannot sign in; its new
-      statement marks it active again, and it signs in and books.
+      A10: signing in gives the browser a new form token; a form carrying the token from before sign-in changes
+      nothing afterwards.
     tests:
       - kind: integration
-        plan: test/integration/team-guide.test.ts runs both statements word for word; failed first.
+        plan: test/integration/forms.test.ts or sessions.test.ts; fails first (the token outlived sign-in).
     evidence: [test]
-out_of_scope:
-  - Bookings the account already holds stay, and their cancel links work (A5 does not read the account).
+  - id: AC4
+    text: >-
+      Regression: signing in, signing out, booking and cancelling work as before; the whole E2E suite and the checks
+      pass.
+    tests:
+      - kind: e2e
+        plan: the smoke tier in CI and the whole new suite run locally.
+    evidence: [test]

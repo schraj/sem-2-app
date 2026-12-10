@@ -118,6 +118,21 @@ describe("A19: the configuration is checked at start", () => {
     expect(problems({ ...valid, SIGNIN_MAX_FAILURES: "five" })).toHaveLength(1);
   });
 
+  it("A19: DR-18: a session's idle time and absolute limit default to 30 minutes and 8 hours, and can be set", () => {
+    expect(readConfig(valid).session).toEqual({ idleMinutes: 30, maxHours: 8 });
+    expect(readConfig({ ...valid, SESSION_IDLE_MINUTES: "15", SESSION_MAX_HOURS: "4" }).session).toEqual({ idleMinutes: 15, maxHours: 4 });
+    expect(problems({ ...valid, SESSION_IDLE_MINUTES: "0" })).toHaveLength(1);
+    expect(problems({ ...valid, SESSION_MAX_HOURS: "half a day" })).toHaveLength(1);
+    expect(problems({ ...valid, SESSION_MAX_HOURS: "721" })).toHaveLength(1);
+  });
+
+  it("A19: DR-18: an idle time longer than the absolute limit is refused", () => {
+    expect(problems({ ...valid, SESSION_IDLE_MINUTES: "61", SESSION_MAX_HOURS: "1" })).toEqual([
+      "SESSION_IDLE_MINUTES must not be longer than SESSION_MAX_HOURS",
+    ]);
+    expect(readConfig({ ...valid, SESSION_IDLE_MINUTES: "60", SESSION_MAX_HOURS: "1" }).session.idleMinutes).toBe(60);
+  });
+
   it("A19: an empty variable means the default", () => {
     expect(readConfig({ ...valid, PORT: "" }).port).toBe(3000);
   });
