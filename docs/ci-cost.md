@@ -106,3 +106,49 @@ estimate):
 | W6 cancelling (#134) | 9 |
 | W7 operations (#135) | 16 |
 | W8 team guide and seeds (#136) | 18 |
+
+## At the end of the run (true at 2026-12-10T01:08Z; commit `2912774`, the last code commit, and the documents after it)
+
+From `node scripts/ci-minutes.mjs` (job durations rounded up to the minute, Linux minutes counted once) and
+`node ci/red-main-report.mjs`, over every workflow run of the repository:
+
+- **403 workflow runs; 1570 runner minutes.** Of these, 880 were spent by the end of stage 10 (above), so the closing
+  review, the fix round, the answers round and the handover cost 690 runner minutes.
+
+| Workflow / job | Jobs run | Minutes |
+|---|---|---|
+| ci / backend | 122 | 291 |
+| ci / parity-legacy | 120 | 228 |
+| ci / e2e-full | 80 | 192 |
+| merge-gate / merge-gate | 173 | 173 |
+| ci / e2e-plan | 136 | 130 |
+| ci / frontend | 122 | 110 |
+| ci / e2e | 83 | 83 |
+| ci / design-changes | 83 | 78 |
+| ci / parity | 86 | 70 |
+| ci / e2e-smoke | 54 | 70 |
+| ci / evidence-gate | 80 | 63 |
+| merge-gate-trigger / review-arrived | 45 | 45 |
+| ci / main-red | 49 | 37 |
+
+| Workflow / event | Minutes |
+|---|---|
+| ci / pull_request | 877 |
+| ci / push | 339 |
+| merge-gate / workflow_run | 173 |
+| ci / schedule | 136 |
+| merge-gate-trigger / pull_request_review | 45 |
+
+- **Red spells:** 39 whole-suite runs of `main` from 2026-12-09T00:33Z to 2026-12-10T00:50Z; `main` went red
+  **0 times**. No culprit search ran and no `BROKEN: main is red` item opened.
+- **Scheduled runs:** 24, the whole legacy suite each, all passed (the last, run 48443231586, at 00:50Z).
+- **Infrastructure failures:** one, run 48432493799 on #164 (`e2e-smoke` timed out installing the browser's
+  system packages); CI was run again with an empty commit.
+
+| Runs | Count | Queued, median | Queued, p90 | Working, median | Working, p90 |
+|---|---|---|---|---|---|
+| pull requests | 82 | 0.0 min | 0.2 min | 4.5 min | 5.3 min |
+| main | 52 | 0.0 min | 0.0 min | 4.8 min | 5.6 min |
+
+My own minutes waiting on CI per work item, including the fix-round and answers-round items, are the `ci_wait_min`
+column of `docs/item-times.tsv`.

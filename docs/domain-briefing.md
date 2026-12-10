@@ -319,9 +319,11 @@ it, with a backlog item), **`leave`** (nothing wrong, the stack is indifferent; 
 These counts include your decisions on the owner's table (rows 2, 3, 4, 6, 9 and 10), your marks on the second sample (row 20, and QR-11 with it) and the three changes made after the
 third classification (below).
 
-Two classifiers worked separately: I, and a subagent that wrote none of the requirements. They agreed on 257 of 284 rows
-as split then; 56 rows differed before the doubt rule settled them (data, permissions, what is stored or sent, and
-structure → `required`; how a page looks or behaves → `convention` or `gap`). Two classifiers agreeing is weak evidence:
+Two classifiers worked separately: I, and a subagent that wrote none of the requirements. Where they differed, the doubt
+rule settled the class (data, permissions, what is stored or sent, and structure → `required`; how a page looks or
+behaves → `convention` or `gap`). The classes that resulted differed from the second classifier's on 27 of the 284 rows
+as split then (257 agreed), and differ on 35 of the 290 rows now, after your decisions. (An earlier version of this
+paragraph also said that 56 rows differed; that figure cannot be reconciled with the 257 and is withdrawn.) Two classifiers agreeing is weak evidence:
 your marks on the samples below are the check. The 23 `gap` rows are eight backlog items: #112 (password reset), #113 (no
 view of locked accounts), #114 (nobody can see bookings or dietary needs), #115 (waiting list), #116 (no "my bookings"),
 #118 (a confirmation mail that cannot be sent is lost; your decision on row 9), #119 (no page for the team to create
