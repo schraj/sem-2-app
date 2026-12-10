@@ -178,3 +178,4 @@ lines below; the reviewer, not the author, gives the class.
   The check counts it because the squash's commit is new to this branch.
 - **Why, and who found it:** the operator merged #170 by hand as a squash; `ci/design-change-check.mjs` named the merge.
 - **Sections changed:** DR-15 (removed by entry 9), §16, §18 (entry 10); nothing beyond them
+- **Reviewer's class:** `same` (PR #172 review 6272936935)
