@@ -168,3 +168,4 @@ lines below; the reviewer, not the author, gives the class.
 - **Why, and who found it:** the answers round; the stale "#121 open" was found by the subagent that gathered the facts
   for the final report.
 - **Sections changed:** §16, §18
+- **Reviewer's class:** `same` (PR #172 review 6272089037)
