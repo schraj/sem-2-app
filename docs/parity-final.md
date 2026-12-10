@@ -1,6 +1,6 @@
 # Parity: the final comparison
 
-True at commit: 5b83201. Computed by `node scripts/parity-final.mjs` from the reports of CI run https://github.com/schraj/sem-2-app/actions/runs/48244693749: the
+True at commit: 2912774. Computed by `node scripts/parity-final.mjs` from the reports of CI run https://github.com/schraj/sem-2-app/actions/runs/48441881035: the
 legacy suite (`legacy-1.xml`) and the new application's suite, unit, integration, route and check reports
 (`e2e-full/new-1.xml`, `checks/new.xml`, `backend/junit.xml`, `frontend/junit.xml`).
 
@@ -11,13 +11,15 @@ title names the story and the criterion and it passed in this run.
 
 | Level | Criteria |
 |---|---|
-| 1. Shown on both applications (a comparison spec passed on both, or an approved exception) | 68 |
-| 2. Held on the new side only (no page of legacy can show it, or it is not compared) | 48 |
+| 1. Shown on both applications (a comparison spec passed on both, or an approved exception) | 65 |
+| 2. Held on the new side only (no page of legacy can show it, or it is not compared) | 51 |
 | 3. Not tested | 0 |
 | All `required` criteria | 116 |
 
 Stories with `required` criteria: 43. Stories whose `required` criteria are all at level 1 or 2:
 **43**, of which 23 rest at least in part on level 2 and 20 are shown on both applications throughout.
+
+Exceptions: **2** entries in `e2e/parity-exceptions.yaml` (one `legacy-bug`, B-09; one `approved-change`, the owner's decision 1 on #163), each approved by the reviewer's review on the pull request that added it; pending tests: 0 (`e2e/pending-allowed.yaml` names none).
 
 Quality requirements classed `required` (rows "QR" below): 12, of which 3 shown on both applications, 9 held on the new side only and 0 not tested.
 
@@ -30,11 +32,12 @@ Its "untested" stories are stories with no comparison spec; the levels above cou
 
 ### Parity: passed
 
-Baseline **legacy** vs **new**: 38 tests · 37 parity · 0 pending · 0 regression · 1 divergence · 0 broken · 0 not run · 1 approved
+Baseline **legacy** vs **new**: 38 tests · 36 parity · 0 pending · 0 regression · 2 divergence · 0 broken · 0 not run · 2 approved
 
 | Test | legacy | new | Class | Approved |
 |---|---|---|---|---|
 | specs/booking.spec.ts :: [S-02.02.05] A seminar's capacity › S-02.02.05 #1b, #2: a seminar the list shows "Full" refuses a booking as full, and nothing is booked | failed | passed | divergence | legacy-bug (B-09): Legacy refuses a booking only when the live bookings are more than the capacity (signup.php:34), while its list shows Full when they are equal (index.php:23), so on a seminar at its capacity it takes one booking more. The new application refuses at the capacity (docs/differences.md row 5). |
+| specs/sign-in.spec.ts :: [S-01.01.07] An account marked inactive is refused at sign-in › S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book | failed | passed | divergence | approved-change (docs/differences.md row 29 (the owner's decision on): Legacy's sign-in does not read the active mark (login.php:12-37), so an inactive account signs in and books. The owner decided that an inactive account is refused at sign-in and its sessions end at their next request; the spec asserts the decided behaviour, which legacy does not have. |
 
 **Stories:** 54 in scope · 27 tested · 27 preserved (parity or approved) · 27 untested
 - untested: S-01.01.05 No limit on guessing beyond the per-account lockout
@@ -74,7 +77,7 @@ Baseline **legacy** vs **new**: 38 tests · 37 parity · 0 pending · 0 regressi
 | S-01.01.03 | 2 | 2 | 0 |  |
 | S-01.01.04 | 1 | 1 | 0 |  |
 | S-01.01.05 | 1 | 0 | 1 |  |
-| S-01.01.07 | 3 | 2 | 1 |  |
+| S-01.01.07 | 3 | 0 | 3 |  |
 | S-01.02.01 | 1 | 1 | 0 |  |
 | S-01.03.01 | 1 | 1 | 0 |  |
 | S-01.03.02 | 1 | 1 | 0 |  |
@@ -82,7 +85,7 @@ Baseline **legacy** vs **new**: 38 tests · 37 parity · 0 pending · 0 regressi
 | S-01.03.04 | 2 | 1 | 1 |  |
 | S-04.01.01 | 3 | 1 | 2 |  |
 | S-04.01.02 | 2 | 0 | 2 |  |
-| S-04.01.03 | 3 | 1 | 2 |  |
+| S-04.01.03 | 3 | 0 | 3 |  |
 | S-04.01.04 | 3 | 0 | 3 |  |
 | S-04.01.05 | 1 | 0 | 1 |  |
 | S-04.02.01 | 2 | 0 | 2 |  |
@@ -127,9 +130,9 @@ Baseline **legacy** vs **new**: 38 tests · 37 parity · 0 pending · 0 regressi
 | S-01.01.03 #2 | both | specs/sign-in.spec.ts: S-01.01.03 #1, #2: an unknown address, a wrong password and a locked-out account are all refused with the same message |  |
 | S-01.01.04 #2 | both | specs/sign-in.spec.ts: S-01.01.04 #2: after five wrong passwords even the right password is refused: the per-account limit of QR-14a |  |
 | S-01.01.05 #3a | new side only | test/integration/sign-in.test.ts: A3: QR-08a: S-01.01.05 #3a, S-04.01.02 #3a: the right address and password sign in, set the count to 0 and record the sign-in moment | differences row 21 (one-side-only) |
-| S-01.01.07 #1 | new side only | test/integration/team-guide.test.ts: A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive, and still signs in and books | differences row 21 (one-side-only) |
-| S-01.01.07 #2 | both | specs/sign-in.spec.ts: S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive signs in and books a place like any other |  |
-| S-01.01.07 #3 | both | specs/sign-in.spec.ts: S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive signs in and books a place like any other |  |
+| S-01.01.07 #1 | new side only | test/integration/team-guide.test.ts: A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive and refused at sign-in; marked active again, it signs in and books | differences row 21 (one-side-only) |
+| S-01.01.07 #2 | new side only | specs/sign-in.spec.ts: S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book | differences row 29 (approved-change) |
+| S-01.01.07 #3 | new side only | specs/sign-in.spec.ts: S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book | differences row 29 (approved-change) |
 | S-01.02.01 #1 | both | specs/sign-out.spec.ts: S-01.02.01 #1: after signing out no page treats the person as signed in, and booking asks for sign-in again |  |
 | S-01.03.01 #3 | both | specs/frame/site-name.spec.ts: S-01.03.01 #3: with the seed data the site name is "Staff Development Seminars" and the list is titled "Seminars - Staff Development Seminars" @smoke |  |
 | S-01.03.02 #1a | both | specs/page-frame.spec.ts: S-01.03.02 #1a: the pages say "Signed in as" with the account's name, and stop saying it once signed out |  |
@@ -141,8 +144,8 @@ Baseline **legacy** vs **new**: 38 tests · 37 parity · 0 pending · 0 regressi
 | S-04.01.01 #4 | both | specs/cancelling.spec.ts: S-03.01.01 #2, S-04.01.01 #4: a member of staff signed in as someone else can cancel another person's booking, and the frame names the one signed in |  |
 | S-04.01.02 #1a | new side only | test/integration/team-guide.test.ts: A3: DR-08: S-04.01.01 #1a, #2, #4, S-04.01.02 #1a: an account created by the guide's statement is active with no wrong passwords, signs in, and its name is shown and copied onto a booking | differences row 21 (one-side-only) |
 | S-04.01.02 #3a | new side only | test/integration/sign-in.test.ts: A3: QR-08a: S-01.01.05 #3a, S-04.01.02 #3a: the right address and password sign in, set the count to 0 and record the sign-in moment | differences row 21 (one-side-only) |
-| S-04.01.03 #1 | new side only | test/integration/team-guide.test.ts: A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive, and still signs in and books | differences row 21 (one-side-only) |
-| S-04.01.03 #2 | both | specs/sign-in.spec.ts: S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive signs in and books a place like any other |  |
+| S-04.01.03 #1 | new side only | test/integration/team-guide.test.ts: A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive and refused at sign-in; marked active again, it signs in and books | differences row 21 (one-side-only) |
+| S-04.01.03 #2 | new side only | specs/sign-in.spec.ts: S-01.01.07 #2, #3, S-04.01.03 #2: an account marked inactive is refused with the usual words and is not signed in, so it cannot book | differences row 29 (approved-change) |
 | S-04.01.03 #3 | new side only | test/integration/team-guide.test.ts: A7: S-04.01.03 #3a, S-04.02.02 #3a: no statement in the guide deletes or empties a record, and a seminar or account with bookings cannot be deleted | differences row 21 (one-side-only) |
 | S-04.01.04 #1 | new side only | test/integration/sign-in.test.ts: A3: QR-01: S-04.01.04 #1: 15 minutes after the last wrong password the right password signs in again | differences row 23 (one-side-only) |
 | S-04.01.04 #2 | new side only | test/integration/team-guide.test.ts: A3: S-04.01.04 #2: the guide's unlock sets the count of wrong passwords to 0 and lets a locked-out account in at once | differences row 21 (one-side-only) |

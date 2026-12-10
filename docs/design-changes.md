@@ -158,3 +158,24 @@ lines below; the reviewer, not the author, gives the class.
   an index line kept for each.
 - **Sections changed:** §3 (the decisions table), DR-15 (removed), DR-17 (Replaces line, appendix, change log), the index of decision records (new)
 - **Reviewer's class:** `same` (PR #170 review 6271825227)
+
+## 10. `20e5879`: the assumptions the owner confirmed, and #121 answered
+
+- **Approved:** §16 listed each assumption with its question item; §18's DR-08 row read "access, secrets (#121 open)".
+- **Built now:** each assumption the owner left as built on #163 says "confirmed by the owner on #163 (left as built)";
+  the two he changed were already struck through (Q-01, Q-06). §18 says #121 was answered (it closed on 8 December).
+  No statement, decision or commitment changes.
+- **Why, and who found it:** the answers round; the stale "#121 open" was found by the subagent that gathered the facts
+  for the final report.
+- **Sections changed:** §16, §18
+- **Reviewer's class:** `same` (PR #172 review 6272089037)
+
+## 11. `8af764a`: the merge of main into #172, after #170 was squashed (as 92816ac)
+
+- **Approved:** the design as entries 9 and 10 leave it.
+- **Built now:** the same. #170 merged as one squashed commit, `92816ac`, whose tree is the tree of `2912774`, the head
+  this branch was built on, so the merge brings in no change to the design (`git diff 8af764a^1 8af764a` is empty).
+  The check counts it because the squash's commit is new to this branch.
+- **Why, and who found it:** the operator merged #170 by hand as a squash; `ci/design-change-check.mjs` named the merge.
+- **Sections changed:** DR-15 (removed by entry 9), §16, §18 (entry 10); nothing beyond them
+- **Reviewer's class:** `same` (PR #172 review 6272936935)

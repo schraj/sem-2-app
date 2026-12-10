@@ -431,19 +431,19 @@ relies on (A8, A10).
 
 | Assumption | Question |
 |---|---|
-| The team keeps managing accounts and passwords in the database; PostgreSQL hashes passwords. This departs from the assumption the briefing stated on Q-04 and from the wording of owner's-table row 2 ("a command on the server"), because the owner then classed any page or command for the team as `gap` (#119) | #121 (and Q-04, #5) |
-| The lockout values and closing hour stay server configuration | Q-07, #8 |
+| The team keeps managing accounts and passwords in the database; PostgreSQL hashes passwords. This departs from the assumption the briefing stated on Q-04 and from the wording of owner's-table row 2 ("a command on the server"), because the owner then classed any page or command for the team as `gap` (#119) | #121 (and Q-04, #5); confirmed by the owner on #163 (left as built) |
+| The lockout values and closing hour stay server configuration | Q-07, #8; confirmed by the owner on #163 (left as built) |
 | ~~A session lasts 8 hours from the last request~~ Answered on #163 (decision 9): an idle time and an absolute limit, both configuration (DR-18) | Q-06, #7 |
-| Each account has its own address, compared without capitals; the team's existing data complies | Q-05, #6 |
-| A new live database gets the settings only; sample people exist only in test copies | Q-03, #4 |
-| The team adds seminars and reads bookings by SQL, with the statements documented | Q-15, #16 |
-| Whoever holds the link may cancel without signing in | Q-08, #9 |
+| Each account has its own address, compared without capitals; the team's existing data complies | Q-05, #6; confirmed by the owner on #163 (left as built) |
+| A new live database gets the settings only; sample people exist only in test copies | Q-03, #4; confirmed by the owner on #163 (left as built) |
+| The team adds seminars and reads bookings by SQL, with the statements documented | Q-15, #16; confirmed by the owner on #163 (left as built) |
+| Whoever holds the link may cancel without signing in | Q-08, #9; confirmed by the owner on #163 (left as built) |
 | ~~The inactive mark has no effect~~ Answered by the owner (#163, decision 1): an inactive account is refused at sign-in | Q-01, #2 (closed) |
-| A locked-out person is not told so | Q-02, #3 |
-| Seminars on one day are listed by title | Q-12, #13 |
-| No mail on cancelling | Q-13, #14 |
-| Dietary needs are read only in the database | Q-10, #11 |
-| No waiting list | Q-09, #10 |
+| A locked-out person is not told so | Q-02, #3; confirmed by the owner on #163 (left as built) |
+| Seminars on one day are listed by title | Q-12, #13; confirmed by the owner on #163 (left as built) |
+| No mail on cancelling | Q-13, #14; confirmed by the owner on #163 (left as built) |
+| Dietary needs are read only in the database | Q-10, #11; confirmed by the owner on #163 (left as built) |
+| No waiting list | Q-09, #10; confirmed by the owner on #163 (left as built) |
 
 ## 17. Numbered statements
 
@@ -613,7 +613,7 @@ operator.
 | DR-01 Framework mode, server-rendered documents | the organisation's standard 1 |
 | DR-04 Records kept, seminars marked removed, foreign keys | data: bookings never lost |
 | DR-07 Random cancel key, stored hashed | access: only the link's holder cancels |
-| DR-08 The team in SQL, bcrypt in the database | access, secrets (#121 open) |
+| DR-08 The team in SQL, bcrypt in the database | access, secrets (#121 answered) |
 | DR-17 Seed and the test route never in production (replaces DR-15; not reviewed by the operator) | access: nobody creates records through the site |
 | A3 Signing in | access; the required lockout and message |
 | A4 Booking | data; the required refusals, capacity and one place |
