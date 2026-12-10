@@ -141,7 +141,8 @@ From `node scripts/ci-minutes.mjs` (job durations rounded up to the minute, Linu
 
 - **Red spells:** 39 whole-suite runs of `main` from 2026-12-09T00:33Z to 2026-12-10T00:50Z; `main` went red
   **0 times**. No culprit search ran and no `BROKEN: main is red` item opened.
-- **Scheduled runs:** 24, the whole legacy suite each, all passed (the last, run 48443231586, at 00:50Z).
+- **Scheduled runs:** 24, all passed (the last, run 48443231586, at 00:50Z). 10 ran the whole legacy suite; the other
+  14 skipped it because `main` had not moved since the last scheduled run that passed.
 - **Infrastructure failures:** one, run 48432493799 on #164 (`e2e-smoke` timed out installing the browser's
   system packages); CI was run again with an empty commit.
 
