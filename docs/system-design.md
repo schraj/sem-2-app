@@ -84,7 +84,7 @@ them. **Commitment** marks the decisions the operator approves (§18); the rest 
 | 4 | [DR-07](decisions/DR-07-cancel-link.md) | The cancel link carries a 256-bit random key, stored hashed | high once mails are sent | low | yes |
 | 5 | [DR-03](decisions/DR-03-database-access.md) | Kysely and its migrator | high | low | no |
 | 6 | [DR-02](decisions/DR-02-domain-rules.md) | Domain rules in `app/domain`, kept apart by lint rules | medium | low | no |
-| 7 | [DR-17](decisions/DR-17-test-data-as-built.md), replacing [DR-15](decisions/DR-15-test-data.md) | A test seed mirroring legacy's; one test-only booking route, off by default (DR-17 not reviewed by the operator) | medium | medium | yes |
+| 7 | [DR-17](decisions/DR-17-test-data-as-built.md), replacing DR-15 (removed; [index](decisions/README.md)) | A test seed mirroring legacy's; one test-only booking route, off by default (DR-17 not reviewed by the operator) | medium | medium | yes |
 | 8 | [DR-06](decisions/DR-06-sessions.md) | Sessions in PostgreSQL | medium | low | no |
 | 9 | [DR-09](decisions/DR-09-configuration.md) | Environment variables for the server; the settings table for the team | medium | low | no |
 | 10 | [DR-12](decisions/DR-12-client-sign-in-limit.md) | Per-client limit on failed sign-ins in PostgreSQL | low | medium (the figure) | no |

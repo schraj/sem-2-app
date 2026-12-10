@@ -166,7 +166,7 @@ export type BookingResult =
  * Books a place for the session's account (A4) and, once the booking's transaction has committed, makes exactly one
  * attempt to send its confirmation mail (A6, DR-10): to the account's address, from the `mail_from` setting, with the
  * cancel link built from the configured site address. No mail for a refusal. A failed mail leaves the booking as it
- * is (#118) and is logged by the mailer.
+ * is (a gap: S-02.03.04 #1) and is logged by the mailer.
  */
 export async function bookAndConfirm(
   services: Pick<Services, "db" | "mailer" | "config">,

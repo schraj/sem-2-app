@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The figures a part close reports (the ci-pipeline skill), from this workflow's run history: how often main went red,
+// Figures on red runs of main, from this workflow's run history: how often main went red,
 // how long it stayed red, how many commits each search for the culprit had to cover, and waiting apart from working
 // (minutes queued before a run's first job started, minutes from then to its last job's end). It reads `e2e-full` on
 // main, so it works with two tiers on or off. Needs `gh` signed in and the full git history.
@@ -7,7 +7,7 @@
 //   node ci/red-main-report.mjs [--limit 200] [--runs <file>] [--save <file>]
 //
 // --runs reads the history from a JSON file (as written by --save: [{ id, sha, branch, event, createdAt, outcome, times }])
-// instead of GitHub. The agent's own minutes waiting on CI per work item are not in the run history: report them beside.
+// instead of GitHub.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -120,5 +120,5 @@ export const cancelledMessage = (title: string) => `Your place at ${title} has b
  */
 export const BOOKING_NOT_FOUND = "This booking could not be found, or it has already been cancelled.";
 
-/** Cancelling refused from the day after the seminar's date (approved change, #12; docs/differences.md row 1). */
+/** Cancelling refused from the day after the seminar's date (approved change, docs/differences.md row 1). */
 export const SEMINAR_TAKEN_PLACE = "This seminar has already taken place, so the place can no longer be cancelled.";

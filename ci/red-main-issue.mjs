@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The red-main item, with two tiers on (the ci-pipeline skill, "Two tiers"): one open issue "BROKEN: main is red at
+// The red-main item, with two tiers on (AGENTS.md, "E2E tiers"): one open issue "BROKEN: main is red at
 // <sha>" while the whole suite is red on main.
 //
 //   node ci/red-main-issue.mjs alarm --sha <sha> --run-id <id> --suite success|failure [--junit <file>...] [--dry-run]

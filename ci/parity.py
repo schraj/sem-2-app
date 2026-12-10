@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Run one E2E suite against several targets and compare the results (see references/parity-contract.md).
+"""Run one E2E suite against several targets and compare the results. CI uses `compare`; the rules for specs and drivers are in e2e/lint/README.md.
 
   parity.py init [--dir .]                       copy the Playwright config, fixtures, driver interface and
                                                  targets/exceptions templates (never overwrites)

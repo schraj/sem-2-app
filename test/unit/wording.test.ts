@@ -138,7 +138,7 @@ describe("the cancel page's words (S-03.01)", () => {
   it("S-03.01.04 #1, #2, #3: one message for every booking that cannot be found or is cancelled", () => {
     expect(BOOKING_NOT_FOUND).toBe("This booking could not be found, or it has already been cancelled.");
   });
-  it("S-03.01.05 #2: the seminar's date has passed (approved change #12)", () => {
+  it("S-03.01.05 #2: the seminar's date has passed (approved change, docs/differences.md row 1)", () => {
     expect(SEMINAR_TAKEN_PLACE).toBe("This seminar has already taken place, so the place can no longer be cancelled.");
   });
 });

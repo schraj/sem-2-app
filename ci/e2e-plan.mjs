@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Which E2E jobs a run of .github/workflows/ci.yml starts, and whether the ones it started passed (the ci-pipeline skill,
-// "Two tiers"). One switch: the repository variable E2E_TIERS. Node's standard library only.
+// Which E2E jobs a run of .github/workflows/ci.yml starts, and whether the ones it started passed (AGENTS.md,
+// "E2E tiers"). One switch: the repository variable E2E_TIERS. Node's standard library only.
 //
 //   off (unset, or anything but `on`; the default): the whole suite, sharded (`e2e-full`), on every event.
 //   on: a pull request runs `e2e-smoke` (the smoke set, the tests its contract cites, the spec files it changes), or

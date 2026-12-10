@@ -5,7 +5,7 @@ import { test, expect, accounts, seminarFacts, fullDate, uniq, type SeedSeminar 
 //
 // Every test follows the cancel link its own confirmation mail gives and never builds one: the link's form differs
 // between the applications (docs/differences.md rows 10 and 18). No test cancels after the seminar's date: the new
-// application refuses that and legacy allows it (row 1), so S-03.01.05 is held by the work item, not here.
+// application refuses that and legacy allows it (row 1), so S-03.01.05 is held by the unit and integration tests, not here.
 
 const s = seminarFacts;
 const NOT_FOUND = 'This booking could not be found, or it has already been cancelled.';

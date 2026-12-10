@@ -20,7 +20,7 @@ let owner: Database;
 let team: TeamSession;
 let server: RunningServer;
 
-/** A name no other test or run uses, with this work item's prefix. */
+/** A name no other test or run uses, with this file's prefix. */
 const unique = (what: string) => `sem-2-w8-${what}-${randomBytes(4).toString("hex")}`;
 const newAddress = () => `${unique("p")}@example.org`;
 
@@ -272,7 +272,7 @@ describe("the team's guide, each statement run word for word as the owner (AC1)"
     expect((await signedIn(account.email, "sem-2-w8 new password")).who).toBe(signedInAs(account.name));
   });
 
-  // The owner's decision on #163 (decision 1, an approved change): the inactive mark now stops the account.
+  // An approved change (docs/differences.md row 29): the inactive mark now stops the account.
   it("A3: S-04.01.03 #1, #2, S-01.01.07 #1: an account marked inactive by the guide's statement is stored inactive and refused at sign-in; marked active again, it signs in and books", async () => {
     const account = await createAccount("sem-2-w8 password");
     const r = await team.run("Mark an account inactive", { email: account.email });

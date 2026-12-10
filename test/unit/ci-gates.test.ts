@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error: a plain JavaScript module of the pipeline, without type declarations
 import { e2ePlan, legacyPlan } from "../../ci/e2e-plan.mjs";
 
-// This project's changes to the shipped pipeline (.claude/PROCESS-CHANGES.md): the whole legacy suite on every pull
+// This project's changes to the shipped pipeline: the whole legacy suite on every pull
 // request and push to main, the hourly schedule only when main has moved, and the legacy job's verdict.
 describe("ci/e2e-plan.mjs: when the legacy suite runs", () => {
   it("runs the whole legacy suite on every pull request and push with LEGACY_EVERY_PR", () => {
@@ -68,7 +68,7 @@ describe("ci/legacy-verdict.py: a legacy failure passes only as an approved diff
   });
 });
 
-// Review findings #144 and #147: what decides what the checks prove (the tests, the settings and scripts that run
+// What decides what the checks prove (the tests, the settings and scripts that run
 // them, the E2E fixtures and drivers) is judged by the reviewer, not only by the author of the change.
 describe("ci/merge-check.mjs rule 5: a change that could weaken the checks needs the reviewer's approval", async () => {
   // @ts-expect-error: a plain JavaScript module of the pipeline, without type declarations
@@ -76,7 +76,7 @@ describe("ci/merge-check.mjs rule 5: a change that could weaken the checks needs
   const changed = (filename: string, status = "modified") => ({ filename, status });
 
   it("the gates and the two reviewed lists, as before", () => {
-    for (const f of [".github/workflows/ci.yml", "ci/merge-check.mjs", ".agentic/VERSION", "e2e/lint/rules.ts", "e2e/parity-exceptions.yaml", "e2e/pending-allowed.yaml"]) {
+    for (const f of [".github/workflows/ci.yml", "ci/merge-check.mjs", "ci/parity.py", "e2e/lint/rules.ts", "e2e/parity-exceptions.yaml", "e2e/pending-allowed.yaml"]) {
       expect(needsReviewerApproval([changed(f)]), f).toBe(true);
     }
   });

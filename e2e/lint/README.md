@@ -1,6 +1,6 @@
 # The suite's lint check
 
-`e2e/lint/rules.js` holds the rules of the parity contract (the `parity-e2e` skill's reference) that a lint can check;
+`e2e/lint/rules.js` holds the rules for specs and drivers that a lint can check;
 `e2e/lint/eslint.config.js` applies them to the suite, and `npm run lint` runs it after the application's lint
 (`npm run lint:e2e` alone). The fixtures in `fixtures/` break the rules on purpose and are not linted as suite files. `test/unit/e2e-lint.test.ts` lints each
 fixture in `fixtures/` as the file it stands for and expects the rule to fail it, and lints a conforming spec and driver
@@ -20,7 +20,7 @@ and expects nothing.
 | E2E-8 | A spec never branches on the target: no `project` (member or destructured), no `process` | specs |
 | E2E-9 | No `skip`, `fixme`, `only` or `fail`, on `test`, `test.describe`, `testInfo` or `test.info()` | specs |
 
-## Checked by review (stage 9.3), not by this lint
+## Checked by review, not by this lint
 
 - A driver never translates one application's words or values into the other's; it may parse a display format.
 - A spec asserts the `required` behaviour as the business would state it, not an accident of legacy.

@@ -3,7 +3,7 @@
 - **Status:** not reviewed by the operator. Written after the operator's answer on #163 (decision 5), which asked
   for this record in place of DR-15's appendix.
 - **Commitment:** yes, as DR-15 was (the guard protects access: nobody creates records through the site).
-- **Replaces:** [DR-15](DR-15-test-data.md), whose decision and summary named test routes that were not built.
+- **Replaces:** DR-15 (removed from this folder; `docs/decisions/README.md` says where to read it), whose decision and summary named test routes that were not built.
 
 ## Decision
 
@@ -39,10 +39,12 @@ refuses that setting in production.
   capacity, a state the database would have to accept from the seed but that no page can make. Rejected because the
   seed would then carry a state for one spec that every other spec sees.
 
-DR-15's appendices (the alternatives written separately, and the attack) still apply to the seed and the guard. The
+DR-15's appendices (the alternatives written separately, and the attack) still apply to the seed and the guard; read
+them in DR-15 as `docs/decisions/README.md` says. The
 reviewer's class of this change is recorded in `docs/design-changes.md`.
 
 ## Change log
 
 - Created after the operator's answer on #163 (decision 5), replacing DR-15 (`docs/design-changes.md`, entry 5).
 - Summary shortened to ten lines, as the brief requires, at the reviewer's request on #164 (review 6271217000).
+- DR-15 removed from `docs/decisions/` at the handover; the Replaces line points to the index (`docs/design-changes.md`, entry 9).

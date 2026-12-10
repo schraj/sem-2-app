@@ -74,7 +74,7 @@ describe("A19: the configuration is checked at start", () => {
     expect(readConfig({ ...valid, APP_ENV: "production" }).testMode).toBe(false);
   });
 
-  // Review finding #154: names that only look like this machine are not loopback addresses, and test mode is refused on
+  // Names that only look like this machine are not loopback addresses, and test mode is refused on
   // each of them.
   it("A14: QR-16b: APP_ENV=test is refused on a site address that only looks like this machine's", () => {
     for (const site of [
@@ -90,7 +90,7 @@ describe("A19: the configuration is checked at start", () => {
     }
   });
 
-  // Review finding #156 (review-claude-09): the README says to copy .env.example to .env; a copy must not switch the
+  // The README says to copy .env.example to .env; a copy must not switch the
   // test-only routes on (QR-16: no unsafe default unless overridden).
   it("A14: QR-16b: the example settings do not switch on test mode", () => {
     const example = Object.fromEntries(

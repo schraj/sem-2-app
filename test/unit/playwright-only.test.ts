@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-// Review finding #144, a neighbouring route the reviewer found: one spec with Playwright's `.only` (written so that
+// One spec with Playwright's `.only` (written so that
 // lint misses it, `test['only']`) narrows the whole run to itself and passes. In CI both Playwright runs refuse it.
 
 /** The config file's forbidOnly when it is loaded with CI set. */
