@@ -146,3 +146,14 @@ lines below; the reviewer, not the author, gives the class.
   sign-in."
 - **Sections changed:** A8, A10, §5, §6.3, §8, §16, §18, the decisions table, DR-06 (status line, change log), DR-18 (new)
 - **Reviewer's class:** `stronger` (PR #166 review 6271412390)
+
+## 9. `02fcaf1`: DR-15 leaves `docs/decisions/`, with an index line
+
+- **Approved:** DR-15 as a file in `docs/decisions/`; §3's row 7: "[DR-17](…), replacing [DR-15](decisions/DR-15-test-data.md)".
+- **Built now:** DR-15, replaced by DR-17 (entry 5), is removed from `docs/decisions/` at the handover, as superseded
+  records are. `docs/decisions/README.md` indexes every record and says where DR-15 can still be read
+  (`git show e08ffff:docs/decisions/DR-15-test-data.md`). §3's row 7 and DR-17's Replaces line and appendix point to the
+  index. No decision, summary or statement changes.
+- **Why, and who found it:** the handover's removal of process residue, which includes superseded decision records with
+  an index line kept for each.
+- **Sections changed:** §3 (the decisions table), DR-15 (removed), DR-17 (Replaces line, appendix, change log), the index of decision records (new)
